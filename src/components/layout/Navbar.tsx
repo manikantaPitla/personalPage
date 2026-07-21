@@ -1,0 +1,129 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import { Menu, X } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
+import { NAV_ITEMS } from "@/data/navigation";
+import { PORTFOLIO_DATA } from "@/data/portfolio";
+import ThemeToggle from "@/components/ui/ThemeToggle";
+
+export default function Navbar() {
+  const [scrolled, setScrolled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 20);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  const scrollTo = (href: string) => {
+    setMenuOpen(false);
+    document.querySelector(href)?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  return (
+    <>
+      <header
+        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+          scrolled
+            ? "py-3 bg-background/80 backdrop-blur-md"
+            : "py-5 bg-transparent"
+        }`}
+      >
+        <div className="max-w-6xl mx-auto px-6 flex items-center justify-between">
+          {/* Logo */}
+          <a
+            href="#"
+            onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); }}
+            className="flex items-center gap-2 no-underline"
+          >
+            <img src="/logo-white.svg" alt="Logo" className="h-10 w-auto hidden dark:block" />
+            <img src="/logo-dark.svg" alt="Logo" className="h-10 w-auto block dark:hidden" />
+          </a>
+
+          {/* Desktop nav */}
+          <nav className="hidden md:flex items-center gap-1" aria-label="Main navigation">
+            {NAV_ITEMS.map((item) => (
+              <a
+                key={item.label}
+                href={item.href}
+                onClick={(e) => { e.preventDefault(); scrollTo(item.href); }}
+                className="text-text-muted hover:text-foreground text-sm font-medium px-3 py-2 rounded-lg hover:bg-foreground/5 transition-colors duration-200 no-underline"
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
+
+          {/* Right */}
+          <div className="flex items-center gap-3">
+            <ThemeToggle />
+            <a
+              href={`mailto:${PORTFOLIO_DATA.email}`}
+              id="nav-hire-btn"
+              className="hidden sm:flex items-center gap-1.5 bg-accent hover:bg-accent-hover text-text-inverse text-sm font-semibold px-4 py-2 rounded-lg transition-colors duration-200 no-underline"
+            >
+              Hire Me
+            </a>
+            <button
+              aria-label={menuOpen ? "Close menu" : "Open menu"}
+              onClick={() => setMenuOpen((v) => !v)}
+              className="md:hidden flex items-center justify-center w-9 h-9 rounded-lg border border-border-custom bg-surface text-foreground cursor-pointer"
+            >
+              {menuOpen ? <X size={16} /> : <Menu size={16} />}
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Mobile Menu - Floating Card with Backdrop */}
+      <AnimatePresence>
+        {menuOpen && (
+          <>
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setMenuOpen(false)}
+              className="fixed inset-0 z-40 bg-background/40 backdrop-blur-sm md:hidden"
+            />
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95, y: -10 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: -10 }}
+              transition={{ duration: 0.2, ease: "easeOut" }}
+              className="fixed top-[72px] inset-x-4 z-50 bg-surface border border-border-custom rounded-2xl p-5 flex flex-col gap-4 shadow-2xl md:hidden"
+            >
+              <div className="flex flex-col gap-1">
+                {NAV_ITEMS.map((item, index) => (
+                  <motion.a
+                    initial={{ opacity: 0, x: -10 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: index * 0.05 + 0.1 }}
+                    key={item.label}
+                    href={item.href}
+                    onClick={(e) => { e.preventDefault(); scrollTo(item.href); }}
+                    className="text-base font-medium text-text-muted hover:text-accent hover:bg-foreground/5 transition-all duration-200 py-3 px-4 rounded-xl no-underline flex items-center justify-between group"
+                  >
+                    {item.label}
+                    <span className="text-accent opacity-0 group-hover:opacity-100 transition-all -translate-x-2 group-hover:translate-x-0">&rarr;</span>
+                  </motion.a>
+                ))}
+              </div>
+              <motion.a
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.3 }}
+                href={`mailto:${PORTFOLIO_DATA.email}`}
+                className="w-full text-center bg-accent hover:bg-accent-hover text-text-inverse font-semibold text-sm py-3.5 rounded-xl transition-colors duration-200 no-underline shadow-md shadow-accent/15"
+              >
+                Hire Me
+              </motion.a>
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
+    </>
+  );
+}
