@@ -66,7 +66,7 @@ export default function About() {
             <div className="relative w-full max-w-[500px] aspect-square">
               <Image 
                 src="/mani-dev.png"
-                alt="3D Developer Avatar"
+                alt="Manikanta Pitla - Developer Illustration"
                 fill
                 unoptimized
                 className="object-contain object-bottom drop-shadow-2xl"
