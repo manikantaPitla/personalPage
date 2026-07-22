@@ -3,7 +3,6 @@ interface SectionHeaderProps {
   title: string;
   subtitle?: string;
   centered?: boolean;
-  /** Override the default bottom margin (mb-14). Pass "" to remove it. */
   className?: string;
 }
 

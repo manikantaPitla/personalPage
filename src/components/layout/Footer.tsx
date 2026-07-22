@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { PORTFOLIO_DATA } from "@/data/portfolio";
 
 export default function Footer() {
@@ -11,8 +12,8 @@ export default function Footer() {
       <div className="max-w-6xl mx-auto px-6 flex flex-col items-center justify-center gap-4">
         {/* Logo */}
         <div className="flex items-center">
-          <img src="/logo-white.svg" alt="Logo" className="h-8 w-auto hidden dark:block" />
-          <img src="/logo-dark.svg" alt="Logo" className="h-8 w-auto block dark:hidden" />
+          <Image src="/logo-white.svg" alt="Manikanta Pitla" width={120} height={32} className="h-8 w-auto hidden dark:block" />
+          <Image src="/logo-dark.svg" alt="Manikanta Pitla" width={120} height={32} className="h-8 w-auto block dark:hidden" />
         </div>
 
         {/* Copyright */}

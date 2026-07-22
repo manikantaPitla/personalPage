@@ -22,25 +22,24 @@ export default function Typewriter({
   useEffect(() => {
     const activeWord = words[currentWordIndex];
 
-    if (!isDeleting && currentText === activeWord) {
-      const timeout = setTimeout(() => setIsDeleting(true), delayBetweenWords);
-      return () => clearTimeout(timeout);
-    }
-
-    if (isDeleting && currentText === "") {
-      setIsDeleting(false);
-      setCurrentWordIndex((prev) => (prev + 1) % words.length);
-      return;
-    }
-
-    const speed = isDeleting ? deletingSpeed : typingSpeed;
     const timeout = setTimeout(() => {
+      if (!isDeleting && currentText === activeWord) {
+        setTimeout(() => setIsDeleting(true), delayBetweenWords);
+        return;
+      }
+
+      if (isDeleting && currentText === "") {
+        setIsDeleting(false);
+        setCurrentWordIndex((prev) => (prev + 1) % words.length);
+        return;
+      }
+
       setCurrentText((prev) =>
         isDeleting
           ? activeWord.substring(0, prev.length - 1)
           : activeWord.substring(0, prev.length + 1)
       );
-    }, speed);
+    }, isDeleting ? deletingSpeed : typingSpeed);
 
     return () => clearTimeout(timeout);
   }, [currentText, isDeleting, currentWordIndex, words, typingSpeed, deletingSpeed, delayBetweenWords]);

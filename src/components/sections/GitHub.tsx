@@ -37,24 +37,28 @@ export default function GitHubSection() {
 
   useEffect(() => {
     let isMounted = true;
-    setIsLoading(true);
-    setError(false);
 
-    githubService
-      .getPortfolioData(selectedYear)
-      .then((res) => {
+    const fetchData = async () => {
+      if (isMounted) {
+        setIsLoading(true);
+        setError(false);
+      }
+      try {
+        const res = await githubService.getPortfolioData(selectedYear);
         if (isMounted) {
           setData(res);
           setIsLoading(false);
         }
-      })
-      .catch((err) => {
+      } catch (err) {
         console.error("Failed to load GitHub data", err);
         if (isMounted) {
           setError(true);
           setIsLoading(false);
         }
-      });
+      }
+    };
+
+    fetchData();
 
     return () => {
       isMounted = false;

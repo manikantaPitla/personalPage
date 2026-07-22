@@ -12,7 +12,6 @@ const SOCIAL_ICONS: Record<string, React.ElementType> = {
   LinkedIn: LinkedinIcon,
 };
 
-// Fast, professional stagger — 250–400ms range
 const stagger = {
   hidden: {},
   show: { transition: { staggerChildren: 0.08 } },

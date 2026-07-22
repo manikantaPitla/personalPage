@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Image from "next/image";
 import { Menu, X } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { NAV_ITEMS } from "@/data/navigation";
@@ -38,8 +39,8 @@ export default function Navbar() {
             onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); }}
             className="flex items-center gap-2 no-underline"
           >
-            <img src="/logo-white.svg" alt="Logo" className="h-10 w-auto hidden dark:block" />
-            <img src="/logo-dark.svg" alt="Logo" className="h-10 w-auto block dark:hidden" />
+            <Image src="/logo-white.svg" alt="Manikanta Pitla" width={120} height={40} className="h-10 w-auto hidden dark:block" />
+            <Image src="/logo-dark.svg" alt="Manikanta Pitla" width={120} height={40} className="h-10 w-auto block dark:hidden" />
           </a>
 
           {/* Desktop nav */}

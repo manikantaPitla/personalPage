@@ -18,20 +18,6 @@ export default function Contact() {
   const inView = useInView(ref, { once: true, margin: "-80px" });
   const { email, location, socials, contact } = PORTFOLIO_DATA;
 
-  const contactItems = [
-    {
-      icon: Mail,
-      label: "Email",
-      display: null, // icon only, no text
-      href: `mailto:${email}`,
-    },
-    {
-      icon: MapPin,
-      label: "Location",
-      display: location,
-      href: null,
-    },
-  ];
 
   return (
     <section id="contact" className="py-24 bg-background text-foreground transition-colors duration-200">
@@ -95,7 +81,7 @@ export default function Contact() {
           transition={{ duration: 0.5, delay: 0.25 }}
           className="flex flex-col sm:flex-row gap-3"
         >
-          {socials.map((link, i) => {
+          {socials.map((link) => {
             const Icon = SOCIAL_ICONS[link.label] ?? GithubIcon;
             return (
               <a

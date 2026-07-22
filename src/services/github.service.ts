@@ -49,11 +49,9 @@ export const githubService = {
     const profile = (await profileRes.json()) as GitHubProfile;
     const repos = (await reposRes.json()) as GitHubRepo[];
     const contribData = contribRes.ok ? ((await contribRes.json()) as GitHubContributionsResponse) : null;
-    
-    // Calculate total stars across all repos
+
     const totalStars = repos.reduce((acc, repo) => acc + repo.stargazers_count, 0);
-    
-    // Map the grid points
+
     const grid =
       contribData?.contributions.flat().map((day) => ({
         count: day.contributionCount,
@@ -67,7 +65,6 @@ export const githubService = {
       contributions: contribData?.totalContributions || 0,
       username: profile.login,
       grid,
-      // Sort repos by stars descending
       repos: repos.sort((a, b) => b.stargazers_count - a.stargazers_count),
     };
   },

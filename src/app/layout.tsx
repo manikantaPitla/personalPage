@@ -5,42 +5,127 @@ import { ThemeProvider } from "@/components/ui/ThemeProvider";
 
 const inter = Inter({
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600"],
+  weight: ["300", "400", "500", "600", "700"],
   variable: "--font-inter",
   display: "swap",
 });
 
+const BASE_URL = "https://manikantapitla.in";
+
 export const metadata: Metadata = {
-  title: "Manikanta Pitla — Full Stack Developer",
+  metadataBase: new URL(BASE_URL),
+  title: {
+    default: "Manikanta Pitla — Full Stack Developer",
+    template: "%s | Manikanta Pitla",
+  },
   description:
-    "Portfolio of Manikanta Pitla, a full stack developer building polished web applications with React, Node.js, Next.js, and cloud technologies.",
-  keywords: ["Manikanta Pitla", "Full Stack Developer", "React", "Next.js", "Node.js", "TypeScript", "Portfolio"],
-  authors: [{ name: "Manikanta Pitla" }],
+    "Full Stack Developer with 1+ year of experience building production web apps using React, Next.js, NestJS and PostgreSQL. Based in Hyderabad, India.",
+  keywords: [
+    "Manikanta Pitla",
+    "Full Stack Developer",
+    "React Developer",
+    "Next.js Developer",
+    "Node.js",
+    "NestJS",
+    "TypeScript",
+    "PostgreSQL",
+    "Hyderabad",
+    "India",
+    "Web Developer Portfolio",
+  ],
+  authors: [{ name: "Manikanta Pitla", url: BASE_URL }],
   creator: "Manikanta Pitla",
+  publisher: "Manikanta Pitla",
+  category: "Technology",
   openGraph: {
     type: "website",
+    url: BASE_URL,
+    siteName: "Manikanta Pitla",
     title: "Manikanta Pitla — Full Stack Developer",
-    description: "Full stack developer building polished web apps with React, Node.js, and cloud technologies.",
-    images: [{ url: "/og-image.png", width: 1200, height: 630 }],
+    description:
+      "Full Stack Developer building production web apps with React, Next.js, NestJS and PostgreSQL. Based in Hyderabad, India.",
+    images: [
+      {
+        url: "/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: "Manikanta Pitla — Full Stack Developer",
+        type: "image/png",
+      },
+    ],
+    locale: "en_IN",
   },
   twitter: {
     card: "summary_large_image",
     title: "Manikanta Pitla — Full Stack Developer",
+    description:
+      "Full Stack Developer building production web apps with React, Next.js, NestJS and PostgreSQL.",
     images: ["/og-image.png"],
+    creator: "@manikantapitla",
   },
-  robots: { index: true, follow: true },
-  metadataBase: new URL("https://manikantapitla.netlify.app"),
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
+  alternates: {
+    canonical: BASE_URL,
+  },
+  verification: {
+    google: "",
+  },
+};
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: "Manikanta Pitla",
+  url: BASE_URL,
+  jobTitle: "Full Stack Developer",
+  description:
+    "Full Stack Developer with 1+ year of experience building production web apps using React, Next.js, NestJS and PostgreSQL.",
+  address: {
+    "@type": "PostalAddress",
+    addressLocality: "Hyderabad",
+    addressCountry: "IN",
+  },
+  email: "pitlamanikanta81@gmail.com",
+  sameAs: [
+    "https://github.com/manikantaPitla",
+    "https://www.linkedin.com/in/manikantapitla/",
+  ],
+  knowsAbout: [
+    "React",
+    "Next.js",
+    "Node.js",
+    "NestJS",
+    "TypeScript",
+    "PostgreSQL",
+    "AWS",
+  ],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className="dark" suppressHydrationWarning>
       <head>
-        <link rel="icon" href="/favicon.ico" />
+        <link rel="icon" href="/favicon.ico" sizes="any" />
+        <link rel="icon" href="/favicon.ico" type="image/x-icon" />
+        <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#09090b" />
+        <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fafaf9" />
         <script
           dangerouslySetInnerHTML={{
             __html: `(function(){try{var t=localStorage.getItem('theme')||'dark';document.documentElement.className=t;}catch(e){}})();`,
           }}
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
       <body className={`${inter.variable}`}>

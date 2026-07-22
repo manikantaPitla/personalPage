@@ -1,36 +1,50 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# personal-page
+
+Personal portfolio site for **Manikanta Pitla** — Full Stack Developer.
+
+Built with [Next.js](https://nextjs.org), [Tailwind CSS v4](https://tailwindcss.com), [Framer Motion](https://www.framer.com/motion/), and [Lucide React](https://lucide.dev).
+
+## Tech Stack
+
+- **Framework** — Next.js (App Router)
+- **Styling** — Tailwind CSS v4, custom CSS variables
+- **Animations** — Framer Motion
+- **Fonts** — Space Grotesk, Inter (via `next/font`)
+- **Deployment** — Netlify
+
+## Project Structure
+
+```
+src/
+├── app/            # Next.js app directory (layout, page, globals.css)
+├── components/
+│   ├── layout/     # Navbar, Footer
+│   ├── sections/   # Hero, About, Experience, Education, Skills, Projects, GitHub, Contact
+│   └── ui/         # Reusable components (SectionHeader, ProjectCard, Typewriter, etc.)
+├── data/           # All portfolio content (portfolio.ts, navigation.ts)
+├── services/       # GitHub API integration
+└── types/          # TypeScript type definitions
+```
 
 ## Getting Started
 
-First, run the development server:
-
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Customisation
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+All content (name, bio, projects, experience, skills, social links) lives in a single file:
 
-## Learn More
+```
+src/data/portfolio.ts
+```
 
-To learn more about Next.js, take a look at the following resources:
+Edit that file to update any information on the site.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Deployment
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Configured for [Netlify](https://netlify.com) via `netlify.toml`. Push to your connected branch to deploy automatically.
