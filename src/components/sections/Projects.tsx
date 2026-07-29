@@ -34,7 +34,7 @@ export default function Projects() {
             className="flex-shrink-0 self-start sm:self-end flex items-center gap-2 border border-border-custom hover:border-accent hover:text-accent text-text-muted text-sm font-semibold px-4 py-2.5 rounded-lg transition-colors duration-200 no-underline bg-surface/50"
           >
             <GithubIcon size={14} />
-            All on GitHub
+            GitHub
           </motion.a>
         </div>
 

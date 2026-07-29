@@ -119,8 +119,10 @@ export default function Hero() {
                 View Projects <ArrowRight size={14} />
               </a>
               <a
-                href={`mailto:${email}`}
-                id="hero-get-in-touch"
+                href="https://drive.google.com/file/d/1ecQUNa7JY0ucyjZtm1mMnJN9RcRILuRe/view?usp=sharing"
+                target="_blank"
+                rel="noopener noreferrer"
+                id="hero-download-cv"
                 className="inline-flex items-center gap-2 border border-border-custom hover:border-accent hover:text-accent text-text-muted font-semibold text-sm px-5 py-2.5 rounded-lg transition-all duration-200 no-underline hover:-translate-y-0.5 bg-surface/40"
               >
                 <Download size={13} /> Download CV

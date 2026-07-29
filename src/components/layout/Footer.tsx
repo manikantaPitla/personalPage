@@ -18,8 +18,7 @@ export default function Footer() {
 
         {/* Copyright */}
         <p className="text-text-muted text-xs flex items-center gap-1.5 flex-wrap justify-center">
-          © {year} {name}  {contact.footerNote}
-         
+          © {year} {name} {contact.footerNote}
         </p>
       </div>
     </footer>
