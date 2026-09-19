@@ -102,12 +102,12 @@ export type GitHubProfile = {
 };
 
 export type GitHubContributionsResponse = {
-  totalContributions: number;
+  total: Record<string, number>;
   contributions: {
     date: string;
-    contributionCount: number;
-    contributionLevel: string;
-  }[][];
+    count: number;
+    level: number;
+  }[];
 };
 
 export type GitHubData = {

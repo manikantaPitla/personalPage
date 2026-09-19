@@ -17,10 +17,12 @@ const ThemeContext = createContext<ThemeContextValue>({ theme: "dark", toggleThe
 export const useTheme = () => useContext(ThemeContext);
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setTheme] = useState<Theme>(() => {
-    if (typeof window === "undefined") return "dark";
-    return (localStorage.getItem("theme") as Theme) || "dark";
-  });
+  const [theme, setTheme] = useState<Theme>("dark");
+
+  useEffect(() => {
+    const saved = (localStorage.getItem("theme") as Theme) || "dark";
+    setTheme(saved);
+  }, []);
 
   useEffect(() => {
     document.documentElement.className = theme;

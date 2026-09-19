@@ -11,10 +11,22 @@ export default function Footer() {
     <footer className="border-t border-border-custom py-8 transition-colors duration-200">
       <div className="max-w-6xl mx-auto px-6 flex flex-col items-center justify-center gap-4">
         {/* Logo */}
-        <div className="flex items-center">
-          <Image src="/logo-white.svg" alt="Manikanta Pitla" width={120} height={32} className="h-8 w-auto hidden dark:block" />
-          <Image src="/logo-dark.svg" alt="Manikanta Pitla" width={120} height={32} className="h-8 w-auto block dark:hidden" />
-        </div>
+          <Image
+            src="/logo-white.svg"
+            alt="Manikanta Pitla"
+            width={120}
+            height={32}
+            style={{ width: "auto" }}
+            className="h-8 hidden dark:block"
+          />
+          <Image
+            src="/logo-dark.svg"
+            alt="Manikanta Pitla"
+            width={120}
+            height={32}
+            style={{ width: "auto" }}
+            className="h-8 block dark:hidden"
+          />
 
         {/* Copyright */}
         <p className="text-text-muted text-xs flex items-center gap-1.5 flex-wrap justify-center">

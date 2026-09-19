@@ -7,7 +7,7 @@ import type {
 } from "@/types/portfolio";
 
 const GITHUB_API_BASE = "https://api.github.com";
-const CONTRIBUTIONS_API_BASE = "https://github-contributions-api.deno.dev";
+const CONTRIBUTIONS_API_BASE = "https://github-contributions-api.jogruber.de/v4";
 
 export const CONTRIBUTION_LEVEL_MAP: Record<string, number> = {
   NONE: 0,
@@ -25,21 +25,21 @@ export const CONTRIBUTION_LEVEL_CLASS = [
   "bg-accent",    // 4
 ];
 
-export const GITHUB_YEARS = ["Last Year", "2024", "2023", "2022", "2021"];
+export const GITHUB_YEARS = ["Last Year", "2026", "2025", "2024", "2023"];
 
 const getContributionsUrl = (username: string, year: string) => {
-  const yearParam = year === "Last Year" ? "" : `?year=${year}`;
-  return `${CONTRIBUTIONS_API_BASE}/${username}.json${yearParam}`;
+  const y = year === "Last Year" ? "last" : year;
+  return `${CONTRIBUTIONS_API_BASE}/${username}?y=${y}`;
 };
 
 export const githubService = {
   async getPortfolioData(year: string): Promise<GitHubData> {
     const githubUsername = PORTFOLIO_DATA.githubUsername;
 
-    const [profileRes, reposRes, contribRes] = await Promise.all([
+    // Fetch profile and repos from GitHub API
+    const [profileRes, reposRes] = await Promise.all([
       fetch(`${GITHUB_API_BASE}/users/${githubUsername}`),
       fetch(`${GITHUB_API_BASE}/users/${githubUsername}/repos?per_page=100`),
-      fetch(getContributionsUrl(githubUsername, year)),
     ]);
 
     if (!profileRes.ok || !reposRes.ok) {
@@ -48,21 +48,37 @@ export const githubService = {
 
     const profile = (await profileRes.json()) as GitHubProfile;
     const repos = (await reposRes.json()) as GitHubRepo[];
-    const contribData = contribRes.ok ? ((await contribRes.json()) as GitHubContributionsResponse) : null;
+
+    // Fetch contributions safely so any contributions API issue never breaks the entire section
+    let contribData: GitHubContributionsResponse | null = null;
+    try {
+      const contribRes = await fetch(getContributionsUrl(githubUsername, year));
+      if (contribRes.ok) {
+        contribData = (await contribRes.json()) as GitHubContributionsResponse;
+      }
+    } catch (e) {
+      console.warn("Contributions API fetch failed, falling back to empty grid:", e);
+    }
 
     const totalStars = repos.reduce((acc, repo) => acc + repo.stargazers_count, 0);
 
+    const totalKey = year === "Last Year" ? "lastYear" : year;
+    const contributionsCount =
+      contribData?.total?.[totalKey] ??
+      (contribData?.total ? Object.values(contribData.total)[0] : 0) ??
+      0;
+
     const grid =
-      contribData?.contributions.flat().map((day) => ({
-        count: day.contributionCount,
+      contribData?.contributions?.map((day) => ({
+        count: day.count,
         date: day.date,
-        level: CONTRIBUTION_LEVEL_MAP[day.contributionLevel] || 0,
+        level: day.level,
       })) || [];
 
     return {
       publicRepos: profile.public_repos,
       totalStars,
-      contributions: contribData?.totalContributions || 0,
+      contributions: contributionsCount,
       username: profile.login,
       grid,
       repos: repos.sort((a, b) => b.stargazers_count - a.stargazers_count),

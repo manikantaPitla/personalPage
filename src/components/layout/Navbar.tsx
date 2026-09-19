@@ -39,8 +39,24 @@ export default function Navbar() {
             onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); }}
             className="flex items-center gap-2 no-underline"
           >
-            <Image src="/logo-white.svg" alt="Manikanta Pitla" width={120} height={40} className="h-10 w-auto hidden dark:block" />
-            <Image src="/logo-dark.svg" alt="Manikanta Pitla" width={120} height={40} className="h-10 w-auto block dark:hidden" />
+            <Image
+              src="/logo-white.svg"
+              alt="Manikanta Pitla"
+              width={120}
+              height={40}
+              priority
+              style={{ width: "auto" }}
+              className="h-10 hidden dark:block"
+            />
+            <Image
+              src="/logo-dark.svg"
+              alt="Manikanta Pitla"
+              width={120}
+              height={40}
+              priority
+              style={{ width: "auto" }}
+              className="h-10 block dark:hidden"
+            />
           </a>
 
           {/* Desktop nav */}
