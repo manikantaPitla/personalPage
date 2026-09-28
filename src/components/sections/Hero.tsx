@@ -7,6 +7,7 @@ import { ArrowRight, MapPin, Download } from "lucide-react";
 import { GithubIcon, LinkedinIcon } from "@/components/ui/SocialIcons";
 import { PORTFOLIO_DATA } from "@/data/portfolio";
 import Typewriter from "@/components/ui/Typewriter";
+import MorphingPortrait from "@/components/ui/MorphingPortrait";
 
 const SOCIAL_ICONS: Record<string, FC<{ size?: number }>> = {
   GitHub: GithubIcon,
@@ -120,7 +121,7 @@ export default function Hero() {
                 View Projects <ArrowRight size={14} />
               </a>
               <a
-                href="https://drive.google.com/file/d/1ecQUNa7JY0ucyjZtm1mMnJN9RcRILuRe/view?usp=sharing"
+                href={PORTFOLIO_DATA.resumeUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 id="hero-download-cv"
@@ -157,25 +158,7 @@ export default function Hero() {
             transition={{ duration: 0.5, delay: 0.2, ease: [0.16, 1, 0.3, 1] as const }}
             className="order-1 lg:order-2 flex justify-center lg:justify-end"
           >
-            {/* Morphing bubble container */}
-            <div className="relative w-[300px] h-[300px] sm:w-[360px] sm:h-[360px]">
-              {/* Soft pulsing glow behind */}
-              <div className="absolute inset-0 bg-accent opacity-10 dark:opacity-20 blur-md rounded-full animate-pulse" />
-              {/* Morphing outer frame */}
-              <div className="absolute inset-0 bg-accent-soft border border-accent/25 overflow-hidden animate-morph flex items-center justify-center shadow-2xl">
-                {/* Morphing inner frame */}
-                <div className="relative w-[96%] h-[96%] overflow-hidden bg-background animate-morph">
-                  <Image
-                    src="/portrait.webp"
-                    alt={`${name}`}
-                    fill
-                    priority
-                    sizes="(max-width: 640px) 300px, 360px"
-                    className="object-cover object-center scale-[1.08] translate-y-1.5"
-                  />
-                </div>
-              </div>
-            </div>
+            <MorphingPortrait name={name} size="lg" />
           </motion.div>
         </div>
 

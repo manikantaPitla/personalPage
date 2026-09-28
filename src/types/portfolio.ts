@@ -54,6 +54,7 @@ export type UnifiedPortfolioData = {
   availability: string;
   responseTime: string;
   githubUsername: string;
+  resumeUrl: string;
   socials: SocialLink[];
   hero: {
     eyebrow: string;

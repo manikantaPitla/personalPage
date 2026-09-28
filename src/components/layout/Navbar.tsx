@@ -41,7 +41,7 @@ export default function Navbar() {
           >
             <Image
               src="/logo-white.svg"
-              alt="Manikanta Pitla"
+              alt={PORTFOLIO_DATA.name}
               width={120}
               height={40}
               priority
@@ -50,7 +50,7 @@ export default function Navbar() {
             />
             <Image
               src="/logo-dark.svg"
-              alt="Manikanta Pitla"
+              alt={PORTFOLIO_DATA.name}
               width={120}
               height={40}
               priority

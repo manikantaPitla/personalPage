@@ -4,6 +4,7 @@ import "./globals.css";
 import { ThemeProvider } from "@/components/ui/ThemeProvider";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Analytics } from "@vercel/analytics/next";
+import SplashWrapper from "@/components/layout/SplashWrapper";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -141,7 +142,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body className={`${inter.variable}`}>
-        <ThemeProvider>{children}</ThemeProvider>
+        <ThemeProvider>
+          <SplashWrapper>{children}</SplashWrapper>
+        </ThemeProvider>
         <SpeedInsights />
         <Analytics />
       </body>

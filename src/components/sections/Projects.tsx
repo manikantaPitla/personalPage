@@ -27,7 +27,7 @@ export default function Projects() {
             initial={{ opacity: 0 }}
             animate={inView ? { opacity: 1 } : {}}
             transition={{ duration: 0.5, delay: 0.3 }}
-            href="https://github.com/manikantaPitla"
+            href={PORTFOLIO_DATA.socials.find((s) => s.label === "GitHub")?.href || `https://github.com/${PORTFOLIO_DATA.githubUsername}`}
             target="_blank"
             rel="noopener noreferrer"
             id="projects-github-cta"

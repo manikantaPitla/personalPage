@@ -10,6 +10,7 @@ export const PORTFOLIO_DATA: UnifiedPortfolioData = {
   availability: "Open to Work",
   responseTime: "Replies within 24 hours",
   githubUsername: "manikantaPitla",
+  resumeUrl: "https://drive.google.com/file/d/1ecQUNa7JY0ucyjZtm1mMnJN9RcRILuRe/view?usp=sharing",
   socials: [
     { label: "GitHub", href: "https://github.com/manikantaPitla" },
     { label: "LinkedIn", href: "https://www.linkedin.com/in/manikantapitla/" },
