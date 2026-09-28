@@ -1,13 +1,14 @@
 "use client";
 
 import { useRef } from "react";
+import type { FC } from "react";
 import { motion, useInView } from "framer-motion";
 import { Mail, MapPin, ArrowUpRight } from "lucide-react";
 import { GithubIcon, LinkedinIcon, InstagramIcon } from "@/components/ui/SocialIcons";
 import SectionHeader from "@/components/ui/SectionHeader";
 import { PORTFOLIO_DATA } from "@/data/portfolio";
 
-const SOCIAL_ICONS: Record<string, React.ElementType> = {
+const SOCIAL_ICONS: Record<string, FC<{ size?: number }>> = {
   GitHub: GithubIcon,
   LinkedIn: LinkedinIcon,
   Instagram: InstagramIcon,

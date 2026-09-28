@@ -1,5 +1,6 @@
 "use client";
 
+import type { FC } from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import { ArrowRight, MapPin, Download } from "lucide-react";
@@ -7,7 +8,7 @@ import { GithubIcon, LinkedinIcon } from "@/components/ui/SocialIcons";
 import { PORTFOLIO_DATA } from "@/data/portfolio";
 import Typewriter from "@/components/ui/Typewriter";
 
-const SOCIAL_ICONS: Record<string, React.ElementType> = {
+const SOCIAL_ICONS: Record<string, FC<{ size?: number }>> = {
   GitHub: GithubIcon,
   LinkedIn: LinkedinIcon,
 };
