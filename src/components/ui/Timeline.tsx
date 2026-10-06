@@ -13,7 +13,7 @@ export default function Timeline({ items }: { items: TimelineItem[] }) {
             <div className="absolute left-0 top-1 w-4 h-4 rounded-full bg-background border-2 border-accent shadow-[0_0_12px_var(--accent-glow)]" />
 
             {/* Content */}
-            <span className="inline-block text-xs font-bold tracking-widest uppercase text-accent mb-1.5">
+            <span className="font-mono inline-block text-xs font-bold tracking-widest uppercase text-accent mb-1.5">
               {item.year}
             </span>
             <h3 className="text-foreground font-bold text-lg leading-snug">{item.title}</h3>

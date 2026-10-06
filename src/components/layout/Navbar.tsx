@@ -79,14 +79,14 @@ export default function Navbar() {
             <a
               href={`mailto:${PORTFOLIO_DATA.email}`}
               id="nav-hire-btn"
-              className="hidden sm:flex items-center gap-1.5 bg-accent hover:bg-accent-hover text-text-inverse text-sm font-semibold px-4 py-2 rounded-lg transition-colors duration-200 no-underline"
+              className="hidden sm:flex items-center gap-1.5 bg-accent hover:bg-accent-hover text-text-inverse text-sm font-semibold px-4 py-2 transition-colors duration-200 no-underline"
             >
-              Hire Me
+              Let's Talk
             </a>
             <button
               aria-label={menuOpen ? "Close menu" : "Open menu"}
               onClick={() => setMenuOpen((v) => !v)}
-              className="md:hidden flex items-center justify-center w-9 h-9 rounded-lg border border-border-custom bg-surface text-foreground cursor-pointer"
+              className="md:hidden flex items-center justify-center w-9 h-9 border border-border-custom bg-surface text-foreground cursor-pointer"
             >
               {menuOpen ? <X size={16} /> : <Menu size={16} />}
             </button>
@@ -110,7 +110,7 @@ export default function Navbar() {
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: -10 }}
               transition={{ duration: 0.2, ease: "easeOut" }}
-              className="fixed top-[72px] inset-x-4 z-50 bg-surface border border-border-custom rounded-2xl p-5 flex flex-col gap-4 shadow-2xl md:hidden"
+              className="fixed top-[72px] inset-x-4 z-50 bg-surface border border-border-custom p-5 flex flex-col gap-4 shadow-2xl md:hidden"
             >
               <div className="flex flex-col gap-1">
                 {NAV_ITEMS.map((item, index) => (
@@ -121,7 +121,7 @@ export default function Navbar() {
                     key={item.label}
                     href={item.href}
                     onClick={(e) => { e.preventDefault(); scrollTo(item.href); }}
-                    className="text-base font-medium text-text-muted hover:text-accent hover:bg-foreground/5 transition-all duration-200 py-3 px-4 rounded-xl no-underline flex items-center justify-between group"
+                    className="text-base font-medium text-text-muted hover:text-accent hover:bg-foreground/5 transition-all duration-200 py-3 px-4 flex items-center justify-between group no-underline"
                   >
                     {item.label}
                     <span className="text-accent opacity-0 group-hover:opacity-100 transition-all -translate-x-2 group-hover:translate-x-0">&rarr;</span>
@@ -133,9 +133,9 @@ export default function Navbar() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.3 }}
                 href={`mailto:${PORTFOLIO_DATA.email}`}
-                className="w-full text-center bg-accent hover:bg-accent-hover text-text-inverse font-semibold text-sm py-3.5 rounded-xl transition-colors duration-200 no-underline shadow-md shadow-accent/15"
+                className="w-full text-center bg-accent hover:bg-accent-hover text-text-inverse font-semibold text-sm py-3.5 transition-colors duration-200 no-underline shadow-md shadow-accent/15"
               >
-                Hire Me
+                Let's Talk
               </motion.a>
             </motion.div>
           </>

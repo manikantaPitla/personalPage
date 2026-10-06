@@ -91,7 +91,7 @@ export default function GitHubSection() {
             href={`https://github.com/${PORTFOLIO_DATA.githubUsername}`}
             target="_blank"
             rel="noreferrer"
-            className="flex-shrink-0 self-start sm:self-end group inline-flex items-center gap-2.5 border border-border-custom hover:border-accent hover:bg-accent hover:text-white text-foreground px-5 py-2.5 rounded-full text-sm font-semibold transition-all duration-300"
+            className="flex-shrink-0 self-start sm:self-end group inline-flex items-center gap-2.5 border border-border-custom hover:border-accent hover:bg-accent hover:text-white text-foreground px-5 py-2.5 text-sm font-semibold transition-all duration-300"
           >
             <GithubIcon size={15} />
             @{data?.username || PORTFOLIO_DATA.githubUsername}
@@ -109,13 +109,13 @@ export default function GitHubSection() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.5, delay: 0.1 + i * 0.08 }}
-                className="bg-surface border border-border-custom rounded-2xl p-6 flex items-center justify-between gap-4 shadow-sm hover:border-accent/30 transition-colors duration-300"
+                className="bg-surface border border-border-custom p-6 flex items-center justify-between gap-4 shadow-sm hover:border-accent/30 transition-colors duration-300"
               >
                 <div>
                   <div className="text-4xl font-black tracking-tight text-foreground tabular-nums">
                     {stat.value}
                   </div>
-                  <div className="text-[11px] uppercase tracking-widest text-text-muted mt-1.5 font-semibold">
+                  <div className="font-mono text-[11px] uppercase tracking-widest text-text-muted mt-1.5 font-semibold">
                     {stat.label}
                   </div>
                 </div>
@@ -133,7 +133,7 @@ export default function GitHubSection() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.7 }}
-          className="bg-surface border border-border-custom rounded-2xl shadow-sm overflow-hidden"
+          className="bg-surface border border-border-custom shadow-sm overflow-hidden"
         >
           {/* Graph header */}
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-6 md:p-8 border-b border-border-custom">
@@ -146,12 +146,12 @@ export default function GitHubSection() {
 
             <div className="flex flex-col items-start sm:items-end gap-2">
               {/* Year tabs */}
-              <div className="flex bg-background border border-border-custom p-1 rounded-lg gap-0.5">
+              <div className="flex bg-background border border-border-custom p-1 gap-0.5">
                 {GITHUB_YEARS.map((year) => (
                   <button
                     key={year}
                     onClick={() => setSelectedYear(year)}
-                    className={`text-[11px] px-3 py-1.5 rounded-md font-semibold transition-all duration-200 whitespace-nowrap ${
+                    className={`text-[11px] px-3 py-1.5 font-semibold transition-all duration-200 whitespace-nowrap ${
                       selectedYear === year
                         ? "bg-accent text-white shadow-sm"
                         : "text-text-muted hover:text-foreground"
@@ -162,7 +162,7 @@ export default function GitHubSection() {
                 ))}
               </div>
               {/* Legend — below tabs */}
-              <div className="flex items-center gap-1.5 text-[10px] uppercase tracking-wider text-text-muted font-semibold">
+              <div className="font-mono flex items-center gap-1.5 text-[10px] uppercase tracking-wider text-text-muted font-semibold">
                 Less
                 {[1, 2, 3, 4].map((lvl) => (
                   <span key={lvl} className={`h-2.5 w-2.5 rounded-sm ${CONTRIBUTION_LEVEL_CLASS[lvl]}`} />
@@ -236,7 +236,7 @@ export default function GitHubSection() {
                     href={repo.html_url}
                     target="_blank"
                     rel="noreferrer"
-                    className="group bg-background border border-border-custom rounded-xl p-4 hover:border-accent/40 hover:-translate-y-0.5 hover:shadow-md transition-all duration-300 flex flex-col gap-3"
+                    className="group bg-background border border-border-custom p-4 hover:border-accent/40 hover:-translate-y-0.5 hover:shadow-md transition-all duration-300 flex flex-col gap-3"
                   >
                     {/* Repo name + view icon */}
                     <div className="flex items-start justify-between gap-2">
@@ -252,7 +252,7 @@ export default function GitHubSection() {
                     {/* Bottom row: language + star count */}
                     <div className="flex items-center justify-between mt-auto">
                       {repo.language ? (
-                        <span className="flex items-center gap-1.5 text-[11px] font-medium text-text-muted">
+                        <span className="font-mono flex items-center gap-1.5 text-[11px] font-medium text-text-muted">
                           <span
                             className="h-2 w-2 rounded-full flex-shrink-0"
                             style={{ background: LANG_COLORS[repo.language] ?? "var(--accent)" }}
@@ -262,7 +262,7 @@ export default function GitHubSection() {
                       ) : (
                         <span />
                       )}
-                      <span className="flex items-center gap-1 text-[11px] font-semibold text-text-muted">
+                      <span className="font-mono flex items-center gap-1 text-[11px] font-semibold text-text-muted">
                         <Star size={11} className="text-accent" />
                         {repo.stargazers_count}
                       </span>

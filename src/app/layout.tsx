@@ -1,15 +1,22 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import { Space_Grotesk, DM_Mono } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/ui/ThemeProvider";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Analytics } from "@vercel/analytics/next";
 import SplashWrapper from "@/components/layout/SplashWrapper";
 
-const inter = Inter({
+const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
   weight: ["300", "400", "500", "600", "700"],
-  variable: "--font-inter",
+  variable: "--font-space",
+  display: "swap",
+});
+
+const dmMono = DM_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  variable: "--font-mono",
   display: "swap",
 });
 
@@ -28,21 +35,8 @@ export const metadata: Metadata = {
     default: "Manikanta Pitla — Full Stack Developer",
     template: "%s | Manikanta Pitla",
   },
-  description:
-    "Full Stack Developer with 1+ year of experience building production web apps using React, Next.js, NestJS and PostgreSQL. Based in Hyderabad, India.",
-  keywords: [
-    "Manikanta Pitla",
-    "Full Stack Developer",
-    "React Developer",
-    "Next.js Developer",
-    "Node.js",
-    "NestJS",
-    "TypeScript",
-    "PostgreSQL",
-    "Hyderabad",
-    "India",
-    "Web Developer Portfolio",
-  ],
+  description: "Full Stack Developer with 1+ year of experience building production web apps using React, Next.js, NestJS and PostgreSQL. Based in Hyderabad, India.",
+  keywords: ["Manikanta Pitla", "Full Stack Developer", "React Developer", "Next.js Developer", "Node.js", "NestJS", "TypeScript", "PostgreSQL", "Hyderabad", "India", "Web Developer Portfolio"],
   authors: [{ name: "Manikanta Pitla", url: BASE_URL }],
   creator: "Manikanta Pitla",
   publisher: "Manikanta Pitla",
@@ -52,8 +46,7 @@ export const metadata: Metadata = {
     url: BASE_URL,
     siteName: "Manikanta Pitla",
     title: "Manikanta Pitla — Full Stack Developer",
-    description:
-      "Full Stack Developer building production web apps with React, Next.js, NestJS and PostgreSQL. Based in Hyderabad, India.",
+    description: "Full Stack Developer building production web apps with React, Next.js, NestJS and PostgreSQL. Based in Hyderabad, India.",
     images: [
       {
         url: "/og-image.png",
@@ -68,8 +61,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Manikanta Pitla — Full Stack Developer",
-    description:
-      "Full Stack Developer building production web apps with React, Next.js, NestJS and PostgreSQL.",
+    description: "Full Stack Developer building production web apps with React, Next.js, NestJS and PostgreSQL.",
     images: ["/og-image.png"],
     creator: "@manikantapitla",
   },
@@ -97,27 +89,15 @@ const jsonLd = {
   name: "Manikanta Pitla",
   url: BASE_URL,
   jobTitle: "Full Stack Developer",
-  description:
-    "Full Stack Developer with 1+ year of experience building production web apps using React, Next.js, NestJS and PostgreSQL.",
+  description: "Full Stack Developer with 1+ year of experience building production web apps using React, Next.js, NestJS and PostgreSQL.",
   address: {
     "@type": "PostalAddress",
     addressLocality: "Hyderabad",
     addressCountry: "IN",
   },
   email: "pitlamanikanta81@gmail.com",
-  sameAs: [
-    "https://github.com/manikantaPitla",
-    "https://www.linkedin.com/in/manikantapitla/",
-  ],
-  knowsAbout: [
-    "React",
-    "Next.js",
-    "Node.js",
-    "NestJS",
-    "TypeScript",
-    "PostgreSQL",
-    "AWS",
-  ],
+  sameAs: ["https://github.com/manikantaPitla", "https://www.linkedin.com/in/manikantapitla/"],
+  knowsAbout: ["React", "Next.js", "Node.js", "NestJS", "TypeScript", "PostgreSQL", "AWS"],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -135,13 +115,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           }}
           suppressHydrationWarning
         />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-          suppressHydrationWarning
-        />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} suppressHydrationWarning />
       </head>
-      <body className={`${inter.variable}`}>
+      <body className={`${spaceGrotesk.variable} ${dmMono.variable}`}>
         <ThemeProvider>
           <SplashWrapper>{children}</SplashWrapper>
         </ThemeProvider>

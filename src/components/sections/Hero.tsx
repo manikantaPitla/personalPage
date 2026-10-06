@@ -64,21 +64,21 @@ export default function Hero() {
 
             {/* Three concise badges */}
             <motion.div variants={fadeUp} className="flex items-center flex-wrap gap-2 mb-8">
-              <span className="flex items-center gap-1.5 bg-accent-soft border border-accent/25 text-accent text-xs font-semibold px-3 py-1.5 rounded-full">
+              <span className="font-mono flex items-center gap-1.5 bg-accent-soft border border-accent/25 text-accent text-xs font-semibold px-3 py-1.5 rounded-full">
                 <span className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" />
                 {availability}
               </span>
-              <span className="flex items-center gap-1.5 text-text-muted text-xs border border-border-custom bg-surface px-3 py-1.5 rounded-full">
+              <span className="font-mono flex items-center gap-1.5 text-text-muted text-xs border border-border-custom bg-surface px-3 py-1.5 rounded-full">
                 <MapPin size={10} />
                 {location}
               </span>
-              <span className="text-text-muted text-xs border border-border-custom bg-surface px-3 py-1.5 rounded-full">
+              <span className="font-mono text-text-muted text-xs border border-border-custom bg-surface px-3 py-1.5 rounded-full">
                 1+ Years Experience
               </span>
             </motion.div>
 
             {/* Eyebrow */}
-            <motion.p variants={fadeUp} className="text-text-muted text-sm font-medium tracking-widest uppercase mb-3">
+            <motion.p variants={fadeUp} className="font-mono text-text-muted text-sm font-medium tracking-widest uppercase mb-3">
               Hello, I&apos;m
             </motion.p>
 
@@ -95,7 +95,7 @@ export default function Hero() {
             {/* Role with brackets in display font (capitalization preserved) */}
             <motion.div variants={fadeUp} className="flex items-center gap-3 mb-5">
               <div className="w-8 h-px bg-accent" />
-              <span className="font-display text-base font-semibold tracking-wide">
+              <span className="font-mono text-base font-semibold tracking-wide">
                 <span className="text-accent text-xl font-bold">[</span>
                 <span className="text-foreground mx-1.5"><Typewriter words={["Full Stack Developer", "Frontend Developer", "Backend Developer"]} /></span>
                 <span className="text-accent text-xl font-bold">]</span>
@@ -116,7 +116,7 @@ export default function Hero() {
                 href="#projects"
                 onClick={(e) => { e.preventDefault(); document.querySelector("#projects")?.scrollIntoView({ behavior: "smooth" }); }}
                 id="hero-view-projects"
-                className="inline-flex items-center gap-2 bg-accent hover:bg-accent-hover text-text-inverse font-semibold text-sm px-5 py-2.5 rounded-lg transition-all duration-200 no-underline hover:-translate-y-0.5 shadow-md shadow-accent/15 hover:shadow-lg hover:shadow-accent/25"
+                className="inline-flex items-center gap-2 bg-accent hover:bg-accent-hover text-text-inverse font-semibold text-sm px-5 py-2.5 transition-all duration-200 no-underline hover:-translate-y-0.5 shadow-md shadow-accent/15 hover:shadow-lg hover:shadow-accent/25"
               >
                 View Projects <ArrowRight size={14} />
               </a>
@@ -125,9 +125,9 @@ export default function Hero() {
                 target="_blank"
                 rel="noopener noreferrer"
                 id="hero-download-cv"
-                className="inline-flex items-center gap-2 border border-border-custom hover:border-accent hover:text-accent text-text-muted font-semibold text-sm px-5 py-2.5 rounded-lg transition-all duration-200 no-underline hover:-translate-y-0.5 bg-surface/40"
+                className="inline-flex items-center gap-2 border border-border-custom hover:border-accent hover:text-accent text-text-muted font-semibold text-sm px-5 py-2.5 transition-all duration-200 no-underline hover:-translate-y-0.5 bg-surface/40"
               >
-                <Download size={13} /> Download CV
+                <Download size={13} /> Resume
               </a>
             </motion.div>
 
@@ -142,7 +142,7 @@ export default function Hero() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={link.label}
-                    className="w-8 h-8 flex items-center justify-center rounded-lg border border-border-custom text-text-muted hover:text-accent hover:border-accent/50 hover:bg-accent-soft transition-all duration-200 no-underline"
+                    className="w-8 h-8 flex items-center justify-center border border-border-custom text-text-muted hover:text-accent hover:border-accent/50 hover:bg-accent-soft transition-all duration-200 no-underline"
                   >
                     <Icon size={14} />
                   </a>
@@ -175,7 +175,7 @@ export default function Hero() {
               className={`py-5 px-4 flex flex-col items-center text-center border-border-custom ${i < STATS.length - 1 ? "border-r" : ""} ${i >= 2 ? "border-t sm:border-t-0" : ""}`}
             >
               <span className="text-2xl font-bold text-accent leading-none mb-1">{stat.value}</span>
-              <span className="text-text-muted text-xs uppercase tracking-wider font-medium">{stat.label}</span>
+              <span className="font-mono text-text-muted text-xs uppercase tracking-wider font-medium">{stat.label}</span>
             </div>
           ))}
         </motion.div>

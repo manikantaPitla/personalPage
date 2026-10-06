@@ -17,7 +17,7 @@ export default function SectionHeader({
     <div className={`${className} ${centered ? "text-center" : ""}`}>
       <div className={`flex items-center gap-2 mb-4 ${centered ? "justify-center" : ""}`}>
         <span className="h-px w-6 bg-orange-500 flex-shrink-0" />
-        <span className="text-orange-500 text-xs font-semibold tracking-widest uppercase">
+        <span className="font-mono text-orange-500 text-xs font-semibold tracking-widest uppercase">
           {eyebrow}
         </span>
       </div>

@@ -5,8 +5,6 @@ import { motion, useInView } from "framer-motion";
 import SectionHeader from "@/components/ui/SectionHeader";
 import { PORTFOLIO_DATA } from "@/data/portfolio";
 
-
-
 export default function Skills() {
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: "-80px" });
@@ -23,35 +21,29 @@ export default function Skills() {
         >
           <SectionHeader
             eyebrow="Skills"
-            title="Tools I Work With"
+            title="Toolkit"
           />
         </motion.div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div className="flex flex-col mt-12">
           {skills.map((group, gi) => (
             <motion.div
               key={group.title}
-              initial={{ opacity: 0, y: 28 }}
+              initial={{ opacity: 0, y: 16 }}
               animate={inView ? { opacity: 1, y: 0 } : {}}
               transition={{ duration: 0.5, delay: gi * 0.1 }}
-              className="bg-surface border border-border-custom rounded-xl p-5 hover:border-accent/30 transition-colors duration-300 shadow-sm"
+              className="flex flex-col md:flex-row md:items-center gap-4 md:gap-16 py-8 border-b border-border-custom first:border-t transition-colors duration-300 hover:bg-surface/50"
             >
-              {/* Category header */}
-              <div className="flex items-center gap-2.5 mb-4">
-                <div className="w-2 h-2 rounded-full bg-accent shadow-[0_0_8px_var(--accent-glow)]" />
-                <h3 className="text-foreground font-bold text-sm">{group.title}</h3>
+              {/* Category Title */}
+              <div className="md:w-1/4 flex-shrink-0">
+                <h3 className="text-xl font-medium text-foreground">{group.title}</h3>
               </div>
 
-              {/* Skill pills */}
-              <div className="flex flex-wrap gap-2">
-                {group.skills.map((skill) => (
-                  <span
-                    key={skill}
-                    className="text-xs font-medium px-2.5 py-1 rounded-md border border-accent/20 bg-accent/10 text-accent transition-all duration-200 cursor-default hover:-translate-y-0.5 hover:bg-accent hover:text-white"
-                  >
-                    {skill}
-                  </span>
-                ))}
+              {/* Skills List */}
+              <div className="flex-1">
+                <p className="font-mono text-[13px] leading-relaxed text-text-muted/80">
+                  {group.skills.join(" · ")}
+                </p>
               </div>
             </motion.div>
           ))}

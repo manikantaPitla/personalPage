@@ -7,25 +7,25 @@
   --foreground: #09090b;
   --surface: #ffffff;
   --border: #e8e8e6;
-  --accent: #ea580c;          /* High contrast rich orange for light mode accessibility */
+  --accent: #ea580c; /* High contrast rich orange for light mode accessibility */
   --accent-hover: #c2410c;
   --accent-soft: #fff7ed;
   --text-muted: #71717a;
   --text-inverse: #ffffff;
-  --accent-glow: rgba(234,88,12,0.08);
+  --accent-glow: rgba(234, 88, 12, 0.08);
 }
 
 .dark {
-  --background: #09090b;      /* Dark Zinc/Black for dark mode */
+  --background: #09090b; /* Dark Zinc/Black for dark mode */
   --foreground: #fafafa;
   --surface: #18181b;
   --border: #27272a;
-  --accent: #f97316;          /* Vibrant orange for dark mode */
+  --accent: #f97316; /* Vibrant orange for dark mode */
   --accent-hover: #ea580c;
-  --accent-soft: rgba(249,115,22,0.1);
+  --accent-soft: rgba(249, 115, 22, 0.1);
   --text-muted: #a1a1aa;
   --text-inverse: #09090b;
-  --accent-glow: rgba(249,115,22,0.15);
+  --accent-glow: rgba(249, 115, 22, 0.15);
 }
 
 @theme {
@@ -39,12 +39,14 @@
   --color-text-muted: var(--text-muted);
   --color-text-inverse: var(--text-inverse);
   --color-accent-glow: var(--accent-glow);
-  --font-display: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-code: "DM Mono", ui-monospace, monospace;
   --animate-morph: morph 8s ease-in-out infinite;
 
   @keyframes morph {
-    0%, 100% {
+    0%,
+    100% {
       border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;
     }
     50% {
@@ -54,33 +56,75 @@
 }
 
 /* ─── Base ─────────────────────────────────────────────────── */
-*, *::before, *::after { box-sizing: border-box; }
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
 
-html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; }
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+}
 
 body {
-  font-family: var(--font-sans);
+  font-family: var(--font-space), "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
   background-color: var(--background);
   color: var(--foreground);
   overflow-x: hidden;
-  transition: background-color 0.2s ease, color 0.2s ease;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
 }
 
-h1, h2, h3, h4, h5 {
-  font-family: var(--font-display);
+h1,
+h2,
+h3,
+h4,
+h5 {
+  font-family: var(--font-space), "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
 }
 
-::selection { background: var(--accent); color: white; }
+/* DM Mono — metadata, labels, eyebrows, year tags, badges, code */
+.font-mono,
+code,
+pre,
+kbd {
+  font-family: var(--font-mono), "DM Mono", ui-monospace, monospace;
+}
 
-::-webkit-scrollbar { width: 4px; }
-::-webkit-scrollbar-track { background: var(--background); }
-::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 2px; }
+::selection {
+  background: var(--accent);
+  color: white;
+}
 
-.scrollbar-thin::-webkit-scrollbar { height: 2px; width: 2px; }
-.scrollbar-thin::-webkit-scrollbar-track { background: transparent; }
-.scrollbar-thin::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+::-webkit-scrollbar {
+  width: 4px;
+}
+::-webkit-scrollbar-track {
+  background: var(--background);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--accent);
+  border-radius: 2px;
+}
 
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.scrollbar-thin::-webkit-scrollbar {
+  height: 2px;
+  width: 2px;
+}
+.scrollbar-thin::-webkit-scrollbar-track {
+  background: transparent;
+}
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 4px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
 
 /* ─── Telegram View Transition Clip-Path Animation ──────────── */
 ::view-transition-image-pair(root) {
@@ -102,4 +146,3 @@ h1, h2, h3, h4, h5 {
 ::view-transition-new(root) {
   z-index: 9999;
 }
-
