@@ -1,11 +1,69 @@
 "use client";
 
 import { useRef, useState } from "react";
-import type { FC } from "react";
-import { motion, useInView } from "framer-motion";
+
+import { motion, useInView, AnimatePresence } from "framer-motion";
 import { Mail, ArrowUpRight } from "lucide-react";
 import { GithubIcon, LinkedinIcon, InstagramIcon } from "@/components/ui/SocialIcons";
 import { PORTFOLIO_DATA } from "@/data/portfolio";
+
+const AnimatedCheck = () => (
+  <motion.svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52" className="w-12 h-12">
+    <motion.circle
+      cx="26"
+      cy="26"
+      r="25"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      className="text-green-500/20"
+      initial={{ pathLength: 0, opacity: 0 }}
+      animate={{ pathLength: 1, opacity: 1 }}
+      transition={{ duration: 0.4, ease: "easeOut" }}
+    />
+    <motion.path
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="4"
+      className="text-green-500"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      d="M14 27l7 7 16-16"
+      initial={{ pathLength: 0 }}
+      animate={{ pathLength: 1 }}
+      transition={{ duration: 0.4, ease: "easeOut", delay: 0.3 }}
+    />
+  </motion.svg>
+);
+
+const AnimatedCross = () => (
+  <motion.svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52" className="w-12 h-12">
+    <motion.circle
+      cx="26"
+      cy="26"
+      r="25"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      className="text-red-500/20"
+      initial={{ pathLength: 0, opacity: 0 }}
+      animate={{ pathLength: 1, opacity: 1 }}
+      transition={{ duration: 0.4, ease: "easeOut" }}
+    />
+    <motion.path
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="4"
+      className="text-red-500"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      d="M16 16 36 36 M36 16 16 36"
+      initial={{ pathLength: 0 }}
+      animate={{ pathLength: 1 }}
+      transition={{ duration: 0.4, ease: "easeOut", delay: 0.3 }}
+    />
+  </motion.svg>
+);
 
 const SOCIAL_LINKS = [
   { label: "Email", href: `mailto:${PORTFOLIO_DATA.email}`, Icon: Mail },
@@ -18,23 +76,71 @@ export default function Contact() {
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: "-80px" });
 
-  const [form, setForm] = useState({ name: "", email: "", message: "" });
+  const [form, setForm] = useState({ name: "", email: "", message: "", botcheck: false });
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [status, setStatus] = useState<{ type: "success" | "error" | null; message: string }>({
+    type: null,
+    message: "",
+  });
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+    const { name, value, type } = e.target;
+    setForm((prev) => ({
+      ...prev,
+      [name]: type === "checkbox" ? (e.target as HTMLInputElement).checked : value,
+    }));
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const subject = encodeURIComponent("Let's Work Together");
-    const body = encodeURIComponent(
-      `Name: ${form.name}\n\nMessage:\n${form.message}`
-    );
-    window.open(`mailto:${PORTFOLIO_DATA.email}?subject=${subject}&body=${body}`, "_blank");
+    setIsSubmitting(true);
+    setStatus({ type: null, message: "" });
+
+    try {
+      const response = await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({
+          access_key: process.env.NEXT_PUBLIC_WEB3FORMS_KEY,
+          subject: `New Message from ${form.name} (Portfolio)`,
+          from_name: "Portfolio Contact Form",
+          name: form.name,
+          email: form.email,
+          message: form.message,
+          botcheck: form.botcheck,
+        }),
+      });
+
+      const result = await response.json();
+
+      if (response.status === 200) {
+        setStatus({
+          type: "success",
+          message: "Message sent successfully.\nI'll get back to you soon.",
+        });
+        setForm({ name: "", email: "", message: "", botcheck: false });
+      } else {
+        setStatus({
+          type: "error",
+          message: result.message || "Something went wrong.",
+        });
+      }
+    } catch {
+      setStatus({
+        type: "error",
+        message: "Something went wrong.",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
-    <section id="contact" className="py-24 bg-background text-foreground transition-colors duration-200">
+    <>
+      <section id="contact" className="py-24 bg-background text-foreground transition-colors duration-200">
       <div className="max-w-6xl mx-auto px-6">
         <div
           ref={ref}
@@ -47,7 +153,7 @@ export default function Contact() {
             transition={{ duration: 0.6 }}
           >
             <p className="font-mono text-xs font-semibold tracking-widest uppercase text-text-muted mb-4">
-              Let's Work Together
+              Let&apos;s Work Together
             </p>
 
             <h2 className="text-4xl md:text-5xl lg:text-[3.5rem] font-bold leading-[1.05] tracking-tight mb-4">
@@ -56,7 +162,7 @@ export default function Contact() {
             </h2>
 
             <p className="text-text-muted leading-relaxed text-base mb-8 max-w-sm">
-              Tell me a little about what you're building. I'll get back to you within 24 hours.
+              Tell me a little about what you&apos;re building. I&apos;ll get back to you within 24 hours.
             </p>
 
             {/* Social links inline */}
@@ -83,47 +189,65 @@ export default function Contact() {
             transition={{ duration: 0.6, delay: 0.15 }}
           >
             <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+              {/* Honeypot Spam Protection */}
+              <input
+                type="checkbox"
+                name="botcheck"
+                className="hidden"
+                style={{ display: "none" }}
+                checked={form.botcheck}
+                onChange={handleChange}
+              />
+
               {/* Name */}
               <div className="flex flex-col gap-2">
-                <label className="font-mono text-[10px] font-semibold tracking-widest uppercase text-text-muted">
+                <label htmlFor="name" className="font-mono text-[10px] font-semibold tracking-widest uppercase text-text-muted">
                   Name
                 </label>
                 <input
+                  id="name"
                   type="text"
                   name="name"
                   value={form.name}
                   onChange={handleChange}
                   placeholder="Your name"
+                  required
+                  autoComplete="name"
                   className="w-full bg-transparent border-b border-border-custom py-2 text-foreground placeholder:text-text-muted/50 focus:outline-none focus:border-accent transition-colors duration-200 text-sm"
                 />
               </div>
 
               {/* Email */}
               <div className="flex flex-col gap-2">
-                <label className="font-mono text-[10px] font-semibold tracking-widest uppercase text-text-muted">
+                <label htmlFor="email" className="font-mono text-[10px] font-semibold tracking-widest uppercase text-text-muted">
                   Email
                 </label>
                 <input
+                  id="email"
                   type="email"
                   name="email"
                   value={form.email}
                   onChange={handleChange}
                   placeholder="you@company.com"
+                  required
+                  autoComplete="email"
                   className="w-full bg-transparent border-b border-border-custom py-2 text-foreground placeholder:text-text-muted/50 focus:outline-none focus:border-accent transition-colors duration-200 text-sm"
                 />
               </div>
 
               {/* Message */}
               <div className="flex flex-col gap-2">
-                <label className="font-mono text-[10px] font-semibold tracking-widest uppercase text-text-muted">
+                <label htmlFor="message" className="font-mono text-[10px] font-semibold tracking-widest uppercase text-text-muted">
                   What are you working on?
                 </label>
                 <textarea
+                  id="message"
                   name="message"
                   value={form.message}
                   onChange={handleChange}
                   placeholder="A few words about the project..."
                   rows={3}
+                  required
                   className="w-full bg-transparent border-b border-border-custom py-2 text-foreground placeholder:text-text-muted/50 focus:outline-none focus:border-accent transition-colors duration-200 text-sm resize-none"
                 />
               </div>
@@ -132,10 +256,11 @@ export default function Contact() {
               <div>
                 <button
                   type="submit"
-                  className="inline-flex items-center gap-2 bg-accent hover:bg-accent-hover text-text-inverse font-semibold text-sm px-6 py-3 transition-colors duration-200"
+                  disabled={isSubmitting}
+                  className="inline-flex items-center gap-2 bg-accent hover:bg-accent-hover disabled:bg-accent/50 disabled:cursor-not-allowed text-text-inverse font-semibold text-sm px-6 py-3 transition-colors duration-200"
                 >
-                  Send a message
-                  <ArrowUpRight size={15} />
+                  {isSubmitting ? "Sending..." : "Send a message"}
+                  {!isSubmitting && <ArrowUpRight size={15} />}
                 </button>
               </div>
             </form>
@@ -143,5 +268,65 @@ export default function Contact() {
         </div>
       </div>
     </section>
+
+      {/* Animated Status Modal */}
+      <AnimatePresence>
+        {status.type && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setStatus({ type: null, message: "" })}
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm"
+          >
+            <motion.div
+              initial={{ scale: 0.9, opacity: 0, y: 20 }}
+              animate={{ scale: 1, opacity: 1, y: 0 }}
+              exit={{ scale: 0.9, opacity: 0, y: 20 }}
+              onClick={(e) => e.stopPropagation()}
+              className="bg-background border border-black/5 dark:border-white/5 shadow-2xl rounded-[2rem] py-6 px-8 max-w-sm w-full text-center relative"
+            >
+              <div className="flex justify-center mb-4">
+                {status.type === "success" ? (
+                  <motion.div
+                    initial={{ scale: 0 }}
+                    animate={{ scale: 1 }}
+                    transition={{ type: "spring", stiffness: 200, damping: 10, delay: 0.1 }}
+                    className="w-16 h-16 bg-green-500/10 rounded-full flex items-center justify-center"
+                  >
+                    <AnimatedCheck />
+                  </motion.div>
+                ) : (
+                  <motion.div
+                    initial={{ scale: 0 }}
+                    animate={{ scale: 1 }}
+                    transition={{ type: "spring", stiffness: 200, damping: 10, delay: 0.1 }}
+                    className="w-16 h-16 bg-red-500/10 rounded-full flex items-center justify-center"
+                  >
+                    <AnimatedCross />
+                  </motion.div>
+                )}
+              </div>
+              
+              <h3 className="text-xl font-bold text-foreground mb-1">
+                {status.type === "success" ? "Thank You!" : "Oops!"}
+              </h3>
+              
+              <p className="text-text-muted text-sm whitespace-pre-line mb-5">
+                {status.message}
+              </p>
+              
+              <button
+                type="button"
+                onClick={() => setStatus({ type: null, message: "" })}
+                className="text-accent hover:text-accent-hover underline underline-offset-4 font-medium text-sm transition-colors duration-200"
+              >
+                {status.type === "success" ? "Close" : "Try again"}
+              </button>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
   );
 }
