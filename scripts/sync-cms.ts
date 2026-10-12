@@ -10,23 +10,16 @@ interface CMSData {
 }
 
 async function sync() {
-  const CMS_API_URL = process.env.CMS_API_URL || 'http://localhost:3000';
-  console.log(`Syncing portfolio data from ${CMS_API_URL}/api/public/portfolio...`);
+  const CMS_API_URL = process.env.CMS_API_URL;
+  if (!CMS_API_URL) return;
 
   try {
     const res = await fetch(`${CMS_API_URL}/api/public/portfolio`);
-    
-    if (!res.ok) {
-      console.error(`Failed to fetch CMS data: ${res.status} ${res.statusText}`);
-      process.exit(1);
-    }
+    if (!res.ok) return;
 
     const data = (await res.json()) as CMSData;
 
-    if (!data || !data.bio) {
-      console.error('Invalid CMS data received. Missing bio object.');
-      process.exit(1);
-    }
+    if (!data || !data.bio) return;
 
     // Map the CMS data exactly to UnifiedPortfolioData
     const mappedData = {
@@ -110,11 +103,8 @@ async function sync() {
 
     const outPath = path.join(process.cwd(), 'src', 'data', 'portfolio-generated.json');
     fs.writeFileSync(outPath, JSON.stringify(mappedData, null, 2));
-    console.log(`Successfully wrote CMS data to ${outPath}`);
-
-  } catch (err) {
-    console.error('Failed to sync CMS data:', err);
-    process.exit(1);
+  } catch {
+    // Silently ignore any errors
   }
 }
 

@@ -15,7 +15,6 @@ const TERMINAL_LINES = [
 export default function SplashScreen({ onComplete }: { onComplete: () => void }) {
   const [isVisible, setIsVisible] = useState(true);
   const [lines, setLines] = useState<string[]>([]);
-  const [isTyping, setIsTyping] = useState(true);
 
   useEffect(() => {
     let currentLineIndex = 0;
@@ -26,36 +25,33 @@ export default function SplashScreen({ onComplete }: { onComplete: () => void })
       
       if (currentLineIndex >= TERMINAL_LINES.length) {
         clearInterval(interval);
-        setIsTyping(false);
         
-        // pause before dismissing the screen
+        // Pause briefly before smooth fade dissolve
         setTimeout(() => {
           setIsVisible(false);
-          
-          // let the exit animation finish 
-          setTimeout(onComplete, 800); 
-        }, 700);
+        }, 600);
       }
-    }, 350);
+    }, 320);
 
     return () => clearInterval(interval);
-  }, [onComplete]);
+  }, []);
 
   return (
-    <AnimatePresence>
+    <AnimatePresence onExitComplete={onComplete}>
       {isVisible && (
         <motion.div
-          initial={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: "-100%" }}
-          transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+          initial={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.6, ease: "easeInOut" }}
           className="fixed inset-0 z-[9999] flex flex-col bg-[#050505] font-mono p-8 sm:p-16"
         >
           <div className="max-w-4xl w-full mx-auto flex flex-col gap-3 text-sm sm:text-base text-accent md:mt-20">
             {lines.map((line, idx) => (
               <motion.div 
                 key={idx}
-                initial={{ opacity: 0, x: -10 }}
+                initial={{ opacity: 0, x: -8 }}
                 animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.15 }}
                 className="flex items-center"
               >
                 {line}

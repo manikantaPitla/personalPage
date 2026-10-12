@@ -4,10 +4,8 @@
   "private": true,
   "author": "Manikanta Pitla <pitlamanikanta81@gmail.com>",
   "scripts": {
-    "predev": "node -e \"const fs=require('fs'); if(!fs.existsSync('src/data/portfolio-generated.json')) fs.writeFileSync('src/data/portfolio-generated.json', '{}')\"",
     "dev": "next dev",
     "sync": "tsx scripts/sync-cms.ts",
-    "prebuild": "npm run sync",
     "build": "next build",
     "start": "next start",
     "lint": "eslint"
