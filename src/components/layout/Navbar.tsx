@@ -23,6 +23,25 @@ export default function Navbar() {
     document.querySelector(href)?.scrollIntoView({ behavior: "smooth" });
   };
 
+  const handleLetsTalkClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    setMenuOpen(false);
+    const targetElement =
+      document.getElementById("contact-form") || document.getElementById("contact");
+    const firstInput = document.getElementById("name") as HTMLInputElement | null;
+
+    if (targetElement) {
+      targetElement.scrollIntoView({ behavior: "smooth" });
+    }
+
+    if (firstInput) {
+      firstInput.focus({ preventScroll: true });
+      setTimeout(() => {
+        firstInput.focus();
+      }, 500);
+    }
+  };
+
   return (
     <>
       <header
@@ -66,7 +85,7 @@ export default function Navbar() {
                 key={item.label}
                 href={item.href}
                 onClick={(e) => { e.preventDefault(); scrollTo(item.href); }}
-                className="text-text-muted hover:text-foreground text-sm font-medium px-3 py-2 rounded-lg hover:bg-foreground/5 transition-colors duration-200 no-underline"
+                className="text-text-muted hover:text-foreground text-sm font-medium px-3 py-2 hover:bg-foreground/5 transition-colors duration-200 no-underline"
               >
                 {item.label}
               </a>
@@ -77,9 +96,10 @@ export default function Navbar() {
           <div className="flex items-center gap-3">
             <ThemeToggle />
             <a
-              href={`mailto:${PORTFOLIO_DATA.email}`}
+              href="#contact-form"
+              onClick={handleLetsTalkClick}
               id="nav-hire-btn"
-              className="hidden sm:flex items-center gap-1.5 bg-accent hover:bg-accent-hover text-text-inverse text-sm font-semibold px-4 py-2 transition-colors duration-200 no-underline"
+              className="hidden sm:flex items-center gap-1.5 bg-accent hover:bg-accent-hover text-text-inverse text-sm font-semibold px-4 py-2 transition-colors duration-200 no-underline cursor-pointer"
             >
               Let's Talk
             </a>
@@ -132,8 +152,9 @@ export default function Navbar() {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.3 }}
-                href={`mailto:${PORTFOLIO_DATA.email}`}
-                className="w-full text-center bg-accent hover:bg-accent-hover text-text-inverse font-semibold text-sm py-3.5 transition-colors duration-200 no-underline shadow-md shadow-accent/15"
+                href="#contact-form"
+                onClick={handleLetsTalkClick}
+                className="w-full text-center bg-accent hover:bg-accent-hover text-text-inverse font-semibold text-sm py-3.5 transition-colors duration-200 no-underline shadow-md shadow-accent/15 cursor-pointer"
               >
                 Let's Talk
               </motion.a>

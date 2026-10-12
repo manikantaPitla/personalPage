@@ -55,11 +55,13 @@ export type UnifiedPortfolioData = {
   responseTime: string;
   githubUsername: string;
   resumeUrl: string;
+  avatarUrl?: string;
   socials: SocialLink[];
   hero: {
     eyebrow: string;
     headline: string;
     intro: string;
+    avatarUrl?: string;
     primaryCta: { label: string; href: string };
     secondaryCta: { label: string; href: string };
   };

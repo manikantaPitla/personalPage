@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 
 import { motion, useInView, AnimatePresence } from "framer-motion";
-import { Mail, ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { GithubIcon, LinkedinIcon, InstagramIcon } from "@/components/ui/SocialIcons";
 import { PORTFOLIO_DATA } from "@/data/portfolio";
 
@@ -66,7 +66,6 @@ const AnimatedCross = () => (
 );
 
 const SOCIAL_LINKS = [
-  { label: "Email", href: `mailto:${PORTFOLIO_DATA.email}`, Icon: Mail },
   { label: "GitHub", href: `https://github.com/${PORTFOLIO_DATA.githubUsername}`, Icon: GithubIcon },
   { label: "LinkedIn", href: PORTFOLIO_DATA.socials.find((s) => s.label === "LinkedIn")?.href || "#", Icon: LinkedinIcon },
   { label: "Instagram", href: PORTFOLIO_DATA.socials.find((s) => s.label === "Instagram")?.href || "#", Icon: InstagramIcon },
@@ -171,7 +170,7 @@ export default function Contact() {
                 <a
                   key={label}
                   href={href}
-                  target={label !== "Email" ? "_blank" : undefined}
+                  target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center gap-2 text-text-muted hover:text-foreground text-sm font-medium transition-colors duration-200 no-underline group"
                 >
@@ -188,7 +187,7 @@ export default function Contact() {
             animate={inView ? { opacity: 1, y: 0 } : {}}
             transition={{ duration: 0.6, delay: 0.15 }}
           >
-            <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+            <form id="contact-form" onSubmit={handleSubmit} className="flex flex-col gap-5 scroll-mt-24">
               {/* Honeypot Spam Protection */}
               <input
                 type="checkbox"

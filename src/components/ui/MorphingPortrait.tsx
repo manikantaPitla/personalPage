@@ -3,6 +3,7 @@ import Image from "next/image";
 
 interface MorphingPortraitProps {
   name: string;
+  src: string;
   size?: "sm" | "md" | "lg";
 }
 
@@ -12,7 +13,9 @@ const sizes = {
   lg: "w-[300px] h-[300px] sm:w-[360px] sm:h-[360px]"
 };
 
-export default function MorphingPortrait({ name, size = "lg" }: MorphingPortraitProps) {
+export default function MorphingPortrait({ name, src, size = "lg" }: MorphingPortraitProps) {
+  if (!src) return null;
+
   return (
     <div className={`relative ${sizes[size]}`}>
       {/* Soft pulsing glow behind */}
@@ -22,7 +25,7 @@ export default function MorphingPortrait({ name, size = "lg" }: MorphingPortrait
         {/* Morphing inner frame */}
         <div className="relative w-[96%] h-[96%] overflow-hidden bg-background animate-morph">
           <Image
-            src="/portrait.webp"
+            src={src}
             alt={`${name}`}
             fill
             priority

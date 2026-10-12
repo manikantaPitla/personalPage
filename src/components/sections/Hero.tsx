@@ -32,7 +32,8 @@ const STATS = [
 ];
 
 export default function Hero() {
-  const { name, availability, hero, location, email, socials } = PORTFOLIO_DATA;
+  const { name, availability, hero, location, email, socials, avatarUrl } = PORTFOLIO_DATA;
+  const portraitUrl = hero.avatarUrl || avatarUrl || "";
   const filteredSocials = socials.filter((s) => ["GitHub", "LinkedIn"].includes(s.label));
 
   return (
@@ -158,7 +159,7 @@ export default function Hero() {
             transition={{ duration: 0.5, delay: 0.2, ease: [0.16, 1, 0.3, 1] as const }}
             className="order-1 lg:order-2 flex justify-center lg:justify-end"
           >
-            <MorphingPortrait name={name} size="lg" />
+            <MorphingPortrait name={name} src={portraitUrl} size="lg" />
           </motion.div>
         </div>
 
