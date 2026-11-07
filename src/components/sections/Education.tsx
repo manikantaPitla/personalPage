@@ -21,7 +21,7 @@ export default function Education() {
           transition={{ duration: 0.6 }}
         >
           <SectionHeader
-            eyebrow="Education"
+            eyebrow="Education / Training"
             title="Academic Background"
           />
         </motion.div>

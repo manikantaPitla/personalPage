@@ -26,7 +26,7 @@ export default function MorphingPortrait({ name, src, size = "lg" }: MorphingPor
         <div className="relative w-[96%] h-[96%] overflow-hidden bg-background animate-morph">
           <Image
             src={src}
-            alt={`${name}`}
+            alt={`Portrait of ${name}`}
             fill
             priority
             sizes="(max-width: 640px) 300px, 360px"

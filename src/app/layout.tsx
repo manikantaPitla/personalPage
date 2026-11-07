@@ -25,18 +25,15 @@ const BASE_URL = "https://manikantapitla.in";
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
 };
 
 export const metadata: Metadata = {
   metadataBase: new URL(BASE_URL),
   title: {
-    default: "Manikanta Pitla — Full Stack Developer",
+    default: "Manikanta Pitla — Software Engineer",
     template: "%s | Manikanta Pitla",
   },
-  description: "Full Stack Developer with 1+ year of experience building production web apps using React, Next.js, NestJS and PostgreSQL. Based in Hyderabad, India.",
-  keywords: ["Manikanta Pitla", "Full Stack Developer", "React Developer", "Next.js Developer", "Node.js", "NestJS", "TypeScript", "PostgreSQL", "Hyderabad", "India", "Web Developer Portfolio"],
+  description: "Manikanta Pitla is a Software Engineer in Hyderabad, building web and mobile apps with React, React Native, Node.js, NestJS and TypeScript.",
   authors: [{ name: "Manikanta Pitla", url: BASE_URL }],
   creator: "Manikanta Pitla",
   publisher: "Manikanta Pitla",
@@ -45,14 +42,14 @@ export const metadata: Metadata = {
     type: "website",
     url: BASE_URL,
     siteName: "Manikanta Pitla",
-    title: "Manikanta Pitla — Full Stack Developer",
-    description: "Full Stack Developer building production web apps with React, Next.js, NestJS and PostgreSQL. Based in Hyderabad, India.",
+    title: "Manikanta Pitla — Software Engineer",
+    description: "Manikanta Pitla is a Software Engineer in Hyderabad, building web and mobile apps with React, React Native, Node.js, NestJS and TypeScript.",
     images: [
       {
         url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: "Manikanta Pitla — Full Stack Developer",
+        alt: "Manikanta Pitla — Software Engineer",
         type: "image/png",
       },
     ],
@@ -60,8 +57,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Manikanta Pitla — Full Stack Developer",
-    description: "Full Stack Developer building production web apps with React, Next.js, NestJS and PostgreSQL.",
+    title: "Manikanta Pitla — Software Engineer",
+    description: "Manikanta Pitla is a Software Engineer in Hyderabad, building web and mobile apps with React, React Native, Node.js, NestJS and TypeScript.",
     images: ["/og-image.png"],
     creator: "@manikantapitla",
   },
@@ -88,8 +85,8 @@ const jsonLd = {
   "@type": "Person",
   name: "Manikanta Pitla",
   url: BASE_URL,
-  jobTitle: "Full Stack Developer",
-  description: "Full Stack Developer with 1+ year of experience building production web apps using React, Next.js, NestJS and PostgreSQL.",
+  jobTitle: "Software Engineer",
+  description: "Manikanta Pitla is a Software Engineer in Hyderabad, building web and mobile apps with React, React Native, Node.js, NestJS and TypeScript.",
   address: {
     "@type": "PostalAddress",
     addressLocality: "Hyderabad",

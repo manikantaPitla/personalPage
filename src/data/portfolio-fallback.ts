@@ -4,13 +4,13 @@ export const PORTFOLIO_DATA: UnifiedPortfolioData = {
   name: "Manikanta Pitla",
   shortName: "Mani",
   initials: "MP",
-  role: "Full Stack Developer",
+  role: "Software Engineer",
   email: "pitlamanikanta81@gmail.com",
   location: "Hyderabad, India",
-  availability: "Open to Work",
+  availability: "Software Engineer",
   responseTime: "Replies within 24 hours",
   githubUsername: "manikantaPitla",
-  resumeUrl: "https://drive.google.com/file/d/1ecQUNa7JY0ucyjZtm1mMnJN9RcRILuRe/view?usp=sharing",
+  resumeUrl: "/Manikanta-Pitla-Resume.pdf",
   avatarUrl: "https://res.cloudinary.com/jvmkdwil/image/upload/v1791807364/mani-potrait.jpg",
   socials: [
     { label: "GitHub", href: "https://github.com/manikantaPitla" },
@@ -19,15 +19,15 @@ export const PORTFOLIO_DATA: UnifiedPortfolioData = {
   ],
   hero: {
     avatarUrl: "https://res.cloudinary.com/jvmkdwil/image/upload/v1791807364/mani-potrait.jpg",
-    eyebrow: "Full Stack Developer",
+    eyebrow: "Software Engineer",
     headline: "Building thoughtful products end to end.",
-    intro: "Full Stack Developer with 1+ year of experience building production web apps using React, Next.js, NestJS and PostgreSQL. I care about clean interfaces, solid architecture and shipping things that actually work.",
+    intro: "Software Engineer with experience building production web and mobile apps using React, React Native, Next.js, Node.js and TypeScript. I care about clean interfaces, solid architecture and shipping things that actually work.",
     primaryCta: { label: "View Projects", href: "#projects" },
     secondaryCta: { label: "Get in Touch", href: "#contact" },
   },
   about: {
     headingName: "Manikanta",
-    lead: "I'm a full stack developer based in Hyderabad. I build web and mobile apps using React, Node.js and PostgreSQL — mostly things that solve real problems and are easy to use.",
+    lead: "I'm a software engineer based in Hyderabad. I build web and mobile apps using React, React Native, Node.js and PostgreSQL — mostly things that solve real problems and are easy to use.",
     body: "I started with small experiments, broke a lot of things, and gradually got better at building full systems. I've worked on REST APIs, dashboards, auth flows and mobile apps in a professional environment. I'm comfortable across the stack and like knowing how both ends connect.",
     stats: [
       { value: "6+", label: "Projects" },
@@ -82,6 +82,18 @@ export const PORTFOLIO_DATA: UnifiedPortfolioData = {
   ],
   experience: [
     {
+      year: "Nov 2026 – Present",
+      title: "Software Engineer-1",
+      subtitle: "Free Time Hospitality",
+      bullets: [
+        "Developing and maintaining production web and mobile applications using React and React Native",
+        "Building responsive, high-performance user interfaces and integrating backend APIs",
+      ],
+      links: [
+        { label: "LinkedIn", href: "https://www.linkedin.com/company/fthindia" },
+      ],
+    },
+    {
       year: "Apr 2025 – May 2026",
       title: "Full Stack Developer",
       subtitle: "Maramungala Technologies",
@@ -101,7 +113,7 @@ export const PORTFOLIO_DATA: UnifiedPortfolioData = {
   skills: [
     {
       title: "Frontend",
-      skills: ["HTML & CSS", "JavaScript", "TypeScript", "React", "React Native", "Tailwind CSS", "Redux"],
+      skills: ["HTML & CSS", "JavaScript", "TypeScript", "React", "Next.js", "React Native", "Tailwind CSS", "Redux"],
     },
     {
       title: "Backend",
@@ -187,18 +199,6 @@ export const PORTFOLIO_DATA: UnifiedPortfolioData = {
       image:
         "https://res.cloudinary.com/df9fyawpk/image/upload/v1740495262/manikanta-pitla/projects/weather-app.webp",
       color: "from-sky-200 to-blue-400",
-    },
-    {
-      number: "07",
-      title: "Legacy Portfolio",
-      category: "Portfolio · React · Tailwind CSS",
-      year: "2024",
-      description: "My first portfolio site. Built with React and Tailwind. Now replaced by this one, but kept for reference.",
-      link: "https://manikantapitla.netlify.app/",
-      github: "https://github.com/manikantaPitla/personal-page",
-      image:
-        "https://res.cloudinary.com/df9fyawpk/image/upload/v1740495261/manikanta-pitla/projects/personal-page.webp",
-      color: "from-violet-300 to-purple-500",
     },
   ],
   contact: {

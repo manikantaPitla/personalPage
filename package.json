@@ -5,7 +5,6 @@
   "author": "Manikanta Pitla <pitlamanikanta81@gmail.com>",
   "scripts": {
     "dev": "next dev",
-    "sync": "tsx scripts/sync-cms.ts",
     "build": "next build",
     "start": "next start",
     "lint": "eslint"
@@ -27,7 +26,6 @@
     "eslint": "^9",
     "eslint-config-next": "16.2.10",
     "tailwindcss": "^4",
-    "tsx": "^4.23.15",
     "typescript": "^5"
   }
 }

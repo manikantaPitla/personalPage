@@ -1,7 +1,6 @@
 "use client";
 
 import type { FC } from "react";
-import Image from "next/image";
 import { motion } from "framer-motion";
 import { ArrowRight, MapPin, Download } from "lucide-react";
 import { GithubIcon, LinkedinIcon } from "@/components/ui/SocialIcons";
@@ -98,7 +97,7 @@ export default function Hero() {
               <div className="w-8 h-px bg-accent" />
               <span className="font-mono text-base font-semibold tracking-wide">
                 <span className="text-accent text-xl font-bold">[</span>
-                <span className="text-foreground mx-1.5"><Typewriter words={["Full Stack Developer", "Frontend Developer", "Backend Developer"]} /></span>
+                <span className="text-foreground mx-1.5"><Typewriter words={["Software Engineer", "React Developer", "React Native Developer"]} /></span>
                 <span className="text-accent text-xl font-bold">]</span>
               </span>
             </motion.div>
