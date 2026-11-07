@@ -1,0 +1,317 @@
+"use client";
+
+import Link from "next/link";
+import Image from "next/image";
+import { usePathname } from "next/navigation";
+import { motion, AnimatePresence } from "framer-motion";
+import {
+  LayoutDashboard,
+  User,
+  Briefcase,
+  GraduationCap,
+  Wrench,
+  FolderKanban,
+  Settings,
+  ExternalLink,
+  LogOut,
+  PanelLeftClose,
+  PanelLeft,
+  X,
+} from "lucide-react";
+import { useAuth } from "@/components/cms/AuthProvider";
+import { useSidebar } from "@/components/cms/SidebarContext";
+
+const NAV_ITEMS = [
+  { label: "Dashboard", href: "/cms", icon: LayoutDashboard },
+  { label: "Profile", href: "/cms/profile", icon: User },
+  { label: "Experience", href: "/cms/experience", icon: Briefcase },
+  { label: "Education", href: "/cms/education", icon: GraduationCap },
+  { label: "Skills", href: "/cms/skills", icon: Wrench },
+  { label: "Projects", href: "/cms/projects", icon: FolderKanban },
+  { label: "Settings", href: "/cms/settings", icon: Settings },
+];
+
+export default function Sidebar() {
+  const pathname = usePathname();
+  const { logout } = useAuth();
+  const { collapsed, toggleCollapse, mobileOpen, closeMobile } = useSidebar();
+
+  const isActive = (href: string) => {
+    if (href === "/cms") return pathname === "/cms";
+    return pathname.startsWith(href);
+  };
+
+  return (
+    <>
+      {/* ───────────────────────────────────────────────────────────── */}
+      {/* ── 1. DESKTOP SIDEBAR (Visible only on md: screens and up) ── */}
+      {/* ───────────────────────────────────────────────────────────── */}
+      <motion.aside
+        initial={false}
+        animate={{ width: collapsed ? 64 : 240 }}
+        transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+        className="hidden md:flex h-screen sticky top-0 flex-col bg-surface border-r border-border-custom z-40 overflow-hidden flex-shrink-0"
+      >
+        {/* Header */}
+        <div
+          className={`flex items-center h-16 border-b border-border-custom flex-shrink-0 transition-all duration-200 ${
+            collapsed ? "justify-center px-0" : "justify-between px-4"
+          }`}
+        >
+          {collapsed ? (
+            <button
+              onClick={toggleCollapse}
+              className="w-10 h-10 flex items-center justify-center text-text-muted hover:text-accent hover:bg-accent-soft rounded-lg transition-colors duration-200 cursor-pointer"
+              aria-label="Expand sidebar"
+              title="Expand sidebar"
+            >
+              <PanelLeft size={18} />
+            </button>
+          ) : (
+            <>
+              <Link href="/cms" className="flex items-center gap-2.5 no-underline overflow-hidden">
+                <Image
+                  src="/logo-white.svg"
+                  alt="Logo"
+                  width={90}
+                  height={28}
+                  style={{ width: "auto" }}
+                  className="h-7 hidden dark:block flex-shrink-0"
+                />
+                <Image
+                  src="/logo-dark.svg"
+                  alt="Logo"
+                  width={90}
+                  height={28}
+                  style={{ width: "auto" }}
+                  className="h-7 block dark:hidden flex-shrink-0"
+                />
+              </Link>
+              <button
+                onClick={toggleCollapse}
+                className="w-8 h-8 flex items-center justify-center text-text-muted hover:text-foreground hover:bg-foreground/5 rounded-md transition-colors duration-200 flex-shrink-0 cursor-pointer"
+                aria-label="Collapse sidebar"
+                title="Collapse sidebar"
+              >
+                <PanelLeftClose size={16} />
+              </button>
+            </>
+          )}
+        </div>
+
+        {/* Navigation */}
+        <nav
+          className={`flex-1 flex flex-col gap-1.5 py-3 overflow-y-auto ${
+            collapsed ? "px-2 items-center" : "px-3"
+          }`}
+        >
+          {NAV_ITEMS.map((item) => {
+            const active = isActive(item.href);
+            const Icon = item.icon;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                title={collapsed ? item.label : undefined}
+                className={`flex items-center rounded-lg text-sm font-medium no-underline transition-all duration-200 group ${
+                  collapsed
+                    ? "w-10 h-10 justify-center p-0"
+                    : "w-full gap-3 px-3 py-2.5"
+                } ${
+                  active
+                    ? "bg-accent-soft text-accent"
+                    : "text-text-muted hover:text-foreground hover:bg-foreground/5"
+                }`}
+              >
+                <Icon
+                  size={18}
+                  className={`flex-shrink-0 ${
+                    active ? "text-accent" : "text-text-muted group-hover:text-foreground"
+                  } transition-colors duration-200`}
+                />
+                <AnimatePresence initial={false}>
+                  {!collapsed && (
+                    <motion.span
+                      initial={{ opacity: 0, width: 0 }}
+                      animate={{ opacity: 1, width: "auto" }}
+                      exit={{ opacity: 0, width: 0 }}
+                      transition={{ duration: 0.15 }}
+                      className="whitespace-nowrap overflow-hidden"
+                    >
+                      {item.label}
+                    </motion.span>
+                  )}
+                </AnimatePresence>
+              </Link>
+            );
+          })}
+        </nav>
+
+        {/* Bottom actions */}
+        <div
+          className={`flex flex-col gap-1.5 py-3 border-t border-border-custom flex-shrink-0 ${
+            collapsed ? "px-2 items-center" : "px-3"
+          }`}
+        >
+          <a
+            href="/"
+            target="_blank"
+            rel="noopener noreferrer"
+            title={collapsed ? "View Site" : undefined}
+            className={`flex items-center rounded-lg text-sm font-medium text-text-muted hover:text-foreground hover:bg-foreground/5 no-underline transition-colors duration-200 group ${
+              collapsed ? "w-10 h-10 justify-center p-0" : "w-full gap-3 px-3 py-2.5"
+            }`}
+          >
+            <ExternalLink
+              size={18}
+              className="flex-shrink-0 text-text-muted group-hover:text-foreground transition-colors duration-200"
+            />
+            <AnimatePresence initial={false}>
+              {!collapsed && (
+                <motion.span
+                  initial={{ opacity: 0, width: 0 }}
+                  animate={{ opacity: 1, width: "auto" }}
+                  exit={{ opacity: 0, width: 0 }}
+                  transition={{ duration: 0.15 }}
+                  className="whitespace-nowrap overflow-hidden"
+                >
+                  View Site
+                </motion.span>
+              )}
+            </AnimatePresence>
+          </a>
+          <button
+            onClick={logout}
+            title={collapsed ? "Logout" : undefined}
+            className={`flex items-center rounded-lg text-sm font-medium text-text-muted hover:text-red-500 hover:bg-red-500/5 no-underline transition-colors duration-200 group cursor-pointer ${
+              collapsed ? "w-10 h-10 justify-center p-0" : "w-full gap-3 px-3 py-2.5"
+            }`}
+          >
+            <LogOut
+              size={18}
+              className="flex-shrink-0 text-text-muted group-hover:text-red-500 transition-colors duration-200"
+            />
+            <AnimatePresence initial={false}>
+              {!collapsed && (
+                <motion.span
+                  initial={{ opacity: 0, width: 0 }}
+                  animate={{ opacity: 1, width: "auto" }}
+                  exit={{ opacity: 0, width: 0 }}
+                  transition={{ duration: 0.15 }}
+                  className="whitespace-nowrap overflow-hidden"
+                >
+                  Logout
+                </motion.span>
+              )}
+            </AnimatePresence>
+          </button>
+        </div>
+      </motion.aside>
+
+      {/* ───────────────────────────────────────────────────────────── */}
+      {/* ── 2. MOBILE DRAWER OVERLAY (Visible only on < md screens) ── */}
+      {/* ───────────────────────────────────────────────────────────── */}
+      <AnimatePresence>
+        {mobileOpen && (
+          <>
+            {/* Backdrop */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={closeMobile}
+              className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 md:hidden"
+            />
+
+            {/* Slide-out Drawer */}
+            <motion.aside
+              initial={{ x: "-100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "-100%" }}
+              transition={{ type: "spring", damping: 25, stiffness: 280 }}
+              className="fixed inset-y-0 left-0 w-72 max-w-[82vw] bg-surface border-r border-border-custom z-50 flex flex-col shadow-2xl md:hidden"
+            >
+              {/* Drawer Header */}
+              <div className="flex items-center justify-between h-16 px-4 border-b border-border-custom flex-shrink-0">
+                <Link href="/cms" onClick={closeMobile} className="flex items-center gap-2.5 no-underline">
+                  <Image
+                    src="/logo-white.svg"
+                    alt="Logo"
+                    width={90}
+                    height={28}
+                    style={{ width: "auto" }}
+                    className="h-7 hidden dark:block flex-shrink-0"
+                  />
+                  <Image
+                    src="/logo-dark.svg"
+                    alt="Logo"
+                    width={90}
+                    height={28}
+                    style={{ width: "auto" }}
+                    className="h-7 block dark:hidden flex-shrink-0"
+                  />
+                </Link>
+                <button
+                  onClick={closeMobile}
+                  className="w-8 h-8 flex items-center justify-center text-text-muted hover:text-foreground hover:bg-foreground/5 rounded-md transition-colors"
+                  aria-label="Close menu"
+                >
+                  <X size={18} />
+                </button>
+              </div>
+
+              {/* Drawer Navigation */}
+              <nav className="flex-1 flex flex-col gap-1.5 p-3 overflow-y-auto">
+                {NAV_ITEMS.map((item) => {
+                  const active = isActive(item.href);
+                  const Icon = item.icon;
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onClick={closeMobile}
+                      className={`flex items-center gap-3 px-3.5 py-3 rounded-lg text-sm font-medium no-underline transition-colors ${
+                        active
+                          ? "bg-accent-soft text-accent"
+                          : "text-text-muted hover:text-foreground hover:bg-foreground/5"
+                      }`}
+                    >
+                      <Icon
+                        size={18}
+                        className={`flex-shrink-0 ${active ? "text-accent" : "text-text-muted"}`}
+                      />
+                      <span>{item.label}</span>
+                    </Link>
+                  );
+                })}
+              </nav>
+
+              {/* Drawer Bottom Actions */}
+              <div className="flex flex-col gap-1.5 p-3 border-t border-border-custom flex-shrink-0">
+                <a
+                  href="/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-text-muted hover:text-foreground hover:bg-foreground/5 no-underline"
+                >
+                  <ExternalLink size={18} />
+                  <span>View Site</span>
+                </a>
+                <button
+                  onClick={() => {
+                    closeMobile();
+                    logout();
+                  }}
+                  className="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-text-muted hover:text-red-500 hover:bg-red-500/5 no-underline cursor-pointer w-full text-left"
+                >
+                  <LogOut size={18} />
+                  <span>Logout</span>
+                </button>
+              </div>
+            </motion.aside>
+          </>
+        )}
+      </AnimatePresence>
+    </>
+  );
+}
