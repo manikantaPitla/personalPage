@@ -1,15 +1,20 @@
 "use client";
 
-import { useState } from "react";
-import { Check, Sparkles } from "lucide-react";
+import { useState, type ReactNode } from "react";
+import { Check, Sparkles, Loader2 } from "lucide-react";
+import { toast } from "sonner";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 
-interface CMSHeaderProps {
+export interface CMSHeaderProps {
   eyebrow: string;
   title: string;
   description?: string;
   actionLabel?: string;
-  onAction?: () => void;
+  onAction?: () => void | Promise<void>;
   showSaveToast?: boolean;
+  actions?: ReactNode;
+  hideDefaultAction?: boolean;
+  className?: string;
 }
 
 export default function CMSHeader({
@@ -19,19 +24,38 @@ export default function CMSHeader({
   actionLabel = "Save Changes",
   onAction,
   showSaveToast = true,
+  actions,
+  hideDefaultAction = false,
+  className = "",
 }: CMSHeaderProps) {
   const [saved, setSaved] = useState(false);
+  const [isPending, setIsPending] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
 
-  const handleSave = () => {
-    if (onAction) onAction();
-    if (showSaveToast) {
-      setSaved(true);
-      setTimeout(() => setSaved(false), 2400);
+  const handleSave = async () => {
+    if (!onAction) return;
+    setIsPending(true);
+    try {
+      await onAction();
+      if (showSaveToast) {
+        setSaved(true);
+        toast.success("Saved successfully", {
+          description: `${title} has been updated in database.`,
+        });
+        setTimeout(() => setSaved(false), 2400);
+      }
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Failed to save changes.";
+      toast.error("Save error", { description: msg });
+    } finally {
+      setIsPending(false);
     }
   };
 
   return (
-    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 pb-5 sm:pb-6 border-b border-border-custom mb-6 sm:mb-8">
+    <div
+      className={`flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 pb-5 sm:pb-6 border-b border-border-custom mb-6 sm:mb-8 ${className}`}
+    >
       <div>
         <div className="flex items-center gap-2 mb-1.5">
           <span className="h-px w-5 bg-accent flex-shrink-0" />
@@ -43,28 +67,48 @@ export default function CMSHeader({
           {title}
         </h1>
         {description && (
-          <p className="text-xs sm:text-sm text-text-muted mt-1 leading-relaxed">
-            {description}
-          </p>
+          <p className="text-xs sm:text-sm text-text-muted mt-1 leading-relaxed">{description}</p>
         )}
       </div>
 
-      <div className="flex items-center gap-3 self-start sm:self-auto">
-        <button
-          type="button"
-          onClick={handleSave}
-          className="inline-flex items-center gap-2 bg-accent hover:bg-accent-hover text-text-inverse font-semibold text-xs sm:text-sm px-4 py-2 sm:px-5 sm:py-2.5 rounded-lg transition-all duration-200 shadow-sm shadow-accent/15 hover:shadow-md hover:shadow-accent/25 cursor-pointer active:scale-95"
-        >
-          {saved ? (
-            <>
-              <Check size={16} /> Saved!
-            </>
-          ) : (
-            <>
-              <Sparkles size={15} /> {actionLabel}
-            </>
-          )}
-        </button>
+      <div className="flex items-center gap-2.5 sm:gap-3 self-start sm:self-auto flex-wrap">
+        {actions}
+        {!hideDefaultAction && onAction && (
+          <>
+            <button
+              type="button"
+              onClick={() => setShowConfirm(true)}
+              disabled={isPending}
+              className="inline-flex items-center gap-1.5 sm:gap-2 bg-accent hover:bg-accent-hover text-text-inverse font-semibold text-xs sm:text-sm px-3.5 py-2 sm:px-5 sm:py-2.5 rounded-lg transition-all duration-200 shadow-sm shadow-accent/15 hover:shadow-md hover:shadow-accent/25 cursor-pointer active:scale-95 disabled:opacity-50"
+            >
+              {isPending ? (
+                <>
+                  <Loader2 size={15} className="animate-spin" /> Saving...
+                </>
+              ) : saved ? (
+                <>
+                  <Check size={16} /> Saved!
+                </>
+              ) : (
+                <>
+                  <Sparkles size={15} /> {actionLabel}
+                </>
+              )}
+            </button>
+
+            <ConfirmDialog
+              isOpen={showConfirm}
+              onOpenChange={setShowConfirm}
+              title={`Save changes to ${title}?`}
+              description="This will update the live database and publish your updates to the portfolio."
+              confirmLabel="Save & Publish"
+              cancelLabel="Cancel"
+              destructive={false}
+              icon={<Sparkles size={18} />}
+              onConfirm={handleSave}
+            />
+          </>
+        )}
       </div>
     </div>
   );

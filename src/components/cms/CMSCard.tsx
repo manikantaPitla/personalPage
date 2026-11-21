@@ -17,12 +17,14 @@ export default function CMSCard({
   footer,
   className = "",
 }: CMSCardProps) {
+  const hasHeader = Boolean(title || action);
+
   return (
     <div
-      className={`bg-surface border border-border-custom rounded-xl overflow-hidden transition-all duration-200 shadow-sm ${className}`}
+      className={`bg-surface border border-border-custom/80 rounded-xl transition-all duration-200 shadow-xs ${className}`}
     >
-      {(title || action) && (
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3.5 sm:px-6 sm:py-4 border-b border-border-custom bg-surface/50">
+      {hasHeader && (
+        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 px-5 pt-5 sm:px-6 sm:pt-6">
           <div className="min-w-0 flex-1">
             {title && (
               <h3 className="text-sm sm:text-base font-bold text-foreground leading-snug break-words">
@@ -30,23 +32,25 @@ export default function CMSCard({
               </h3>
             )}
             {description && (
-              <p className="text-xs text-text-muted mt-0.5 leading-relaxed break-words">
+              <p className="text-xs text-text-muted mt-1 leading-relaxed break-words">
                 {description}
               </p>
             )}
           </div>
           {action && (
-            <div className="flex items-center gap-1.5 flex-wrap self-start sm:self-center flex-shrink-0">
+            <div className="flex items-center gap-1.5 flex-wrap self-start sm:self-start flex-shrink-0 pt-0.5">
               {action}
             </div>
           )}
         </div>
       )}
 
-      <div className="p-4 sm:p-6">{children}</div>
+      <div className={`px-5 pb-5 sm:px-6 sm:pb-6 ${hasHeader ? "pt-4" : "pt-5 sm:pt-6"}`}>
+        {children}
+      </div>
 
       {footer && (
-        <div className="px-4 py-3 sm:px-6 sm:py-3.5 bg-background/50 border-t border-border-custom flex flex-wrap items-center justify-between gap-2">
+        <div className="px-5 pb-5 sm:px-6 sm:pb-6 flex flex-wrap items-center justify-between gap-2">
           {footer}
         </div>
       )}

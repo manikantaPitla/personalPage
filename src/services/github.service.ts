@@ -1,4 +1,3 @@
-import { PORTFOLIO_DATA } from "@/data/portfolio";
 import type {
   GitHubContributionsResponse,
   GitHubData,
@@ -22,7 +21,7 @@ export const CONTRIBUTION_LEVEL_CLASS = [
   "bg-accent/30", // 1
   "bg-accent/55", // 2
   "bg-accent/80", // 3
-  "bg-accent",    // 4
+  "bg-accent", // 4
 ];
 
 export const GITHUB_YEARS = ["Last Year", "2026", "2025", "2024", "2023"];
@@ -33,8 +32,8 @@ const getContributionsUrl = (username: string, year: string) => {
 };
 
 export const githubService = {
-  async getPortfolioData(year: string): Promise<GitHubData> {
-    const githubUsername = PORTFOLIO_DATA.githubUsername;
+  async getPortfolioData(year: string, username?: string): Promise<GitHubData> {
+    const githubUsername = username || process.env.NEXT_PUBLIC_GITHUB_USERNAME || "manikantaPitla";
 
     // Fetch profile and repos from GitHub API
     const [profileRes, reposRes] = await Promise.all([

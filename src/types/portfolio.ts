@@ -1,37 +1,12 @@
 export type NavItem = {
   label: string;
   href: string;
+  hidden?: boolean;
 };
 
 export type SocialLink = {
   label: string;
-  href: string;
-};
-
-export type ProjectItem = {
-  number: string;
-  title: string;
-  category: string;
-  year: string;
-  description?: string;
-  link: string;
-  github: string;
-  image: string;
-  color: string;
-};
-
-export type SkillGroup = {
-  title: string;
-  skills: string[];
-};
-
-export type TimelineItem = {
-  year: string;
-  title: string;
-  subtitle: string;
-  detail?: string;
-  bullets?: string[];
-  links?: { label: string; href: string }[];
+  url: string;
 };
 
 export type Stat = {
@@ -39,50 +14,132 @@ export type Stat = {
   label: string;
 };
 
-export type InfoCard = {
+export type ProjectItem = {
+  displayNumber: string;
+  title: string;
+  category: string;
+  year: string;
+  description: string;
+  liveUrl: string;
+  githubUrl: string;
+  imageUrl: string;
+  isHidden: boolean;
+};
+
+export type ExperienceLink = {
   label: string;
-  value: string;
+  url: string;
+};
+
+export type ExperienceItem = {
+  year: string;
+  title: string;
+  organization: string;
+  description: string;
+  links: ExperienceLink[];
+  isHidden: boolean;
+};
+
+export type EducationItem = {
+  year: string;
+  title: string;
+  institution: string;
+  description: string;
+  isHidden: boolean;
+};
+
+export type SkillGroup = {
+  title: string;
+  skills: string[];
+};
+
+export type HeroData = {
+  eyebrow: string;
+  experienceBadge: string;
+  roles: string[];
+  intro: string;
+  primaryCta: {
+    label: string;
+    url: string;
+  };
+  secondaryCta: {
+    label: string;
+    url: string;
+  };
+  stats: Stat[];
+};
+
+export type AboutData = {
+  lead: string;
+  content: string;
+  contentSecondary: string;
+  photoUrl: string;
+};
+
+export type ContactData = {
+  eyebrow: string;
+  heading: string;
+  description: string;
+  ctaLabel: string;
+  footerNote: string;
+};
+
+export type SiteSectionsVisibility = {
+  about: boolean;
+  experience: boolean;
+  education: boolean;
+  skills: boolean;
+  projects: boolean;
+  github: boolean;
+  contact: boolean;
+};
+
+export type AppearanceConfig = {
+  accentColor: string;
+  accentColorLight: string;
+  fontBody: string;
+  fontMono: string;
+  defaultTheme: "dark" | "light" | "system";
+  appearanceVersion: string;
+};
+
+export type AnalyticsConfig = {
+  ga4MeasurementId: string;
+  analyticsEnabled: boolean;
+};
+
+export type SiteConfig = {
+  navCtaLabel: string;
+  seoTitle: string;
+  seoDescription: string;
+  showResumeButton: boolean;
+  sections: SiteSectionsVisibility;
+  appearance: AppearanceConfig;
+  analytics: AnalyticsConfig;
 };
 
 export type UnifiedPortfolioData = {
   name: string;
-  shortName: string;
-  initials: string;
+  preferredName: string;
   role: string;
   email: string;
   location: string;
-  availability: string;
-  responseTime: string;
+  workStatus: string;
   githubUsername: string;
   resumeUrl: string;
-  avatarUrl?: string;
+  avatarUrl: string;
   socials: SocialLink[];
-  hero: {
-    eyebrow: string;
-    headline: string;
-    intro: string;
-    avatarUrl?: string;
-    primaryCta: { label: string; href: string };
-    secondaryCta: { label: string; href: string };
-  };
-  about: {
-    headingName: string;
-    lead: string;
-    body: string;
-    stats: Stat[];
-    infoCards: InfoCard[];
-  };
-  education: TimelineItem[];
-  experience: TimelineItem[];
-  skills: SkillGroup[];
+  hero: HeroData;
+  about: AboutData;
+  contact: ContactData;
   projects: ProjectItem[];
-  contact: {
-    headline: string;
-    ctaLabel: string;
-    footerNote: string;
-  };
+  experience: ExperienceItem[];
+  education: EducationItem[];
+  skills: SkillGroup[];
+  config: SiteConfig;
 };
 
+// ── GitHub Services Types ──
 export type GitHubRepo = {
   id: number;
   name: string;

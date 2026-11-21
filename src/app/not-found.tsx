@@ -2,7 +2,6 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowLeft } from "lucide-react";
 import ThemeToggle from "@/components/ui/ThemeToggle";
-import { PORTFOLIO_DATA } from "@/data/portfolio";
 
 export default function NotFound() {
   return (
@@ -52,7 +51,8 @@ export default function NotFound() {
           </h1>
 
           <p className="text-text-muted text-base leading-relaxed mb-8">
-            The page you are looking for doesn&apos;t exist, was removed, or is temporarily unavailable.
+            The page you are looking for doesn&apos;t exist, was removed, or is temporarily
+            unavailable.
           </p>
 
           <Link
@@ -66,9 +66,8 @@ export default function NotFound() {
 
       {/* Minimal Footer */}
       <footer className="w-full py-6 text-center text-xs font-mono text-text-muted border-t border-border-custom z-10">
-        © {new Date().getFullYear()} {PORTFOLIO_DATA.name}
+        © {new Date().getFullYear()} Manikanta Pitla
       </footer>
     </div>
   );
 }
-

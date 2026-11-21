@@ -5,20 +5,17 @@ import { useRouter, usePathname } from "next/navigation";
 
 interface AuthContextValue {
   isAuthenticated: boolean;
-  login: (email: string, password: string) => boolean;
-  logout: () => void;
+  logout: () => Promise<void>;
+  checkSession: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue>({
   isAuthenticated: false,
-  login: () => false,
-  logout: () => {},
+  logout: async () => {},
+  checkSession: async () => {},
 });
 
 export const useAuth = () => useContext(AuthContext);
-
-const CREDENTIALS = { email: "admin@gmail.com", password: "admin@123" };
-const AUTH_KEY = "cms_auth";
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -26,36 +23,36 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
 
-  useEffect(() => {
-    const stored = localStorage.getItem(AUTH_KEY);
-    if (stored === "authenticated") {
-      setIsAuthenticated(true);
+  const checkSession = async () => {
+    try {
+      const res = await fetch("/api/auth/me", { cache: "no-store" });
+      if (res.ok) {
+        setIsAuthenticated(true);
+      } else {
+        setIsAuthenticated(false);
+      }
+    } catch {
+      setIsAuthenticated(false);
+    } finally {
+      setIsLoading(false);
     }
-    setIsLoading(false);
-  }, []);
+  };
 
   useEffect(() => {
-    if (!isLoading && !isAuthenticated && pathname !== "/cms/login") {
+    checkSession();
+  }, [pathname]);
+
+  const logout = async () => {
+    try {
+      await fetch("/api/auth/logout", { method: "POST" });
+    } finally {
+      setIsAuthenticated(false);
       router.replace("/cms/login");
+      router.refresh();
     }
-  }, [isLoading, isAuthenticated, pathname, router]);
-
-  const login = (email: string, password: string): boolean => {
-    if (email === CREDENTIALS.email && password === CREDENTIALS.password) {
-      localStorage.setItem(AUTH_KEY, "authenticated");
-      setIsAuthenticated(true);
-      return true;
-    }
-    return false;
   };
 
-  const logout = () => {
-    localStorage.removeItem(AUTH_KEY);
-    setIsAuthenticated(false);
-    router.replace("/cms/login");
-  };
-
-  if (isLoading) {
+  if (isLoading && pathname !== "/cms/login") {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
         <div className="w-6 h-6 border-2 border-accent border-t-transparent rounded-full animate-spin" />
@@ -64,9 +61,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <AuthContext.Provider value={{ isAuthenticated, login, logout }}>
+    <AuthContext.Provider value={{ isAuthenticated, logout, checkSession }}>
       {children}
     </AuthContext.Provider>
   );
 }
-

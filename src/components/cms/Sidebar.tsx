@@ -7,10 +7,14 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   LayoutDashboard,
   User,
+  Sparkles,
+  BookOpen,
+  MessageSquare,
   Briefcase,
   GraduationCap,
   Wrench,
   FolderKanban,
+  Images,
   Settings,
   ExternalLink,
   LogOut,
@@ -24,10 +28,14 @@ import { useSidebar } from "@/components/cms/SidebarContext";
 const NAV_ITEMS = [
   { label: "Dashboard", href: "/cms", icon: LayoutDashboard },
   { label: "Profile", href: "/cms/profile", icon: User },
+  { label: "Hero", href: "/cms/hero", icon: Sparkles },
+  { label: "About", href: "/cms/about", icon: BookOpen },
+  { label: "Contact", href: "/cms/contact", icon: MessageSquare },
   { label: "Experience", href: "/cms/experience", icon: Briefcase },
   { label: "Education", href: "/cms/education", icon: GraduationCap },
   { label: "Skills", href: "/cms/skills", icon: Wrench },
   { label: "Projects", href: "/cms/projects", icon: FolderKanban },
+  { label: "Media Library", href: "/cms/media", icon: Images },
   { label: "Settings", href: "/cms/settings", icon: Settings },
 ];
 
@@ -114,9 +122,7 @@ export default function Sidebar() {
                 href={item.href}
                 title={collapsed ? item.label : undefined}
                 className={`flex items-center rounded-lg text-sm font-medium no-underline transition-all duration-200 group ${
-                  collapsed
-                    ? "w-10 h-10 justify-center p-0"
-                    : "w-full gap-3 px-3 py-2.5"
+                  collapsed ? "w-10 h-10 justify-center p-0" : "w-full gap-3 px-3 py-2.5"
                 } ${
                   active
                     ? "bg-accent-soft text-accent"
@@ -233,7 +239,11 @@ export default function Sidebar() {
             >
               {/* Drawer Header */}
               <div className="flex items-center justify-between h-16 px-4 border-b border-border-custom flex-shrink-0">
-                <Link href="/cms" onClick={closeMobile} className="flex items-center gap-2.5 no-underline">
+                <Link
+                  href="/cms"
+                  onClick={closeMobile}
+                  className="flex items-center gap-2.5 no-underline"
+                >
                   <Image
                     src="/logo-white.svg"
                     alt="Logo"

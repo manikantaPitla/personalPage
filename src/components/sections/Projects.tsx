@@ -4,19 +4,30 @@ import { useRef } from "react";
 import { motion, useInView } from "framer-motion";
 import SectionHeader from "@/components/ui/SectionHeader";
 import ProjectCard from "@/components/ui/ProjectCard";
-import { PORTFOLIO_DATA } from "@/data/portfolio";
 import { GithubIcon } from "@/components/ui/SocialIcons";
+import type { ProjectItem } from "@/types/portfolio";
 
-export default function Projects() {
+interface ProjectsProps {
+  data: ProjectItem[];
+  githubUrl: string;
+}
+
+export default function Projects({ data, githubUrl }: ProjectsProps) {
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: "-80px" });
-  const { projects } = PORTFOLIO_DATA;
+  const visibleProjects = data.filter((project) => project.isHidden !== true);
 
   return (
-    <section id="projects" className="py-24 bg-background text-foreground transition-colors duration-200">
+    <section
+      id="projects"
+      className="py-24 bg-background text-foreground transition-colors duration-200"
+    >
       <div className="max-w-6xl mx-auto px-6">
         {/* Header row */}
-        <div ref={ref} className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-6 mb-14">
+        <div
+          ref={ref}
+          className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-6 mb-14"
+        >
           <SectionHeader
             eyebrow="Projects"
             title="Things I've Built"
@@ -27,7 +38,7 @@ export default function Projects() {
             initial={{ opacity: 0 }}
             animate={inView ? { opacity: 1 } : {}}
             transition={{ duration: 0.5, delay: 0.3 }}
-            href={PORTFOLIO_DATA.socials.find((s) => s.label === "GitHub")?.href || `https://github.com/${PORTFOLIO_DATA.githubUsername}`}
+            href={githubUrl}
             target="_blank"
             rel="noopener noreferrer"
             id="projects-github-cta"
@@ -40,9 +51,9 @@ export default function Projects() {
 
         {/* Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {projects.map((project, i) => (
+          {visibleProjects.map((project, i) => (
             <motion.div
-              key={project.number}
+              key={project.displayNumber}
               initial={{ opacity: 0, y: 28 }}
               animate={inView ? { opacity: 1, y: 0 } : {}}
               transition={{ duration: 0.5, delay: i * 0.07 }}

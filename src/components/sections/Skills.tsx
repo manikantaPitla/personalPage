@@ -3,15 +3,17 @@
 import { useRef } from "react";
 import { motion, useInView } from "framer-motion";
 import SectionHeader from "@/components/ui/SectionHeader";
-import { PORTFOLIO_DATA } from "@/data/portfolio";
+import type { SkillGroup } from "@/types/portfolio";
 
-export default function Skills() {
+export default function Skills({ data }: { data: SkillGroup[] }) {
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: "-80px" });
-  const { skills } = PORTFOLIO_DATA;
 
   return (
-    <section id="skills" className="py-24 bg-surface/30 text-foreground transition-colors duration-200">
+    <section
+      id="skills"
+      className="py-24 bg-surface/30 text-foreground transition-colors duration-200"
+    >
       <div className="max-w-6xl mx-auto px-6">
         <motion.div
           ref={ref}
@@ -19,14 +21,11 @@ export default function Skills() {
           animate={inView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.6 }}
         >
-          <SectionHeader
-            eyebrow="Skills"
-            title="Toolkit"
-          />
+          <SectionHeader eyebrow="Skills" title="Toolkit" />
         </motion.div>
 
         <div className="flex flex-col mt-12">
-          {skills.map((group, gi) => (
+          {data.map((group, gi) => (
             <motion.div
               key={group.title}
               initial={{ opacity: 0, y: 16 }}
