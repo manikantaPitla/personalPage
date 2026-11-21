@@ -7,13 +7,23 @@ import FormField from "@/components/cms/FormField";
 import TiptapEditor from "@/components/cms/TiptapEditor";
 import RichText from "@/components/ui/RichText";
 import type { ExperienceItem, ExperienceLink } from "@/types/portfolio";
-import { Plus, Trash2, MoveUp, MoveDown } from "lucide-react";
+import { Plus, Trash2, MoveUp, MoveDown, MoreVertical, Copy, Edit2, ChevronUp } from "lucide-react";
 import ToggleSwitch from "@/components/cms/ToggleSwitch";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+} from "@/components/ui/DropdownMenu";
+import { toast } from "sonner";
 import { saveExperienceList } from "../actions";
 
-export default function ExperienceClient({ initialItems }: { initialItems: ExperienceItem[] }) {
+export default function Experience({ initialItems }: { initialItems: ExperienceItem[] }) {
   const [items, setItems] = useState<ExperienceItem[]>(initialItems);
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
+  const [deleteIndex, setDeleteIndex] = useState<number | null>(null);
 
   const handleSave = async () => {
     await saveExperienceList(items);
@@ -42,11 +52,26 @@ export default function ExperienceClient({ initialItems }: { initialItems: Exper
     };
     setItems([newItem, ...items]);
     setEditingIndex(0);
+    toast.success("New career tenure added");
   };
 
   const removeItem = (idx: number) => {
+    const title = items[idx]?.title;
     setItems(items.filter((_, i) => i !== idx));
     if (editingIndex === idx) setEditingIndex(null);
+    toast.info(`Removed "${title}". Click Save Changes to publish.`);
+  };
+
+  const duplicateItem = (idx: number) => {
+    const item = items[idx];
+    const copy: ExperienceItem = {
+      ...item,
+      title: `${item.title} (Copy)`,
+    };
+    const updated = [...items];
+    updated.splice(idx + 1, 0, copy);
+    setItems(updated);
+    toast.success(`Duplicated "${item.title}"`);
   };
 
   const moveItem = (from: number, to: number) => {
@@ -85,24 +110,6 @@ export default function ExperienceClient({ initialItems }: { initialItems: Exper
               description={item.year}
               action={
                 <div className="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => moveItem(idx, idx - 1)}
-                    disabled={idx === 0}
-                    className="p-1.5 text-text-muted hover:text-foreground disabled:opacity-30 disabled:hover:text-text-muted transition-colors cursor-pointer"
-                    title="Move up"
-                  >
-                    <MoveUp size={15} />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => moveItem(idx, idx + 1)}
-                    disabled={idx === items.length - 1}
-                    className="p-1.5 text-text-muted hover:text-foreground disabled:opacity-30 disabled:hover:text-text-muted transition-colors cursor-pointer"
-                    title="Move down"
-                  >
-                    <MoveDown size={15} />
-                  </button>
                   <div
                     className="flex items-center gap-1.5 px-1"
                     title={!isHidden ? "Visible on public site" : "Hidden from public site"}
@@ -116,6 +123,7 @@ export default function ExperienceClient({ initialItems }: { initialItems: Exper
                       onChange={(val) => handleFieldChange(idx, "isHidden", !val)}
                     />
                   </div>
+
                   <button
                     type="button"
                     onClick={() => setEditingIndex(isExpanded ? null : idx)}
@@ -123,14 +131,47 @@ export default function ExperienceClient({ initialItems }: { initialItems: Exper
                   >
                     {isExpanded ? "Collapse" : "Edit"}
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => removeItem(idx)}
-                    className="p-1.5 text-text-muted hover:text-red-500 transition-colors ml-1 cursor-pointer"
-                    title="Delete entry"
-                  >
-                    <Trash2 size={15} />
-                  </button>
+
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <button
+                        type="button"
+                        className="p-1.5 text-text-muted hover:text-foreground rounded transition-colors cursor-pointer"
+                        title="More options"
+                      >
+                        <MoreVertical size={16} />
+                      </button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="w-44">
+                      <DropdownMenuItem onClick={() => setEditingIndex(isExpanded ? null : idx)}>
+                        {isExpanded ? <ChevronUp size={14} /> : <Edit2 size={14} />}
+                        <span>{isExpanded ? "Collapse" : "Edit Details"}</span>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => moveItem(idx, idx - 1)} disabled={idx === 0}>
+                        <MoveUp size={14} />
+                        <span>Move Up</span>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        onClick={() => moveItem(idx, idx + 1)}
+                        disabled={idx === items.length - 1}
+                      >
+                        <MoveDown size={14} />
+                        <span>Move Down</span>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => duplicateItem(idx)}>
+                        <Copy size={14} />
+                        <span>Duplicate</span>
+                      </DropdownMenuItem>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem
+                        onClick={() => setDeleteIndex(idx)}
+                        className="text-red-500 focus:bg-red-500/10 focus:text-red-500"
+                      >
+                        <Trash2 size={14} />
+                        <span>Delete Entry</span>
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
                 </div>
               }
             >
@@ -160,7 +201,6 @@ export default function ExperienceClient({ initialItems }: { initialItems: Exper
                     value={item.description || ""}
                     onChange={(html) => handleFieldChange(idx, "description", html)}
                     placeholder="Highlight core responsibilities, key achievements, and technical impact..."
-                    hint="Supports bold, italic, bullet points, ordered lists, and inline links"
                     minHeight="min-h-[140px]"
                   />
 
@@ -254,6 +294,21 @@ export default function ExperienceClient({ initialItems }: { initialItems: Exper
           );
         })}
       </div>
+
+      <ConfirmDialog
+        isOpen={deleteIndex !== null}
+        onOpenChange={(open) => {
+          if (!open) setDeleteIndex(null);
+        }}
+        title={deleteIndex !== null ? `Delete "${items[deleteIndex]?.title}"?` : "Delete entry?"}
+        description="This will remove this career tenure record. Remember to click Save Changes to persist."
+        onConfirm={() => {
+          if (deleteIndex !== null) {
+            removeItem(deleteIndex);
+            setDeleteIndex(null);
+          }
+        }}
+      />
     </CMSPageLayout>
   );
 }

@@ -76,7 +76,7 @@ export default function About({ data, name, preferredName }: AboutProps) {
             </motion.div>
           </div>
 
-          {/* ── Right: 3D Developer Avatar ── */}
+          {/* ── Right: About Photo ── */}
           <motion.div
             custom={0.15}
             variants={fadeUp}
@@ -87,7 +87,7 @@ export default function About({ data, name, preferredName }: AboutProps) {
             <div className="relative w-full max-w-[500px] aspect-square">
               <Image
                 src={photoUrl}
-                alt={`${name} - Developer Illustration`}
+                alt={`${name} - About Photo`}
                 fill
                 unoptimized
                 className="object-contain object-bottom drop-shadow-2xl"

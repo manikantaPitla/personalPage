@@ -1,7 +1,7 @@
 import { getPortfolioData } from "@/lib/portfolio";
-import ProjectsClient from "./ProjectsClient";
+import Projects from "./Projects";
 
 export default async function ProjectsPage() {
   const data = await getPortfolioData();
-  return <ProjectsClient initialProjects={data.projects} />;
+  return <Projects initialProjects={data.projects} />;
 }

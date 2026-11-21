@@ -4,6 +4,7 @@ import { AuthProvider } from "@/components/cms/AuthProvider";
 import { SidebarProvider } from "@/components/cms/SidebarContext";
 import Sidebar from "@/components/cms/Sidebar";
 import Topbar from "@/components/cms/Topbar";
+import { Toaster } from "@/components/ui/Toaster";
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -18,6 +19,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             </main>
           </div>
         </div>
+        <Toaster />
       </SidebarProvider>
     </AuthProvider>
   );

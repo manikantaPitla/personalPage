@@ -1,7 +1,7 @@
 import { getPortfolioData } from "@/lib/portfolio";
-import ContactClient from "./ContactClient";
+import Contact from "./Contact";
 
 export default async function ContactPage() {
   const data = await getPortfolioData();
-  return <ContactClient initialData={data} />;
+  return <Contact initialData={data} />;
 }

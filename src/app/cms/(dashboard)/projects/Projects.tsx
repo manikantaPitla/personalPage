@@ -9,14 +9,34 @@ import ImageUpload from "@/components/cms/ImageUpload";
 import TiptapEditor from "@/components/cms/TiptapEditor";
 import RichText from "@/components/ui/RichText";
 import type { ProjectItem } from "@/types/portfolio";
-import { Plus, Trash2, MoveUp, MoveDown, ExternalLink } from "lucide-react";
+import {
+  Plus,
+  Trash2,
+  MoveUp,
+  MoveDown,
+  ExternalLink,
+  MoreVertical,
+  Copy,
+  Edit2,
+  ChevronUp,
+} from "lucide-react";
 import { GithubIcon } from "@/components/ui/SocialIcons";
 import ToggleSwitch from "@/components/cms/ToggleSwitch";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+} from "@/components/ui/DropdownMenu";
+import { toast } from "sonner";
 import { saveProjectsList } from "../actions";
 
-export default function ProjectsClient({ initialProjects }: { initialProjects: ProjectItem[] }) {
+export default function Projects({ initialProjects }: { initialProjects: ProjectItem[] }) {
   const [projects, setProjects] = useState<ProjectItem[]>(initialProjects);
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
+  const [deleteIndex, setDeleteIndex] = useState<number | null>(null);
 
   const handleSave = async () => {
     await saveProjectsList(projects);
@@ -46,11 +66,27 @@ export default function ProjectsClient({ initialProjects }: { initialProjects: P
     };
     setProjects([newProj, ...projects]);
     setEditingIndex(0);
+    toast.success("New project card added");
   };
 
   const removeProject = (idx: number) => {
+    const title = projects[idx]?.title;
     setProjects(projects.filter((_, i) => i !== idx));
     if (editingIndex === idx) setEditingIndex(null);
+    toast.info(`Removed "${title}". Click Save Changes to publish.`);
+  };
+
+  const duplicateProject = (idx: number) => {
+    const proj = projects[idx];
+    const copy: ProjectItem = {
+      ...proj,
+      displayNumber: (projects.length + 1).toString().padStart(2, "0"),
+      title: `${proj.title} (Copy)`,
+    };
+    const updated = [...projects];
+    updated.splice(idx + 1, 0, copy);
+    setProjects(updated);
+    toast.success(`Duplicated "${proj.title}"`);
   };
 
   const moveProject = (from: number, to: number) => {
@@ -89,24 +125,6 @@ export default function ProjectsClient({ initialProjects }: { initialProjects: P
               description={`${proj.category} (${proj.year})`}
               action={
                 <div className="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => moveProject(idx, idx - 1)}
-                    disabled={idx === 0}
-                    className="p-1.5 text-text-muted hover:text-foreground disabled:opacity-30 disabled:hover:text-text-muted transition-colors cursor-pointer"
-                    title="Move up"
-                  >
-                    <MoveUp size={15} />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => moveProject(idx, idx + 1)}
-                    disabled={idx === projects.length - 1}
-                    className="p-1.5 text-text-muted hover:text-foreground disabled:opacity-30 disabled:hover:text-text-muted transition-colors cursor-pointer"
-                    title="Move down"
-                  >
-                    <MoveDown size={15} />
-                  </button>
                   <div
                     className="flex items-center gap-1.5 px-1"
                     title={!isHidden ? "Visible on public site" : "Hidden from public site"}
@@ -120,6 +138,7 @@ export default function ProjectsClient({ initialProjects }: { initialProjects: P
                       onChange={(val) => handleFieldChange(idx, "isHidden", !val)}
                     />
                   </div>
+
                   <button
                     type="button"
                     onClick={() => setEditingIndex(isExpanded ? null : idx)}
@@ -127,14 +146,50 @@ export default function ProjectsClient({ initialProjects }: { initialProjects: P
                   >
                     {isExpanded ? "Collapse" : "Edit"}
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => removeProject(idx)}
-                    className="p-1.5 text-text-muted hover:text-red-500 transition-colors ml-1 cursor-pointer"
-                    title="Delete project"
-                  >
-                    <Trash2 size={15} />
-                  </button>
+
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <button
+                        type="button"
+                        className="p-1.5 text-text-muted hover:text-foreground rounded transition-colors cursor-pointer"
+                        title="More options"
+                      >
+                        <MoreVertical size={16} />
+                      </button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="w-44">
+                      <DropdownMenuItem onClick={() => setEditingIndex(isExpanded ? null : idx)}>
+                        {isExpanded ? <ChevronUp size={14} /> : <Edit2 size={14} />}
+                        <span>{isExpanded ? "Collapse" : "Edit Details"}</span>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        onClick={() => moveProject(idx, idx - 1)}
+                        disabled={idx === 0}
+                      >
+                        <MoveUp size={14} />
+                        <span>Move Up</span>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        onClick={() => moveProject(idx, idx + 1)}
+                        disabled={idx === projects.length - 1}
+                      >
+                        <MoveDown size={14} />
+                        <span>Move Down</span>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => duplicateProject(idx)}>
+                        <Copy size={14} />
+                        <span>Duplicate</span>
+                      </DropdownMenuItem>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem
+                        onClick={() => setDeleteIndex(idx)}
+                        className="text-red-500 focus:bg-red-500/10 focus:text-red-500"
+                      >
+                        <Trash2 size={14} />
+                        <span>Delete Project</span>
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
                 </div>
               }
             >
@@ -163,7 +218,6 @@ export default function ProjectsClient({ initialProjects }: { initialProjects: P
                     value={proj.description || ""}
                     onChange={(html) => handleFieldChange(idx, "description", html)}
                     placeholder="Describe project architecture, features, and tech highlights..."
-                    hint="Supports bold, italic, lists, and inline links"
                     minHeight="min-h-[100px]"
                   />
 
@@ -189,7 +243,6 @@ export default function ProjectsClient({ initialProjects }: { initialProjects: P
                       onChange={(url) => handleFieldChange(idx, "imageUrl", url)}
                       subfolder="projects"
                       aspectRatio="video"
-                      hint="Cloudinary hosted, 16:9 aspect ratio"
                     />
                   </div>
                 </div>
@@ -247,6 +300,23 @@ export default function ProjectsClient({ initialProjects }: { initialProjects: P
           );
         })}
       </div>
+
+      <ConfirmDialog
+        isOpen={deleteIndex !== null}
+        onOpenChange={(open) => {
+          if (!open) setDeleteIndex(null);
+        }}
+        title={
+          deleteIndex !== null ? `Delete "${projects[deleteIndex]?.title}"?` : "Delete project?"
+        }
+        description="This will remove this project card. Remember to click Save Changes to sync with the database."
+        onConfirm={() => {
+          if (deleteIndex !== null) {
+            removeProject(deleteIndex);
+            setDeleteIndex(null);
+          }
+        }}
+      />
     </CMSPageLayout>
   );
 }

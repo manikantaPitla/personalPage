@@ -1,7 +1,7 @@
 import { getPortfolioData } from "@/lib/portfolio";
-import ExperienceClient from "./ExperienceClient";
+import Experience from "./Experience";
 
 export default async function ExperiencePage() {
   const data = await getPortfolioData();
-  return <ExperienceClient initialItems={data.experience} />;
+  return <Experience initialItems={data.experience} />;
 }

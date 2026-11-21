@@ -1,7 +1,7 @@
 import { getPortfolioData } from "@/lib/portfolio";
-import HeroClient from "./HeroClient";
+import Hero from "./Hero";
 
 export default async function HeroPage() {
   const data = await getPortfolioData();
-  return <HeroClient initialData={data} />;
+  return <Hero initialData={data} />;
 }

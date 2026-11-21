@@ -3,12 +3,12 @@
 import { useState, useRef } from "react";
 import Image from "next/image";
 import { UploadCloud, Loader2, X, Image as ImageIcon, Link as LinkIcon, Check } from "lucide-react";
+import { toast } from "sonner";
 
 interface ImageUploadProps {
   label: string;
   value: string;
   onChange: (url: string) => void;
-  hint?: string;
   subfolder?: string;
   aspectRatio?: "square" | "video" | "auto";
   className?: string;
@@ -18,7 +18,6 @@ export default function ImageUpload({
   label,
   value,
   onChange,
-  hint,
   subfolder = "media",
   aspectRatio = "auto",
   className = "",
@@ -31,12 +30,23 @@ export default function ImageUpload({
 
   const handleFileUpload = async (file: File) => {
     if (!file.type.startsWith("image/")) {
-      setUploadError("Please select a valid image file (PNG, JPG, WEBP, SVG, etc).");
+      const msg = "Please select a valid image file (PNG, JPG, WEBP, SVG, etc).";
+      setUploadError(msg);
+      toast.error(msg);
       return;
     }
 
     if (file.size > 10 * 1024 * 1024) {
-      setUploadError("Image file size exceeds 10MB limit.");
+      const msg = "Image file size exceeds 10MB limit.";
+      setUploadError(msg);
+      toast.error(msg);
+      return;
+    }
+
+    if (typeof navigator !== "undefined" && !navigator.onLine) {
+      const msg = "Your device is offline. Please check your internet connection.";
+      setUploadError(msg);
+      toast.error("No internet connection", { description: msg });
       return;
     }
 
@@ -46,11 +56,13 @@ export default function ImageUpload({
     try {
       const formData = new FormData();
       formData.append("file", file);
+      formData.append("filename", file.name);
       formData.append("subfolder", subfolder);
 
       const res = await fetch("/api/upload", {
         method: "POST",
         body: formData,
+        signal: AbortSignal.timeout(60000),
       });
 
       if (!res.ok) {
@@ -61,12 +73,33 @@ export default function ImageUpload({
       const data = await res.json();
       if (data.url) {
         onChange(data.url);
+        toast.success("Image uploaded", {
+          description: "Uploaded to Cloudinary CDN successfully.",
+        });
       } else {
         throw new Error("No image URL returned from upload server.");
       }
     } catch (err: unknown) {
+      const isOffline = typeof navigator !== "undefined" && !navigator.onLine;
+      const isTimeout = err instanceof DOMException && err.name === "TimeoutError";
       const msg = err instanceof Error ? err.message : "Upload failed.";
-      setUploadError(msg);
+
+      if (isOffline) {
+        setUploadError("No internet connection detected.");
+        toast.error("Upload failed: No internet", {
+          description: "Please check your network and try again.",
+        });
+      } else if (isTimeout || msg.toLowerCase().includes("timeout")) {
+        setUploadError("Connection timed out. Slow or unstable connection.");
+        toast.error("Upload timed out", {
+          description: "Upload took longer than 60s. Please check your network connection.",
+        });
+      } else {
+        setUploadError(msg);
+        toast.error("Upload failed", {
+          description: msg,
+        });
+      }
     } finally {
       setIsUploading(false);
       if (fileInputRef.current) {
@@ -106,17 +139,14 @@ export default function ImageUpload({
         <label className="font-mono text-[10px] font-semibold tracking-widest uppercase text-text-muted">
           {label}
         </label>
-        <div className="flex items-center gap-3">
-          {hint && <span className="text-[11px] text-text-muted/70">{hint}</span>}
-          <button
-            type="button"
-            onClick={() => setShowManualUrl(!showManualUrl)}
-            className="text-[11px] text-accent hover:underline inline-flex items-center gap-1 cursor-pointer"
-          >
-            <LinkIcon size={11} />
-            {showManualUrl ? "Hide URL Field" : "Edit URL"}
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={() => setShowManualUrl(!showManualUrl)}
+          className="text-[11px] text-accent hover:underline inline-flex items-center gap-1 cursor-pointer"
+        >
+          <LinkIcon size={11} />
+          {showManualUrl ? "Hide URL" : "Paste URL"}
+        </button>
       </div>
 
       {/* Hidden File Input */}

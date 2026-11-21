@@ -1,7 +1,7 @@
 import { getPortfolioData } from "@/lib/portfolio";
-import ProfileClient from "./ProfileClient";
+import Profile from "./Profile";
 
 export default async function ProfilePage() {
   const data = await getPortfolioData();
-  return <ProfileClient initialData={data} />;
+  return <Profile initialData={data} />;
 }

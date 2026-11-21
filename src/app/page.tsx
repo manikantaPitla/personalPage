@@ -1,5 +1,6 @@
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
+import SmoothScroll from "@/components/layout/SmoothScroll";
 import Hero from "@/components/sections/Hero";
 import About from "@/components/sections/About";
 import Education from "@/components/sections/Education";
@@ -24,6 +25,7 @@ export default async function HomePage() {
     contact,
     socials,
     githubUsername,
+    resumeUrl,
   } = data;
 
   const sections = config.sections;
@@ -31,7 +33,7 @@ export default async function HomePage() {
     socials.find((s) => s.label === "GitHub")?.url || `https://github.com/${githubUsername}`;
 
   return (
-    <>
+    <SmoothScroll>
       <Navbar name={name} navCtaLabel={config.navCtaLabel} sections={sections} />
       <main>
         <Hero data={data} />
@@ -48,6 +50,6 @@ export default async function HomePage() {
         )}
       </main>
       <Footer name={name} footerNote={contact.footerNote} />
-    </>
+    </SmoothScroll>
   );
 }

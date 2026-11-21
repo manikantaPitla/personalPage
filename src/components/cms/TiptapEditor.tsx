@@ -35,7 +35,6 @@ export interface TiptapEditorProps {
   value: string;
   onChange: (html: string) => void;
   placeholder?: string;
-  hint?: string;
   error?: string;
   minHeight?: string;
   className?: string;
@@ -58,7 +57,6 @@ export default function TiptapEditor({
   value,
   onChange,
   placeholder = "Write content here...",
-  hint,
   error,
   minHeight = "min-h-[130px]",
   className = "",
@@ -128,12 +126,9 @@ export default function TiptapEditor({
     return (
       <div className={`flex flex-col gap-1.5 ${className}`}>
         {label && (
-          <div className="flex items-center justify-between">
-            <span className="font-mono text-[10px] font-semibold tracking-widest uppercase text-text-muted">
-              {label}
-            </span>
-            {hint && <span className="text-[11px] text-text-muted/70">{hint}</span>}
-          </div>
+          <span className="font-mono text-[10px] font-semibold tracking-widest uppercase text-text-muted">
+            {label}
+          </span>
         )}
         <div
           className={`bg-surface border border-border-custom rounded-lg p-3.5 ${minHeight} animate-pulse`}
@@ -172,18 +167,13 @@ export default function TiptapEditor({
 
   return (
     <div className={`flex flex-col gap-1.5 ${className}`}>
-      {(label || hint) && (
-        <div className="flex items-center justify-between">
-          {label && (
-            <label
-              htmlFor={inputId}
-              className="font-mono text-[10px] font-semibold tracking-widest uppercase text-text-muted"
-            >
-              {label}
-            </label>
-          )}
-          {hint && <span className="text-[11px] text-text-muted/70">{hint}</span>}
-        </div>
+      {label && (
+        <label
+          htmlFor={inputId}
+          className="font-mono text-[10px] font-semibold tracking-widest uppercase text-text-muted"
+        >
+          {label}
+        </label>
       )}
 
       <div

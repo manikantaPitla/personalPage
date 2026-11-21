@@ -8,7 +8,7 @@ import type { UnifiedPortfolioData } from "@/types/portfolio";
 import { Mail } from "lucide-react";
 import { saveContact } from "../actions";
 
-export default function ContactClient({ initialData }: { initialData: UnifiedPortfolioData }) {
+export default function Contact({ initialData }: { initialData: UnifiedPortfolioData }) {
   const [data, setData] = useState({
     eyebrow: initialData.contact.eyebrow,
     heading: initialData.contact.heading,
@@ -27,46 +27,42 @@ export default function ContactClient({ initialData }: { initialData: UnifiedPor
 
   return (
     <CMSPageLayout
-      eyebrow="Lead Generation & Inquiries"
+      eyebrow="Contact"
       title="Contact Section"
-      description="Manage the messaging, headings, submission button text, and footer copyright displayed on your public site."
+      description="Contact form copy, call-to-action button, and footer note."
       onAction={handleSave}
     >
       <CMSCard
-        title="Contact Form Copy"
-        description="Headings, subtitles, and call-to-action text displayed to prospective clients and recruiters."
+        title="Contact Form"
+        description="Headings, description, and submit button text."
       >
         <div className="space-y-5">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
             <FormField
-              label="Contact Eyebrow"
+              label="Eyebrow Text"
               value={data.eyebrow}
-              hint='Small badge label e.g. "Let’s work together."'
               onChange={(e) => handleChange("eyebrow", e.target.value)}
             />
             <FormField
-              label="Submit Button Text"
+              label="Submit Button Label"
               value={data.ctaLabel}
-              hint='Action text on form submit e.g. "Send a message"'
               onChange={(e) => handleChange("ctaLabel", e.target.value)}
             />
           </div>
 
           <FormField
             as="textarea"
-            label="Main Heading"
+            label="Heading"
             rows={2}
             value={data.heading}
-            hint="Display heading. Supports \n for manual line breaks."
             onChange={(e) => handleChange("heading", e.target.value)}
           />
 
           <FormField
             as="textarea"
-            label="Description Subtitle"
+            label="Description"
             rows={2}
             value={data.description}
-            hint="Encouraging callout explaining response time and project scope."
             onChange={(e) => handleChange("description", e.target.value)}
           />
 
@@ -74,7 +70,7 @@ export default function ContactClient({ initialData }: { initialData: UnifiedPor
             <Mail size={18} className="text-accent mt-0.5 flex-shrink-0" />
             <div className="text-xs text-text-muted leading-relaxed">
               <span className="font-semibold text-foreground block mb-0.5">
-                Email Delivery Engine
+                Email Delivery
               </span>
               Messages submitted through this contact form are dispatched directly to your inbox via
               Web3Forms API.
@@ -84,14 +80,13 @@ export default function ContactClient({ initialData }: { initialData: UnifiedPor
       </CMSCard>
 
       <CMSCard
-        title="Footer Copyright Note"
-        description="Additional text or disclaimer appended to the bottom copyright line in the site footer."
+        title="Footer Note"
+        description="Custom text displayed alongside copyright in the footer."
       >
         <FormField
           label="Footer Note"
           value={data.footerNote}
           placeholder="e.g. — Built with Next.js & TypeScript"
-          hint="Appended after © {year} {Name}"
           onChange={(e) => handleChange("footerNote", e.target.value)}
         />
       </CMSCard>

@@ -20,12 +20,124 @@ import {
 } from "@/db/schema";
 import { getSession } from "@/lib/auth";
 import { eq } from "drizzle-orm";
+import { z } from "zod";
 import type {
   ProjectItem,
   ExperienceItem,
   EducationItem,
   SiteSectionsVisibility,
 } from "@/types/portfolio";
+
+const profileSchema = z.object({
+  name: z.string().min(1, "Name is required"),
+  preferredName: z.string().min(1, "Preferred name is required"),
+  role: z.string().min(1, "Role is required"),
+  email: z.string().email("Valid email required"),
+  location: z.string().min(1, "Location is required"),
+  workStatus: z.string().min(1, "Work status is required"),
+  githubUsername: z.string().min(1, "GitHub username is required"),
+  resumeUrl: z.string(),
+  avatarUrl: z.string(),
+});
+
+const heroSchema = z.object({
+  eyebrow: z.string(),
+  experienceBadge: z.string(),
+  intro: z.string(),
+  primaryCtaLabel: z.string().min(1, "Primary CTA label is required"),
+  primaryCtaUrl: z.string().min(1, "Primary CTA URL is required"),
+  secondaryCtaLabel: z.string(),
+  secondaryCtaUrl: z.string(),
+  roles: z.array(z.string()),
+  stats: z.array(z.object({ value: z.string(), label: z.string() })),
+});
+
+const aboutSchema = z.object({
+  lead: z.string(),
+  content: z.string(),
+  contentSecondary: z.string(),
+  photoUrl: z.string(),
+});
+
+const contactSchema = z.object({
+  eyebrow: z.string(),
+  heading: z.string().min(1, "Heading is required"),
+  description: z.string(),
+  ctaLabel: z.string().min(1, "CTA label is required"),
+  footerNote: z.string(),
+});
+
+const settingsSchema = z.object({
+  socials: z.array(z.object({ label: z.string(), url: z.string() })),
+  navCtaLabel: z.string(),
+  seoTitle: z.string(),
+  seoDescription: z.string(),
+  showResumeButton: z.boolean(),
+  sections: z.object({
+    about: z.boolean(),
+    experience: z.boolean(),
+    education: z.boolean(),
+    skills: z.boolean(),
+    projects: z.boolean(),
+    github: z.boolean(),
+    contact: z.boolean(),
+  }),
+  appearance: z.object({
+    accentColor: z.string(),
+    accentColorLight: z.string(),
+    fontBody: z.string(),
+    fontMono: z.string(),
+    defaultTheme: z.string(),
+  }),
+  analytics: z.object({
+    ga4MeasurementId: z.string(),
+    analyticsEnabled: z.boolean(),
+  }),
+});
+
+const projectItemSchema = z.object({
+  id: z.string().optional(),
+  displayNumber: z.string(),
+  title: z.string().min(1, "Title is required"),
+  category: z.string(),
+  year: z.string(),
+  description: z.string().optional(),
+  liveUrl: z.string(),
+  githubUrl: z.string(),
+  imageUrl: z.string(),
+  isHidden: z.boolean().optional(),
+  sortOrder: z.number().optional(),
+});
+const projectsListSchema = z.array(projectItemSchema);
+
+const experienceItemSchema = z.object({
+  id: z.string().optional(),
+  year: z.string(),
+  title: z.string().min(1, "Title is required"),
+  organization: z.string().min(1, "Organization is required"),
+  description: z.string().optional(),
+  isHidden: z.boolean().optional(),
+  sortOrder: z.number().optional(),
+  links: z.array(z.object({ label: z.string(), url: z.string() })).optional(),
+});
+const experienceListSchema = z.array(experienceItemSchema);
+
+const educationItemSchema = z.object({
+  id: z.string().optional(),
+  year: z.string(),
+  title: z.string().min(1, "Degree / Title is required"),
+  institution: z.string().min(1, "Institution is required"),
+  description: z.string().optional(),
+  isHidden: z.boolean().optional(),
+  sortOrder: z.number().optional(),
+});
+const educationListSchema = z.array(educationItemSchema);
+
+const skillsGroupSchema = z.object({
+  title: z.string().min(1, "Category title is required"),
+  skills: z.array(z.string()),
+});
+const skillsListSchema = z.array(skillsGroupSchema);
 
 async function requireAuth() {
   const session = await getSession();
@@ -41,7 +153,7 @@ function revalidatePortfolio(...paths: string[]) {
 // ─────────────────────────────────────────────────────────────────────────────
 // 1. Profile — Identity & Credentials only
 // ─────────────────────────────────────────────────────────────────────────────
-export async function saveProfile(data: {
+export async function saveProfile(rawData: {
   name: string;
   preferredName: string;
   role: string;
@@ -53,6 +165,7 @@ export async function saveProfile(data: {
   avatarUrl: string;
 }) {
   await requireAuth();
+  const data = profileSchema.parse(rawData);
 
   const existing = await db.select().from(profile).limit(1);
   if (existing.length > 0) {
@@ -71,7 +184,7 @@ export async function saveProfile(data: {
 // ─────────────────────────────────────────────────────────────────────────────
 // 2. Hero Section
 // ─────────────────────────────────────────────────────────────────────────────
-export async function saveHero(data: {
+export async function saveHero(rawData: {
   eyebrow: string;
   experienceBadge: string;
   intro: string;
@@ -83,6 +196,7 @@ export async function saveHero(data: {
   stats: { value: string; label: string }[];
 }) {
   await requireAuth();
+  const data = heroSchema.parse(rawData);
 
   const heroFields = {
     eyebrow: data.eyebrow,
@@ -122,13 +236,14 @@ export async function saveHero(data: {
 // ─────────────────────────────────────────────────────────────────────────────
 // 3. About Section
 // ─────────────────────────────────────────────────────────────────────────────
-export async function saveAbout(data: {
+export async function saveAbout(rawData: {
   lead: string;
   content: string;
   contentSecondary: string;
   photoUrl: string;
 }) {
   await requireAuth();
+  const data = aboutSchema.parse(rawData);
 
   const existing = await db.select().from(about).limit(1);
   if (existing.length > 0) {
@@ -144,7 +259,7 @@ export async function saveAbout(data: {
 // ─────────────────────────────────────────────────────────────────────────────
 // 4. Contact Section
 // ─────────────────────────────────────────────────────────────────────────────
-export async function saveContact(data: {
+export async function saveContact(rawData: {
   eyebrow: string;
   heading: string;
   description: string;
@@ -152,6 +267,7 @@ export async function saveContact(data: {
   footerNote: string;
 }) {
   await requireAuth();
+  const data = contactSchema.parse(rawData);
 
   const existing = await db.select().from(contact).limit(1);
   if (existing.length > 0) {
@@ -167,8 +283,9 @@ export async function saveContact(data: {
 // ─────────────────────────────────────────────────────────────────────────────
 // 5. Projects
 // ─────────────────────────────────────────────────────────────────────────────
-export async function saveProjectsList(projectsList: ProjectItem[]) {
+export async function saveProjectsList(rawList: ProjectItem[]) {
   await requireAuth();
+  const projectsList = projectsListSchema.parse(rawList);
 
   await db.delete(projects);
   for (let i = 0; i < projectsList.length; i++) {
@@ -194,8 +311,9 @@ export async function saveProjectsList(projectsList: ProjectItem[]) {
 // ─────────────────────────────────────────────────────────────────────────────
 // 6. Experience
 // ─────────────────────────────────────────────────────────────────────────────
-export async function saveExperienceList(experienceList: ExperienceItem[]) {
+export async function saveExperienceList(rawList: ExperienceItem[]) {
   await requireAuth();
+  const experienceList = experienceListSchema.parse(rawList);
 
   await db.delete(experience); // Cascades to experienceLinks
   for (let i = 0; i < experienceList.length; i++) {
@@ -231,8 +349,9 @@ export async function saveExperienceList(experienceList: ExperienceItem[]) {
 // ─────────────────────────────────────────────────────────────────────────────
 // 7. Education
 // ─────────────────────────────────────────────────────────────────────────────
-export async function saveEducationList(educationList: EducationItem[]) {
+export async function saveEducationList(rawList: EducationItem[]) {
   await requireAuth();
+  const educationList = educationListSchema.parse(rawList);
 
   await db.delete(education);
   for (let i = 0; i < educationList.length; i++) {
@@ -254,8 +373,9 @@ export async function saveEducationList(educationList: EducationItem[]) {
 // ─────────────────────────────────────────────────────────────────────────────
 // 8. Skills
 // ─────────────────────────────────────────────────────────────────────────────
-export async function saveSkillsList(groupsList: { title: string; skills: string[] }[]) {
+export async function saveSkillsList(rawList: { title: string; skills: string[] }[]) {
   await requireAuth();
+  const groupsList = skillsListSchema.parse(rawList);
 
   await db.delete(skillGroups); // Cascades to skills
   for (let i = 0; i < groupsList.length; i++) {
@@ -279,7 +399,7 @@ export async function saveSkillsList(groupsList: { title: string; skills: string
 // ─────────────────────────────────────────────────────────────────────────────
 // 9. Site Settings — Visibility, Nav CTA, SEO, Socials, Appearance & Analytics
 // ─────────────────────────────────────────────────────────────────────────────
-export async function saveSettings(data: {
+export async function saveSettings(rawData: {
   socials: { label: string; url: string }[];
   navCtaLabel: string;
   seoTitle: string;
@@ -299,6 +419,7 @@ export async function saveSettings(data: {
   };
 }) {
   await requireAuth();
+  const data = settingsSchema.parse(rawData);
 
   // Replace social links
   await db.delete(socialLinks);

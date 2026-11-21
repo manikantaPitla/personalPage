@@ -143,16 +143,16 @@ export default function Hero({ data }: { data: UnifiedPortfolioData }) {
               </a>
               {showResume && (
                 <a
-                  href={secondaryCta.url || resumeUrl}
+                  href={secondaryCta.url?.trim() || resumeUrl}
                   target={
-                    (secondaryCta.url || resumeUrl).startsWith("http") ||
-                    (secondaryCta.url || resumeUrl).endsWith(".pdf")
+                    (secondaryCta.url?.trim() || resumeUrl).startsWith("http") ||
+                    (secondaryCta.url?.trim() || resumeUrl).endsWith(".pdf")
                       ? "_blank"
                       : undefined
                   }
                   rel="noopener noreferrer"
                   onClick={(e) => {
-                    const targetUrl = secondaryCta.url || resumeUrl;
+                    const targetUrl = secondaryCta.url?.trim() || resumeUrl;
                     if (targetUrl.startsWith("#")) {
                       e.preventDefault();
                       document.querySelector(targetUrl)?.scrollIntoView({ behavior: "smooth" });

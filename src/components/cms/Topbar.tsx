@@ -3,21 +3,33 @@
 import { usePathname } from "next/navigation";
 import { Menu } from "lucide-react";
 import ThemeToggle from "@/components/ui/ThemeToggle";
+import { CMSCommandPalette } from "@/components/cms/CMSCommandPalette";
 import { useSidebar } from "@/components/cms/SidebarContext";
 
 const ROUTE_TITLES: Record<string, string> = {
   "/cms": "Dashboard",
   "/cms/profile": "Profile",
+  "/cms/hero": "Hero",
+  "/cms/about": "About",
   "/cms/experience": "Experience",
   "/cms/education": "Education",
   "/cms/skills": "Skills",
   "/cms/projects": "Projects",
+  "/cms/contact": "Contact",
+  "/cms/media": "Media Library",
   "/cms/settings": "Settings",
 };
 
+function getRouteTitle(pathname: string): string {
+  if (ROUTE_TITLES[pathname]) return ROUTE_TITLES[pathname];
+  const segment = pathname.split("/").filter(Boolean).pop();
+  if (!segment || segment === "cms") return "Dashboard";
+  return segment.charAt(0).toUpperCase() + segment.slice(1);
+}
+
 export default function Topbar() {
   const pathname = usePathname();
-  const title = ROUTE_TITLES[pathname] || "CMS";
+  const title = getRouteTitle(pathname);
   const { toggleMobile } = useSidebar();
 
   return (
@@ -40,7 +52,8 @@ export default function Topbar() {
       </div>
 
       {/* Right actions */}
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2 sm:gap-3">
+        <CMSCommandPalette />
         <ThemeToggle />
       </div>
     </header>

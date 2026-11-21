@@ -14,6 +14,7 @@ import {
   GraduationCap,
   Wrench,
   FolderKanban,
+  Images,
   Settings,
   ExternalLink,
   LogOut,
@@ -34,6 +35,7 @@ const NAV_ITEMS = [
   { label: "Education", href: "/cms/education", icon: GraduationCap },
   { label: "Skills", href: "/cms/skills", icon: Wrench },
   { label: "Projects", href: "/cms/projects", icon: FolderKanban },
+  { label: "Media Library", href: "/cms/media", icon: Images },
   { label: "Settings", href: "/cms/settings", icon: Settings },
 ];
 

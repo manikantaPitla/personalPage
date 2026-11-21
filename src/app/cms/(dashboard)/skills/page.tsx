@@ -1,7 +1,7 @@
 import { getPortfolioData } from "@/lib/portfolio";
-import SkillsClient from "./SkillsClient";
+import Skills from "./Skills";
 
 export default async function SkillsPage() {
   const data = await getPortfolioData();
-  return <SkillsClient initialGroups={data.skills} />;
+  return <Skills initialGroups={data.skills} />;
 }

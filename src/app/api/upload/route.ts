@@ -1,7 +1,21 @@
 import { NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
 import { serverConfig } from "@/lib/config";
-import crypto from "crypto";
+import dns from "node:dns";
+import { v2 as cloudinary } from "cloudinary";
+
+// Force IPv4 resolution first to prevent NAT64 / IPv6 hang & ECONNRESET on dual-stack networks
+dns.setDefaultResultOrder("ipv4first");
+
+// Initialize Cloudinary with server configuration
+cloudinary.config({
+  cloud_name: serverConfig.cloudinary.cloudName,
+  api_key: serverConfig.cloudinary.apiKey,
+  api_secret: serverConfig.cloudinary.apiSecret,
+  secure: true,
+});
+
+export const runtime = "nodejs";
 
 export async function POST(req: Request) {
   try {
@@ -17,7 +31,7 @@ export async function POST(req: Request) {
 
     if (!apiKey || !apiSecret || !cloudName) {
       return NextResponse.json(
-        { error: "Cloudinary configuration missing in server environment." },
+        { error: "Cloudinary configuration is missing in the server environment." },
         { status: 500 }
       );
     }
@@ -25,60 +39,126 @@ export async function POST(req: Request) {
     const formData = await req.formData();
     const file = formData.get("file");
     const subfolder = formData.get("subfolder")?.toString()?.trim() || "";
+    const rawFilename =
+      formData.get("filename")?.toString()?.trim() || (file instanceof File ? file.name : "");
 
     if (!file || !(file instanceof Blob)) {
-      return NextResponse.json({ error: "No file provided." }, { status: 400 });
+      return NextResponse.json({ error: "No file was uploaded." }, { status: 400 });
     }
 
     const targetFolder = subfolder
       ? `${rootFolder}/${subfolder.replace(/^\/+|\/+$/g, "")}`
       : rootFolder;
 
-    const timestamp = Math.round(new Date().getTime() / 1000);
+    // Clean sanitized public ID: lowercase, hyphenated, no random garbage
+    // e.g., "Manikanta Pitla Resume.pdf" -> "manikanta-pitla-resume"
+    let sanitizedPublicId: string | undefined = undefined;
+    if (rawFilename) {
+      const baseName = rawFilename.replace(/\.[^/.]+$/, "");
+      const cleaned = baseName
+        .toLowerCase()
+        .trim()
+        .replace(/[\s_]+/g, "-")
+        .replace(/[^a-z0-9-]/g, "")
+        .replace(/-+/g, "-")
+        .replace(/^-|-$/g, "");
+      if (cleaned) {
+        sanitizedPublicId = cleaned;
+      }
+    }
 
-    const paramsToSign: Record<string, string | number> = {
-      folder: targetFolder,
-      timestamp,
-    };
+    const arrayBuffer = await file.arrayBuffer();
+    const buffer = Buffer.from(arrayBuffer);
 
-    const sortedKeys = Object.keys(paramsToSign).sort();
-    const serializedParams = sortedKeys.map((k) => `${k}=${paramsToSign[k]}`).join("&");
+    // Stream upload directly to Cloudinary using official SDK
+    const uploadResult = await new Promise<{
+      secure_url: string;
+      public_id: string;
+      width?: number;
+      height?: number;
+    }>((resolve, reject) => {
+      const uploadStream = cloudinary.uploader.upload_stream(
+        {
+          folder: targetFolder,
+          public_id: sanitizedPublicId,
+          resource_type: "auto",
+          overwrite: true,
+          invalidate: true,
+          timeout: 45000, // 45s server-side timeout
+        },
+        (error, result) => {
+          if (error) {
+            reject(error);
+          } else if (result) {
+            resolve({
+              secure_url: result.secure_url,
+              public_id: result.public_id,
+              width: result.width,
+              height: result.height,
+            });
+          } else {
+            reject(new Error("Cloudinary returned an empty response."));
+          }
+        }
+      );
 
-    const signature = crypto
-      .createHash("sha1")
-      .update(serializedParams + apiSecret)
-      .digest("hex");
-
-    const uploadFormData = new FormData();
-    uploadFormData.append("file", file);
-    uploadFormData.append("api_key", apiKey);
-    uploadFormData.append("timestamp", timestamp.toString());
-    uploadFormData.append("signature", signature);
-    uploadFormData.append("folder", targetFolder);
-
-    const cldResponse = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/auto/upload`, {
-      method: "POST",
-      body: uploadFormData,
+      uploadStream.end(buffer);
     });
 
-    if (!cldResponse.ok) {
-      const errorText = await cldResponse.text();
-      console.error("Cloudinary upload failed:", errorText);
+    return NextResponse.json({
+      url: uploadResult.secure_url,
+      publicId: uploadResult.public_id,
+      width: uploadResult.width,
+      height: uploadResult.height,
+    });
+  } catch (error: unknown) {
+    const err = error as {
+      code?: string;
+      name?: string;
+      message?: string;
+      http_code?: number;
+    };
+
+    console.error("Cloudinary upload failed:", err);
+
+    // Differentiate network / DNS / timeout failures from standard errors
+    const isNetworkOrTimeout =
+      err.code === "ENOTFOUND" ||
+      err.code === "ETIMEDOUT" ||
+      err.code === "ECONNRESET" ||
+      err.code === "ECONNABORTED" ||
+      err.code === "UND_ERR_CONNECT_TIMEOUT" ||
+      err.code === "EAI_AGAIN" ||
+      err.name === "TimeoutError" ||
+      err.message?.toLowerCase().includes("timeout") ||
+      err.message?.toLowerCase().includes("connect") ||
+      err.message?.toLowerCase().includes("socket") ||
+      err.message?.toLowerCase().includes("econnreset");
+
+    if (isNetworkOrTimeout) {
       return NextResponse.json(
-        { error: "Cloudinary upload failed: " + errorText },
-        { status: 502 }
+        {
+          error:
+            "Cloudinary connection timed out. Please check your internet connection and try again.",
+          isNetworkError: true,
+        },
+        { status: 504 }
       );
     }
 
-    const cldData = await cldResponse.json();
-    return NextResponse.json({
-      url: cldData.secure_url || cldData.url,
-      publicId: cldData.public_id,
-      width: cldData.width,
-      height: cldData.height,
-    });
-  } catch (error) {
-    console.error("Upload error:", error);
-    return NextResponse.json({ error: "Internal server error during upload." }, { status: 500 });
+    if (err.http_code) {
+      return NextResponse.json(
+        { error: err.message || `Cloudinary rejected the upload (${err.http_code}).` },
+        { status: err.http_code }
+      );
+    }
+
+    return NextResponse.json(
+      {
+        error:
+          err.message || "Upload failed. Please check your network connection or try again later.",
+      },
+      { status: 500 }
+    );
   }
 }

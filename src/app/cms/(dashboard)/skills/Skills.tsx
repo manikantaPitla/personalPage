@@ -5,18 +5,22 @@ import CMSCard from "@/components/cms/CMSCard";
 import CMSPageLayout from "@/components/cms/CMSPageLayout";
 import type { SkillGroup } from "@/types/portfolio";
 import { Plus, X, Trash2, Check, Sparkles } from "lucide-react";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { toast } from "sonner";
 import { saveSkillsList } from "../actions";
 
-export default function SkillsClient({ initialGroups }: { initialGroups: SkillGroup[] }) {
+export default function Skills({ initialGroups }: { initialGroups: SkillGroup[] }) {
   const [skillGroups, setSkillGroups] = useState<SkillGroup[]>(initialGroups);
   const [newSkillInputs, setNewSkillInputs] = useState<Record<number, string>>({});
   const [newCategoryName, setNewCategoryName] = useState("");
+  const [deleteCategoryIndex, setDeleteCategoryIndex] = useState<number | null>(null);
 
   const handleSave = async () => {
     await saveSkillsList(skillGroups);
   };
 
   const removeSkill = (groupIndex: number, skillIndex: number) => {
+    const skillName = skillGroups[groupIndex]?.skills[skillIndex];
     setSkillGroups((prev) => {
       const copy = [...prev];
       copy[groupIndex] = {
@@ -25,24 +29,31 @@ export default function SkillsClient({ initialGroups }: { initialGroups: SkillGr
       };
       return copy;
     });
+    if (skillName) {
+      toast.info(`Removed "${skillName}"`);
+    }
   };
 
   const addSkill = (groupIndex: number) => {
     const text = (newSkillInputs[groupIndex] || "").trim();
     if (!text) return;
 
+    if (skillGroups[groupIndex].skills.includes(text)) {
+      toast.error(`"${text}" already exists in ${skillGroups[groupIndex].title}`);
+      return;
+    }
+
     setSkillGroups((prev) => {
       const copy = [...prev];
-      if (!copy[groupIndex].skills.includes(text)) {
-        copy[groupIndex] = {
-          ...copy[groupIndex],
-          skills: [...copy[groupIndex].skills, text],
-        };
-      }
+      copy[groupIndex] = {
+        ...copy[groupIndex],
+        skills: [...copy[groupIndex].skills, text],
+      };
       return copy;
     });
 
     setNewSkillInputs((prev) => ({ ...prev, [groupIndex]: "" }));
+    toast.success(`Added "${text}"`);
   };
 
   const addCategory = () => {
@@ -50,10 +61,13 @@ export default function SkillsClient({ initialGroups }: { initialGroups: SkillGr
     if (!name) return;
     setSkillGroups([...skillGroups, { title: name, skills: [] }]);
     setNewCategoryName("");
+    toast.success(`Created "${name}" category`);
   };
 
   const removeCategory = (idx: number) => {
+    const title = skillGroups[idx]?.title;
     setSkillGroups(skillGroups.filter((_, i) => i !== idx));
+    toast.info(`Removed category "${title}". Click Save Changes to publish.`);
   };
 
   return (
@@ -73,7 +87,7 @@ export default function SkillsClient({ initialGroups }: { initialGroups: SkillGr
             action={
               <button
                 type="button"
-                onClick={() => removeCategory(gIdx)}
+                onClick={() => setDeleteCategoryIndex(gIdx)}
                 className="p-1.5 text-text-muted hover:text-red-500 transition-colors cursor-pointer"
                 title="Delete category"
               >
@@ -156,6 +170,25 @@ export default function SkillsClient({ initialGroups }: { initialGroups: SkillGr
           </button>
         </div>
       </CMSCard>
+
+      <ConfirmDialog
+        isOpen={deleteCategoryIndex !== null}
+        onOpenChange={(open) => {
+          if (!open) setDeleteCategoryIndex(null);
+        }}
+        title={
+          deleteCategoryIndex !== null
+            ? `Delete "${skillGroups[deleteCategoryIndex]?.title}" category?`
+            : "Delete category?"
+        }
+        description="This will delete this category and all its skills. Remember to click Save Changes to sync with the database."
+        onConfirm={() => {
+          if (deleteCategoryIndex !== null) {
+            removeCategory(deleteCategoryIndex);
+            setDeleteCategoryIndex(null);
+          }
+        }}
+      />
     </CMSPageLayout>
   );
 }

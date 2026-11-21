@@ -1,7 +1,7 @@
 import { getPortfolioData } from "@/lib/portfolio";
-import AboutClient from "./AboutClient";
+import About from "./About";
 
 export default async function AboutPage() {
   const data = await getPortfolioData();
-  return <AboutClient initialData={data} />;
+  return <About initialData={data} />;
 }

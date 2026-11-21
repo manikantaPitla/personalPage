@@ -1,7 +1,7 @@
 import { getPortfolioData } from "@/lib/portfolio";
-import EducationClient from "./EducationClient";
+import Education from "./Education";
 
 export default async function EducationPage() {
   const data = await getPortfolioData();
-  return <EducationClient initialItems={data.education} />;
+  return <Education initialItems={data.education} />;
 }
