@@ -1,11 +1,10 @@
 "use client";
 
 import { useRef, useState } from "react";
-
 import { motion, useInView, AnimatePresence } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
-import { GithubIcon, LinkedinIcon, InstagramIcon } from "@/components/ui/SocialIcons";
-import { PORTFOLIO_DATA } from "@/data/portfolio";
+import { SOCIAL_ICON_MAP } from "@/components/ui/SocialIcons";
+import type { UnifiedPortfolioData, SocialLink } from "@/types/portfolio";
 
 const AnimatedCheck = () => (
   <motion.svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52" className="w-12 h-12">
@@ -65,15 +64,23 @@ const AnimatedCross = () => (
   </motion.svg>
 );
 
-const SOCIAL_LINKS = [
-  { label: "GitHub", href: `https://github.com/${PORTFOLIO_DATA.githubUsername}`, Icon: GithubIcon },
-  { label: "LinkedIn", href: PORTFOLIO_DATA.socials.find((s) => s.label === "LinkedIn")?.href || "#", Icon: LinkedinIcon },
-  { label: "Instagram", href: PORTFOLIO_DATA.socials.find((s) => s.label === "Instagram")?.href || "#", Icon: InstagramIcon },
-];
+interface ContactProps {
+  data: UnifiedPortfolioData["contact"];
+  socials: SocialLink[];
+  githubUsername?: string;
+}
 
-export default function Contact() {
+export default function Contact({ data, socials }: ContactProps) {
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: "-80px" });
+
+  const { eyebrow, heading, description, ctaLabel } = data;
+
+  const socialLinks = socials.map((s) => ({
+    label: s.label,
+    href: s.url,
+    Icon: SOCIAL_ICON_MAP[s.label] || ArrowUpRight,
+  }));
 
   const [form, setForm] = useState({ name: "", email: "", message: "", botcheck: false });
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -139,134 +146,149 @@ export default function Contact() {
 
   return (
     <>
-      <section id="contact" className="py-24 bg-background text-foreground transition-colors duration-200">
-      <div className="max-w-6xl mx-auto px-6">
-        <div
-          ref={ref}
-          className="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-24"
-        >
-          {/* ── Left: headline + socials ── */}
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            animate={inView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.6 }}
-          >
-            <p className="font-mono text-xs font-semibold tracking-widest uppercase text-text-muted mb-4">
-              Let&apos;s Work Together
-            </p>
+      <section
+        id="contact"
+        className="py-24 bg-background text-foreground transition-colors duration-200"
+      >
+        <div className="max-w-6xl mx-auto px-6">
+          <div ref={ref} className="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-24">
+            {/* ── Left: headline + socials ── */}
+            <motion.div
+              initial={{ opacity: 0, y: 24 }}
+              animate={inView ? { opacity: 1, y: 0 } : {}}
+              transition={{ duration: 0.6 }}
+            >
+              <p className="font-mono text-xs font-semibold tracking-widest uppercase text-text-muted mb-4">
+                {eyebrow}
+              </p>
 
-            <h2 className="text-4xl md:text-5xl lg:text-[3.5rem] font-bold leading-[1.05] tracking-tight mb-4">
-              Have a good<br />
-              <em className="not-italic text-foreground/70">idea?</em>
-            </h2>
+              <h2 className="text-4xl md:text-5xl lg:text-[3.5rem] font-bold leading-[1.05] tracking-tight mb-4 whitespace-pre-line">
+                {heading}
+              </h2>
 
-            <p className="text-text-muted leading-relaxed text-base mb-8 max-w-sm">
-              Tell me a little about what you&apos;re building. I&apos;ll get back to you within 24 hours.
-            </p>
+              <p className="text-text-muted leading-relaxed text-base mb-8 max-w-sm">
+                {description}
+              </p>
 
-            {/* Social links inline */}
-            <div className="flex flex-wrap gap-x-6 gap-y-3">
-              {SOCIAL_LINKS.map(({ label, href, Icon }) => (
-                <a
-                  key={label}
-                  href={href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-2 text-text-muted hover:text-foreground text-sm font-medium transition-colors duration-200 no-underline group"
-                >
-                  <Icon size={14} className="text-text-muted group-hover:text-accent transition-colors" />
-                  {label}
-                </a>
-              ))}
-            </div>
-          </motion.div>
+              {/* Social links inline */}
+              <div className="flex flex-wrap gap-x-6 gap-y-3">
+                {socialLinks.map(({ label, href, Icon }) => (
+                  <a
+                    key={label}
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-2 text-text-muted hover:text-foreground text-sm font-medium transition-colors duration-200 no-underline group"
+                  >
+                    <Icon
+                      size={14}
+                      className="text-text-muted group-hover:text-accent transition-colors"
+                    />
+                    {label}
+                  </a>
+                ))}
+              </div>
+            </motion.div>
 
-          {/* ── Right: contact form ── */}
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            animate={inView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.6, delay: 0.15 }}
-          >
-            <form id="contact-form" onSubmit={handleSubmit} className="flex flex-col gap-5 scroll-mt-24">
-              {/* Honeypot Spam Protection */}
-              <input
-                type="checkbox"
-                name="botcheck"
-                className="hidden"
-                style={{ display: "none" }}
-                checked={form.botcheck}
-                onChange={handleChange}
-              />
-
-              {/* Name */}
-              <div className="flex flex-col gap-2">
-                <label htmlFor="name" className="font-mono text-[10px] font-semibold tracking-widest uppercase text-text-muted">
-                  Name
-                </label>
+            {/* ── Right: contact form ── */}
+            <motion.div
+              initial={{ opacity: 0, y: 24 }}
+              animate={inView ? { opacity: 1, y: 0 } : {}}
+              transition={{ duration: 0.6, delay: 0.15 }}
+            >
+              <form
+                id="contact-form"
+                onSubmit={handleSubmit}
+                className="flex flex-col gap-5 scroll-mt-24"
+              >
+                {/* Honeypot Spam Protection */}
                 <input
-                  id="name"
-                  type="text"
-                  name="name"
-                  value={form.name}
+                  type="checkbox"
+                  name="botcheck"
+                  className="hidden"
+                  style={{ display: "none" }}
+                  checked={form.botcheck}
                   onChange={handleChange}
-                  placeholder="Your name"
-                  required
-                  autoComplete="name"
-                  className="w-full bg-transparent border-b border-border-custom py-2 text-foreground placeholder:text-text-muted/50 focus:outline-none focus:border-accent transition-colors duration-200 text-sm"
                 />
-              </div>
 
-              {/* Email */}
-              <div className="flex flex-col gap-2">
-                <label htmlFor="email" className="font-mono text-[10px] font-semibold tracking-widest uppercase text-text-muted">
-                  Email
-                </label>
-                <input
-                  id="email"
-                  type="email"
-                  name="email"
-                  value={form.email}
-                  onChange={handleChange}
-                  placeholder="you@company.com"
-                  required
-                  autoComplete="email"
-                  className="w-full bg-transparent border-b border-border-custom py-2 text-foreground placeholder:text-text-muted/50 focus:outline-none focus:border-accent transition-colors duration-200 text-sm"
-                />
-              </div>
+                {/* Name */}
+                <div className="flex flex-col gap-2">
+                  <label
+                    htmlFor="name"
+                    className="font-mono text-[10px] font-semibold tracking-widest uppercase text-text-muted"
+                  >
+                    Name
+                  </label>
+                  <input
+                    id="name"
+                    type="text"
+                    name="name"
+                    value={form.name}
+                    onChange={handleChange}
+                    placeholder="Your name"
+                    required
+                    autoComplete="name"
+                    className="w-full bg-transparent border-b border-border-custom py-2 text-foreground placeholder:text-text-muted/50 focus:outline-none focus:border-accent transition-colors duration-200 text-sm"
+                  />
+                </div>
 
-              {/* Message */}
-              <div className="flex flex-col gap-2">
-                <label htmlFor="message" className="font-mono text-[10px] font-semibold tracking-widest uppercase text-text-muted">
-                  What are you working on?
-                </label>
-                <textarea
-                  id="message"
-                  name="message"
-                  value={form.message}
-                  onChange={handleChange}
-                  placeholder="A few words about the project..."
-                  rows={3}
-                  required
-                  className="w-full bg-transparent border-b border-border-custom py-2 text-foreground placeholder:text-text-muted/50 focus:outline-none focus:border-accent transition-colors duration-200 text-sm resize-none"
-                />
-              </div>
+                {/* Email */}
+                <div className="flex flex-col gap-2">
+                  <label
+                    htmlFor="email"
+                    className="font-mono text-[10px] font-semibold tracking-widest uppercase text-text-muted"
+                  >
+                    Email
+                  </label>
+                  <input
+                    id="email"
+                    type="email"
+                    name="email"
+                    value={form.email}
+                    onChange={handleChange}
+                    placeholder="you@company.com"
+                    required
+                    autoComplete="email"
+                    className="w-full bg-transparent border-b border-border-custom py-2 text-foreground placeholder:text-text-muted/50 focus:outline-none focus:border-accent transition-colors duration-200 text-sm"
+                  />
+                </div>
 
-              {/* Submit */}
-              <div>
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="inline-flex items-center gap-2 bg-accent hover:bg-accent-hover disabled:bg-accent/50 disabled:cursor-not-allowed text-text-inverse font-semibold text-sm px-6 py-3 transition-colors duration-200"
-                >
-                  {isSubmitting ? "Sending..." : "Send a message"}
-                  {!isSubmitting && <ArrowUpRight size={15} />}
-                </button>
-              </div>
-            </form>
-          </motion.div>
+                {/* Message */}
+                <div className="flex flex-col gap-2">
+                  <label
+                    htmlFor="message"
+                    className="font-mono text-[10px] font-semibold tracking-widest uppercase text-text-muted"
+                  >
+                    What are you working on?
+                  </label>
+                  <textarea
+                    id="message"
+                    name="message"
+                    value={form.message}
+                    onChange={handleChange}
+                    placeholder="A few words about the project..."
+                    rows={3}
+                    required
+                    className="w-full bg-transparent border-b border-border-custom py-2 text-foreground placeholder:text-text-muted/50 focus:outline-none focus:border-accent transition-colors duration-200 text-sm resize-none"
+                  />
+                </div>
+
+                {/* Submit */}
+                <div>
+                  <button
+                    type="submit"
+                    disabled={isSubmitting}
+                    className="inline-flex items-center gap-2 bg-accent hover:bg-accent-hover disabled:bg-accent/50 disabled:cursor-not-allowed text-text-inverse font-semibold text-sm px-6 py-3 transition-colors duration-200 cursor-pointer"
+                  >
+                    {isSubmitting ? "Sending..." : ctaLabel}
+                    {!isSubmitting && <ArrowUpRight size={15} />}
+                  </button>
+                </div>
+              </form>
+            </motion.div>
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
 
       {/* Animated Status Modal */}
       <AnimatePresence>
@@ -306,19 +328,17 @@ export default function Contact() {
                   </motion.div>
                 )}
               </div>
-              
+
               <h3 className="text-xl font-bold text-foreground mb-1">
                 {status.type === "success" ? "Thank You!" : "Oops!"}
               </h3>
-              
-              <p className="text-text-muted text-sm whitespace-pre-line mb-5">
-                {status.message}
-              </p>
-              
+
+              <p className="text-text-muted text-sm whitespace-pre-line mb-5">{status.message}</p>
+
               <button
                 type="button"
                 onClick={() => setStatus({ type: null, message: "" })}
-                className="text-accent hover:text-accent-hover underline underline-offset-4 font-medium text-sm transition-colors duration-200"
+                className="text-accent hover:text-accent-hover underline underline-offset-4 font-medium text-sm transition-colors duration-200 cursor-pointer"
               >
                 {status.type === "success" ? "Close" : "Try again"}
               </button>

@@ -1,10 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import { Space_Grotesk, DM_Mono } from "next/font/google";
+import Script from "next/script";
 import "./globals.css";
 import { ThemeProvider } from "@/components/ui/ThemeProvider";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Analytics } from "@vercel/analytics/next";
 import SplashWrapper from "@/components/layout/SplashWrapper";
+import { getPortfolioData } from "@/lib/portfolio";
 
 const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
@@ -27,99 +29,202 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-export const metadata: Metadata = {
-  metadataBase: new URL(BASE_URL),
-  title: {
-    default: "Manikanta Pitla — Software Engineer",
-    template: "%s | Manikanta Pitla",
-  },
-  description: "Manikanta Pitla is a Software Engineer in Hyderabad, building web and mobile apps with React, React Native, Node.js, NestJS and TypeScript.",
-  authors: [{ name: "Manikanta Pitla", url: BASE_URL }],
-  creator: "Manikanta Pitla",
-  publisher: "Manikanta Pitla",
-  category: "Technology",
-  openGraph: {
-    type: "website",
+// ── Dynamic metadata — reads from DB so CMS SEO changes take effect immediately ──
+export async function generateMetadata(): Promise<Metadata> {
+  const data = await getPortfolioData();
+  const { seoTitle, seoDescription } = data.config;
+  const { name, email, githubUsername, socials } = data;
+
+  const sameAs = socials.map((s) => s.url).filter(Boolean);
+
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    name,
     url: BASE_URL,
-    siteName: "Manikanta Pitla",
-    title: "Manikanta Pitla — Software Engineer",
-    description: "Manikanta Pitla is a Software Engineer in Hyderabad, building web and mobile apps with React, React Native, Node.js, NestJS and TypeScript.",
-    images: [
-      {
-        url: "/og-image.png",
-        width: 1200,
-        height: 630,
-        alt: "Manikanta Pitla — Software Engineer",
-        type: "image/png",
-      },
-    ],
-    locale: "en_IN",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Manikanta Pitla — Software Engineer",
-    description: "Manikanta Pitla is a Software Engineer in Hyderabad, building web and mobile apps with React, React Native, Node.js, NestJS and TypeScript.",
-    images: ["/og-image.png"],
-    creator: "@manikantapitla",
-  },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
+    jobTitle: data.role,
+    description: seoDescription,
+    address: {
+      "@type": "PostalAddress",
+      addressLocality: data.location,
+      addressCountry: "IN",
+    },
+    email,
+    sameAs: sameAs.length ? sameAs : [`https://github.com/${githubUsername}`],
+    knowsAbout: ["React", "Next.js", "Node.js", "NestJS", "TypeScript", "PostgreSQL"],
+  };
+
+  return {
+    metadataBase: new URL(BASE_URL),
+    title: {
+      default: seoTitle,
+      template: `%s | ${name}`,
+    },
+    description: seoDescription,
+    authors: [{ name, url: BASE_URL }],
+    creator: name,
+    publisher: name,
+    category: "Technology",
+    openGraph: {
+      type: "website",
+      url: BASE_URL,
+      siteName: name,
+      title: seoTitle,
+      description: seoDescription,
+      images: [
+        {
+          url: "/og-image.png",
+          width: 1200,
+          height: 630,
+          alt: seoTitle,
+          type: "image/png",
+        },
+      ],
+      locale: "en_IN",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: seoTitle,
+      description: seoDescription,
+      images: ["/og-image.png"],
+      creator: `@${githubUsername}`,
+    },
+    robots: {
       index: true,
       follow: true,
-      "max-image-preview": "large",
-      "max-snippet": -1,
+      googleBot: {
+        index: true,
+        follow: true,
+        "max-image-preview": "large",
+        "max-snippet": -1,
+      },
     },
-  },
-  alternates: {
-    canonical: BASE_URL,
-  },
-  verification: {
-    google: "",
-  },
-};
+    alternates: {
+      canonical: BASE_URL,
+    },
+    other: {
+      "application/ld+json": JSON.stringify(jsonLd),
+    },
+  };
+}
 
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@type": "Person",
-  name: "Manikanta Pitla",
-  url: BASE_URL,
-  jobTitle: "Software Engineer",
-  description: "Manikanta Pitla is a Software Engineer in Hyderabad, building web and mobile apps with React, React Native, Node.js, NestJS and TypeScript.",
-  address: {
-    "@type": "PostalAddress",
-    addressLocality: "Hyderabad",
-    addressCountry: "IN",
-  },
-  email: "pitlamanikanta81@gmail.com",
-  sameAs: ["https://github.com/manikantaPitla", "https://www.linkedin.com/in/manikantapitla/"],
-  knowsAbout: ["React", "Next.js", "Node.js", "NestJS", "TypeScript", "PostgreSQL", "AWS"],
-};
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const data = await getPortfolioData();
+  const { appearance, analytics } = data.config;
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+  // ── Appearance CSS injection ──
+  // Overrides CSS custom properties from globals.css with DB values.
+  // Falls back to globals.css defaults if DB values match the defaults (no-op).
+  const appearanceCss = `
+    :root {
+      --accent: ${appearance.accentColorLight};
+      --accent-hover: color-mix(in srgb, ${appearance.accentColorLight} 80%, black);
+      --accent-soft: color-mix(in srgb, ${appearance.accentColorLight} 10%, transparent);
+      --accent-glow: color-mix(in srgb, ${appearance.accentColorLight} 8%, transparent);
+    }
+    .dark {
+      --accent: ${appearance.accentColor};
+      --accent-hover: color-mix(in srgb, ${appearance.accentColor} 80%, black);
+      --accent-soft: color-mix(in srgb, ${appearance.accentColor} 10%, transparent);
+      --accent-glow: color-mix(in srgb, ${appearance.accentColor} 15%, transparent);
+    }
+    body, h1, h2, h3, h4, h5 {
+      font-family: '${appearance.fontBody}', ui-sans-serif, system-ui, sans-serif;
+    }
+    .font-mono, code, pre, kbd {
+      font-family: '${appearance.fontMono}', ui-monospace, monospace;
+    }
+  `
+    .replace(/\s+/g, " ")
+    .trim();
+
+  // ── localStorage appearance cache script ──
+  // Runs synchronously in <head> before React hydration.
+  // On subsequent visits, applies cached CSS instantly before paint.
+  const lsCacheScript = `(function(){try{var c=JSON.parse(localStorage.getItem('appearance_cache')||'{}');if(c.version===${JSON.stringify(appearance.appearanceVersion)}&&c.css){var s=document.createElement('style');s.id='ls-appearance';s.textContent=c.css;document.head.appendChild(s);}}catch(e){}})();`;
+
+  // ── Theme init script ──
+  const themeInitScript = `(function(){try{var t=localStorage.getItem('theme')||${JSON.stringify(appearance.defaultTheme)};document.documentElement.className=t;}catch(e){}})();`;
+
   return (
-    <html lang="en" className="dark" suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning>
       <head>
         <link rel="icon" href="/favicon.ico" sizes="any" />
         <link rel="icon" href="/favicon.ico" type="image/x-icon" />
         <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#09090b" />
         <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fafaf9" />
+
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          rel="stylesheet"
+          href={`https://fonts.googleapis.com/css2?family=${encodeURIComponent(appearance.fontBody.replace(/ /g, "+"))}:wght@300;400;500;600;700&family=${encodeURIComponent(appearance.fontMono.replace(/ /g, "+"))}:wght@400;500;600&display=swap`}
+        />
+
+        {/* Appearance + theme: must run before paint to prevent flash */}
         <script
-          id="theme-init"
-          dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem('theme')||'dark';document.documentElement.className=t;}catch(e){}})();`,
-          }}
+          id="ls-appearance-cache"
+          dangerouslySetInnerHTML={{ __html: lsCacheScript }}
           suppressHydrationWarning
         />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} suppressHydrationWarning />
+        <script
+          id="theme-init"
+          dangerouslySetInnerHTML={{ __html: themeInitScript }}
+          suppressHydrationWarning
+        />
+
+        {/* DB-sourced appearance — overrides globals.css CSS vars */}
+        <style id="db-appearance" dangerouslySetInnerHTML={{ __html: appearanceCss }} />
+
+        {/* JSON-LD structured data */}
+        {data && (
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{
+              __html: JSON.stringify({
+                "@context": "https://schema.org",
+                "@type": "Person",
+                name: data.name,
+                url: BASE_URL,
+                jobTitle: data.role,
+                description: data.config.seoDescription,
+                email: data.email,
+                sameAs: data.socials.map((s) => s.url).filter(Boolean),
+              }),
+            }}
+            suppressHydrationWarning
+          />
+        )}
       </head>
+
       <body className={`${spaceGrotesk.variable} ${dmMono.variable}`}>
-        <ThemeProvider>
+        <ThemeProvider
+          defaultTheme={appearance.defaultTheme}
+          appearanceCss={appearanceCss}
+          appearanceVersion={appearance.appearanceVersion}
+        >
           <SplashWrapper>{children}</SplashWrapper>
         </ThemeProvider>
+
         <SpeedInsights />
         <Analytics />
+
+        {/* Google Analytics 4 — only injected when configured and enabled */}
+        {analytics.analyticsEnabled && analytics.ga4MeasurementId && (
+          <>
+            <Script
+              src={`https://www.googletagmanager.com/gtag/js?id=${analytics.ga4MeasurementId}`}
+              strategy="afterInteractive"
+            />
+            <Script
+              id="gtag-init"
+              strategy="afterInteractive"
+              dangerouslySetInnerHTML={{
+                __html: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${analytics.ga4MeasurementId}',{page_path:window.location.pathname});`,
+              }}
+            />
+          </>
+        )}
       </body>
     </html>
   );

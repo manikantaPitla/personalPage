@@ -32,9 +32,7 @@ export default function Topbar() {
           <Menu size={20} />
         </button>
 
-        <span className="font-mono text-xs text-text-muted tracking-widest uppercase">
-          CMS
-        </span>
+        <span className="font-mono text-xs text-text-muted tracking-widest uppercase">CMS</span>
         <span className="text-border-custom">/</span>
         <span className="text-sm font-semibold text-foreground truncate max-w-[160px] sm:max-w-none">
           {title}

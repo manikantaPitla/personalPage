@@ -2,14 +2,13 @@
 
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { PORTFOLIO_DATA } from "@/data/portfolio";
 
 const TERMINAL_LINES = [
   "> initializing environment...",
   "> fetching dependencies...",
   "> compiling assets...",
-  `> mounting <${PORTFOLIO_DATA.shortName} />...`,
-  "> system ready. welcome."
+  "> mounting <portfolio />...",
+  "> system ready. welcome.",
 ];
 
 export default function SplashScreen({ onComplete }: { onComplete: () => void }) {
@@ -18,14 +17,14 @@ export default function SplashScreen({ onComplete }: { onComplete: () => void })
 
   useEffect(() => {
     let currentLineIndex = 0;
-    
+
     const interval = setInterval(() => {
       setLines((prev) => [...prev, TERMINAL_LINES[currentLineIndex]]);
       currentLineIndex++;
-      
+
       if (currentLineIndex >= TERMINAL_LINES.length) {
         clearInterval(interval);
-        
+
         // Pause briefly before smooth fade dissolve
         setTimeout(() => {
           setIsVisible(false);
@@ -47,7 +46,7 @@ export default function SplashScreen({ onComplete }: { onComplete: () => void })
         >
           <div className="max-w-4xl w-full mx-auto flex flex-col gap-3 text-sm sm:text-base text-accent md:mt-20">
             {lines.map((line, idx) => (
-              <motion.div 
+              <motion.div
                 key={idx}
                 initial={{ opacity: 0, x: -8 }}
                 animate={{ opacity: 1, x: 0 }}
@@ -57,7 +56,7 @@ export default function SplashScreen({ onComplete }: { onComplete: () => void })
                 {line}
               </motion.div>
             ))}
-            
+
             <div className="flex items-center h-6">
               <motion.div
                 animate={{ opacity: [1, 0] }}

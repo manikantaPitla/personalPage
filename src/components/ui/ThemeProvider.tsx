@@ -9,6 +9,16 @@ interface ThemeContextValue {
   toggleTheme: (event?: React.MouseEvent) => void;
 }
 
+interface ThemeProviderProps {
+  children: ReactNode;
+  /** Default theme from DB — only used if the user has no stored preference */
+  defaultTheme?: "dark" | "light" | "system";
+  /** Compiled CSS string for localStorage caching */
+  appearanceCss?: string;
+  /** Version key for cache invalidation */
+  appearanceVersion?: string;
+}
+
 type DocWithTransition = Document & {
   startViewTransition?: (cb: () => void) => { ready: Promise<void> };
 };
@@ -16,13 +26,41 @@ type DocWithTransition = Document & {
 const ThemeContext = createContext<ThemeContextValue>({ theme: "dark", toggleTheme: () => {} });
 export const useTheme = () => useContext(ThemeContext);
 
-export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setTheme] = useState<Theme>("dark");
+export function ThemeProvider({
+  children,
+  defaultTheme = "dark",
+  appearanceCss,
+  appearanceVersion,
+}: ThemeProviderProps) {
+  const resolvedDefault: Theme = defaultTheme === "system" ? "dark" : defaultTheme;
+  const [theme, setTheme] = useState<Theme>(resolvedDefault);
 
   useEffect(() => {
-    const saved = (localStorage.getItem("theme") as Theme) || "dark";
-    setTheme(saved);
-  }, []);
+    // ── 1. Resolve theme preference ──
+    const stored = localStorage.getItem("theme") as Theme | null;
+    if (stored === "dark" || stored === "light") {
+      setTheme(stored);
+    } else {
+      // No user preference stored → use DB default and persist it
+      setTheme(resolvedDefault);
+      localStorage.setItem("theme", resolvedDefault);
+    }
+
+    // ── 2. Cache appearance CSS in localStorage for instant apply on next visit ──
+    if (appearanceCss && appearanceVersion) {
+      try {
+        const cached = JSON.parse(localStorage.getItem("appearance_cache") || "{}");
+        if (cached.version !== appearanceVersion) {
+          localStorage.setItem(
+            "appearance_cache",
+            JSON.stringify({ version: appearanceVersion, css: appearanceCss })
+          );
+        }
+      } catch {
+        // Ignore storage errors (private browsing, quota exceeded, etc.)
+      }
+    }
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     document.documentElement.className = theme;

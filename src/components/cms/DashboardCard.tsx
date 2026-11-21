@@ -23,12 +23,9 @@ export default function DashboardCard({ icon, label, value, href }: DashboardCar
           <p className="font-mono text-[9px] sm:text-[10px] font-semibold tracking-widest uppercase text-text-muted mb-1 truncate">
             {label}
           </p>
-          <p className="text-xl sm:text-2xl font-bold text-foreground leading-none">
-            {value}
-          </p>
+          <p className="text-xl sm:text-2xl font-bold text-foreground leading-none">{value}</p>
         </div>
       </div>
     </Wrapper>
   );
 }
-

@@ -4,15 +4,26 @@ import { useRef } from "react";
 import { motion, useInView } from "framer-motion";
 import SectionHeader from "@/components/ui/SectionHeader";
 import Timeline from "@/components/ui/Timeline";
-import { PORTFOLIO_DATA } from "@/data/portfolio";
+import type { ExperienceItem } from "@/types/portfolio";
 
-export default function Experience() {
+export default function Experience({ data }: { data: ExperienceItem[] }) {
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: "-80px" });
-  const { experience } = PORTFOLIO_DATA;
+  const visibleExperience = data.filter((item) => item.isHidden !== true);
+
+  const timelineEntries = visibleExperience.map((item) => ({
+    year: item.year,
+    title: item.title,
+    subtitle: item.organization,
+    description: item.description,
+    links: item.links,
+  }));
 
   return (
-    <section id="experience" className="py-24 bg-surface/30 text-foreground transition-colors duration-200">
+    <section
+      id="experience"
+      className="py-24 bg-surface/30 text-foreground transition-colors duration-200"
+    >
       <div className="max-w-4xl mx-auto px-6">
         <motion.div
           ref={ref}
@@ -20,10 +31,7 @@ export default function Experience() {
           animate={inView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.6 }}
         >
-          <SectionHeader
-            eyebrow="Experience"
-            title="Where I've Worked"
-          />
+          <SectionHeader eyebrow="Experience" title="Where I've Worked" />
         </motion.div>
 
         <motion.div
@@ -31,7 +39,7 @@ export default function Experience() {
           animate={inView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.6, delay: 0.15 }}
         >
-          <Timeline items={experience} />
+          <Timeline items={timelineEntries} />
         </motion.div>
       </div>
     </section>

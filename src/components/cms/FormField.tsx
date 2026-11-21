@@ -1,4 +1,9 @@
-import type { InputHTMLAttributes, TextareaHTMLAttributes, SelectHTMLAttributes, ReactNode } from "react";
+import type {
+  InputHTMLAttributes,
+  TextareaHTMLAttributes,
+  SelectHTMLAttributes,
+  ReactNode,
+} from "react";
 
 interface BaseProps {
   label: string;
@@ -87,4 +92,3 @@ export default function FormField(props: FormFieldProps) {
     </div>
   );
 }
-

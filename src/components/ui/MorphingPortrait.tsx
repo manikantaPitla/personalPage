@@ -10,7 +10,7 @@ interface MorphingPortraitProps {
 const sizes = {
   sm: "w-[150px] h-[150px] sm:w-[200px] sm:h-[200px]",
   md: "w-[250px] h-[250px] sm:w-[300px] sm:h-[300px]",
-  lg: "w-[300px] h-[300px] sm:w-[360px] sm:h-[360px]"
+  lg: "w-[300px] h-[300px] sm:w-[360px] sm:h-[360px]",
 };
 
 export default function MorphingPortrait({ name, src, size = "lg" }: MorphingPortraitProps) {

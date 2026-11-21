@@ -4,7 +4,6 @@ import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Star, GitFork, GitCommit, Loader2, ChevronDown, ExternalLink } from "lucide-react";
 import { GithubIcon } from "@/components/ui/SocialIcons";
-import { PORTFOLIO_DATA } from "@/data/portfolio";
 import { githubService, CONTRIBUTION_LEVEL_CLASS, GITHUB_YEARS } from "@/services/github.service";
 import type { GitHubData } from "@/types/portfolio";
 import SectionHeader from "@/components/ui/SectionHeader";
@@ -28,7 +27,7 @@ const LANG_COLORS: Record<string, string> = {
   Kotlin: "#A97BFF",
 };
 
-export default function GitHubSection() {
+export default function GitHubSection({ username = "manikantaPitla" }: { username?: string }) {
   const [selectedYear, setSelectedYear] = useState(GITHUB_YEARS[0]);
   const [isReposOpen, setIsReposOpen] = useState(false);
   const [data, setData] = useState<GitHubData | null>(null);
@@ -44,7 +43,7 @@ export default function GitHubSection() {
         setError(false);
       }
       try {
-        const res = await githubService.getPortfolioData(selectedYear);
+        const res = await githubService.getPortfolioData(selectedYear, username);
         if (isMounted) {
           setData(res);
           setIsLoading(false);
@@ -63,7 +62,7 @@ export default function GitHubSection() {
     return () => {
       isMounted = false;
     };
-  }, [selectedYear]);
+  }, [selectedYear, username]);
 
   const stats = [
     { icon: GitCommit, value: data ? `${data.contributions}+` : "---", label: "Contributions" },
@@ -72,7 +71,10 @@ export default function GitHubSection() {
   ];
 
   return (
-    <section id="github" className="py-24 bg-surface/30 text-foreground transition-colors duration-200">
+    <section
+      id="github"
+      className="py-24 bg-surface/30 text-foreground transition-colors duration-200"
+    >
       <div className="max-w-6xl mx-auto px-6">
         <motion.div
           initial={{ opacity: 0, y: 24 }}
@@ -81,20 +83,15 @@ export default function GitHubSection() {
           transition={{ duration: 0.6 }}
           className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-6 mb-14"
         >
-          <SectionHeader
-            eyebrow="GitHub"
-            title="Code, in the open."
-            className="mb-0"
-          />
+          <SectionHeader eyebrow="GitHub" title="Code, in the open." className="mb-0" />
           {/* Profile pill — no arrow icon */}
           <a
-            href={`https://github.com/${PORTFOLIO_DATA.githubUsername}`}
+            href={`https://github.com/${username}`}
             target="_blank"
             rel="noreferrer"
             className="flex-shrink-0 self-start sm:self-end group inline-flex items-center gap-2.5 border border-border-custom hover:border-accent hover:bg-accent hover:text-white text-foreground px-5 py-2.5 text-sm font-semibold transition-all duration-300"
           >
-            <GithubIcon size={15} />
-            @{data?.username || PORTFOLIO_DATA.githubUsername}
+            <GithubIcon size={15} />@{data?.username || username}
           </a>
         </motion.div>
 
@@ -139,9 +136,7 @@ export default function GitHubSection() {
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-6 md:p-8 border-b border-border-custom">
             <div>
               <h3 className="font-bold text-xl text-foreground">Contribution graph</h3>
-              <p className="text-sm text-text-muted mt-0.5">
-                Activity in {selectedYear}
-              </p>
+              <p className="text-sm text-text-muted mt-0.5">Activity in {selectedYear}</p>
             </div>
 
             <div className="flex flex-col items-start sm:items-end gap-2">
@@ -165,7 +160,10 @@ export default function GitHubSection() {
               <div className="font-mono flex items-center gap-1.5 text-[10px] uppercase tracking-wider text-text-muted font-semibold">
                 Less
                 {[1, 2, 3, 4].map((lvl) => (
-                  <span key={lvl} className={`h-2.5 w-2.5 rounded-sm ${CONTRIBUTION_LEVEL_CLASS[lvl]}`} />
+                  <span
+                    key={lvl}
+                    className={`h-2.5 w-2.5 rounded-sm ${CONTRIBUTION_LEVEL_CLASS[lvl]}`}
+                  />
                 ))}
                 More
               </div>

@@ -4,9 +4,10 @@ import type { FC } from "react";
 import { motion } from "framer-motion";
 import { ArrowRight, MapPin, Download } from "lucide-react";
 import { GithubIcon, LinkedinIcon } from "@/components/ui/SocialIcons";
-import { PORTFOLIO_DATA } from "@/data/portfolio";
+import type { UnifiedPortfolioData } from "@/types/portfolio";
 import Typewriter from "@/components/ui/Typewriter";
 import MorphingPortrait from "@/components/ui/MorphingPortrait";
+import RichText from "@/components/ui/RichText";
 
 const SOCIAL_ICONS: Record<string, FC<{ size?: number }>> = {
   GitHub: GithubIcon,
@@ -23,16 +24,19 @@ const fadeUp = {
   show: { opacity: 1, y: 0, transition: { duration: 0.35, ease: [0.16, 1, 0.3, 1] as const } },
 };
 
-const STATS = [
-  { value: "6+", label: "Projects" },
-  { value: "1+", label: "Years Exp." },
-  { value: "15+", label: "Technologies" },
-  { value: "∞", label: "Curiosity" },
-];
+export default function Hero({ data }: { data: UnifiedPortfolioData }) {
+  const {
+    name,
+    workStatus,
+    location,
+    resumeUrl,
+    avatarUrl,
+    socials,
+    config,
+    hero: { eyebrow, experienceBadge, roles, intro, primaryCta, secondaryCta, stats: heroStats },
+  } = data;
 
-export default function Hero() {
-  const { name, availability, hero, location, email, socials, avatarUrl } = PORTFOLIO_DATA;
-  const portraitUrl = hero.avatarUrl || avatarUrl || "";
+  const showResume = config.showResumeButton;
   const filteredSocials = socials.filter((s) => ["GitHub", "LinkedIn"].includes(s.label));
 
   return (
@@ -44,42 +48,52 @@ export default function Hero() {
       <div
         aria-hidden
         className="absolute top-0 right-0 w-[600px] h-[600px] pointer-events-none"
-        style={{ background: "radial-gradient(ellipse at top right, var(--accent-glow) 0%, transparent 65%)" }}
+        style={{
+          background:
+            "radial-gradient(ellipse at top right, var(--accent-glow) 0%, transparent 65%)",
+        }}
       />
       {/* Subtle grid */}
       <div
         aria-hidden
         className="absolute inset-0 pointer-events-none opacity-[0.012] dark:opacity-[0.025]"
         style={{
-          backgroundImage: "linear-gradient(var(--foreground) 1px, transparent 1px), linear-gradient(90deg, var(--foreground) 1px, transparent 1px)",
+          backgroundImage:
+            "linear-gradient(var(--foreground) 1px, transparent 1px), linear-gradient(90deg, var(--foreground) 1px, transparent 1px)",
           backgroundSize: "72px 72px",
         }}
       />
 
       <div className="max-w-6xl mx-auto px-6 w-full flex-1 flex flex-col justify-center py-16">
         <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.3fr)_360px] gap-12 lg:gap-20 items-center">
-
           {/* ── Left content ── */}
-          <motion.div variants={stagger} initial="hidden" animate="show" className="order-2 lg:order-1">
-
-            {/* Three concise badges */}
+          <motion.div
+            variants={stagger}
+            initial="hidden"
+            animate="show"
+            className="order-2 lg:order-1"
+          >
+            {/* Badges */}
             <motion.div variants={fadeUp} className="flex items-center flex-wrap gap-2 mb-8">
               <span className="font-mono flex items-center gap-1.5 bg-accent-soft border border-accent/25 text-accent text-xs font-semibold px-3 py-1.5 rounded-full">
                 <span className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" />
-                {availability}
+                {workStatus}
               </span>
               <span className="font-mono flex items-center gap-1.5 text-text-muted text-xs border border-border-custom bg-surface px-3 py-1.5 rounded-full">
                 <MapPin size={10} />
                 {location}
               </span>
               <span className="font-mono text-text-muted text-xs border border-border-custom bg-surface px-3 py-1.5 rounded-full">
-                1+ Years Experience
+                {experienceBadge}
               </span>
             </motion.div>
 
             {/* Eyebrow */}
-            <motion.p variants={fadeUp} className="font-mono text-text-muted text-sm font-medium tracking-widest uppercase mb-3">
-              Hello, I&apos;m
+            <motion.p
+              variants={fadeUp}
+              className="font-mono text-text-muted text-sm font-medium tracking-widest uppercase mb-3"
+            >
+              {eyebrow}
             </motion.p>
 
             {/* Name */}
@@ -92,43 +106,64 @@ export default function Hero() {
               <span className="text-accent">{name.split(" ")[1]}</span>
             </motion.h1>
 
-            {/* Role with brackets in display font (capitalization preserved) */}
+            {/* Role with brackets in display font */}
             <motion.div variants={fadeUp} className="flex items-center gap-3 mb-5">
               <div className="w-8 h-px bg-accent" />
               <span className="font-mono text-base font-semibold tracking-wide">
                 <span className="text-accent text-xl font-bold">[</span>
-                <span className="text-foreground mx-1.5"><Typewriter words={["Software Engineer", "React Developer", "React Native Developer"]} /></span>
+                <span className="text-foreground mx-1.5">
+                  <Typewriter words={roles} />
+                </span>
                 <span className="text-accent text-xl font-bold">]</span>
               </span>
             </motion.div>
 
-            {/* Intro — max 3 lines, natural tone, wider max-width to close horizontal space gap */}
-            <motion.p
+            {/* Intro */}
+            <motion.div
               variants={fadeUp}
               className="text-text-muted text-base leading-[1.7] max-w-[65ch] mb-8"
             >
-              {hero.intro}
-            </motion.p>
+              <RichText content={intro} />
+            </motion.div>
 
             {/* CTAs */}
             <motion.div variants={fadeUp} className="flex flex-wrap items-center gap-3 mb-8">
               <a
-                href="#projects"
-                onClick={(e) => { e.preventDefault(); document.querySelector("#projects")?.scrollIntoView({ behavior: "smooth" }); }}
+                href={primaryCta.url}
+                onClick={(e) => {
+                  if (primaryCta.url.startsWith("#")) {
+                    e.preventDefault();
+                    document.querySelector(primaryCta.url)?.scrollIntoView({ behavior: "smooth" });
+                  }
+                }}
                 id="hero-view-projects"
                 className="inline-flex items-center gap-2 bg-accent hover:bg-accent-hover text-text-inverse font-semibold text-sm px-5 py-2.5 transition-all duration-200 no-underline hover:-translate-y-0.5 shadow-md shadow-accent/15 hover:shadow-lg hover:shadow-accent/25"
               >
-                View Projects <ArrowRight size={14} />
+                {primaryCta.label} <ArrowRight size={14} />
               </a>
-              <a
-                href={PORTFOLIO_DATA.resumeUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                id="hero-download-cv"
-                className="inline-flex items-center gap-2 border border-border-custom hover:border-accent hover:text-accent text-text-muted font-semibold text-sm px-5 py-2.5 transition-all duration-200 no-underline hover:-translate-y-0.5 bg-surface/40"
-              >
-                <Download size={13} /> Resume
-              </a>
+              {showResume && (
+                <a
+                  href={secondaryCta.url || resumeUrl}
+                  target={
+                    (secondaryCta.url || resumeUrl).startsWith("http") ||
+                    (secondaryCta.url || resumeUrl).endsWith(".pdf")
+                      ? "_blank"
+                      : undefined
+                  }
+                  rel="noopener noreferrer"
+                  onClick={(e) => {
+                    const targetUrl = secondaryCta.url || resumeUrl;
+                    if (targetUrl.startsWith("#")) {
+                      e.preventDefault();
+                      document.querySelector(targetUrl)?.scrollIntoView({ behavior: "smooth" });
+                    }
+                  }}
+                  id="hero-download-cv"
+                  className="inline-flex items-center gap-2 border border-border-custom hover:border-accent hover:text-accent text-text-muted font-semibold text-sm px-5 py-2.5 transition-all duration-200 no-underline hover:-translate-y-0.5 bg-surface/40"
+                >
+                  <Download size={13} /> {secondaryCta.label}
+                </a>
+              )}
             </motion.div>
 
             {/* Social links */}
@@ -138,7 +173,7 @@ export default function Hero() {
                 return (
                   <a
                     key={link.label}
-                    href={link.href}
+                    href={link.url}
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={link.label}
@@ -158,7 +193,7 @@ export default function Hero() {
             transition={{ duration: 0.5, delay: 0.2, ease: [0.16, 1, 0.3, 1] as const }}
             className="order-1 lg:order-2 flex justify-center lg:justify-end"
           >
-            <MorphingPortrait name={name} src={portraitUrl} size="lg" />
+            <MorphingPortrait name={name} src={avatarUrl} size="lg" />
           </motion.div>
         </div>
 
@@ -169,13 +204,15 @@ export default function Hero() {
           transition={{ delay: 0.8, duration: 0.35 }}
           className="mt-16 lg:mt-20 grid grid-cols-2 sm:grid-cols-4 border-t border-border-custom"
         >
-          {STATS.map((stat, i) => (
+          {heroStats.map((stat, i) => (
             <div
               key={stat.label}
-              className={`py-5 px-4 flex flex-col items-center text-center border-border-custom ${i < STATS.length - 1 ? "border-r" : ""} ${i >= 2 ? "border-t sm:border-t-0" : ""}`}
+              className={`py-5 px-4 flex flex-col items-center text-center border-border-custom ${i < heroStats.length - 1 ? "border-r" : ""} ${i >= 2 ? "border-t sm:border-t-0" : ""}`}
             >
               <span className="text-2xl font-bold text-accent leading-none mb-1">{stat.value}</span>
-              <span className="font-mono text-text-muted text-xs uppercase tracking-wider font-medium">{stat.label}</span>
+              <span className="font-mono text-text-muted text-xs uppercase tracking-wider font-medium">
+                {stat.label}
+              </span>
             </div>
           ))}
         </motion.div>

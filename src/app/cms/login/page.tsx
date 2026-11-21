@@ -6,9 +6,6 @@ import Image from "next/image";
 import { Eye, EyeOff, LogIn } from "lucide-react";
 import ThemeToggle from "@/components/ui/ThemeToggle";
 
-const CREDENTIALS = { email: "admin@gmail.com", password: "admin@123" };
-const AUTH_KEY = "cms_auth";
-
 export default function CMSLoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState("");
@@ -17,32 +14,36 @@ export default function CMSLoginPage() {
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  useEffect(() => {
-    const stored = localStorage.getItem(AUTH_KEY);
-    if (stored === "authenticated") {
-      router.replace("/cms");
-    }
-  }, [router]);
-
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
     setIsSubmitting(true);
 
-    setTimeout(() => {
-      if (email === CREDENTIALS.email && password === CREDENTIALS.password) {
-        localStorage.setItem(AUTH_KEY, "authenticated");
+    try {
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+
+      const data = await res.json();
+
+      if (res.ok && data.ok) {
         router.replace("/cms");
+        router.refresh();
       } else {
-        setError("Invalid email or password.");
-        setIsSubmitting(false);
+        setError(data.error || "Invalid email or password.");
       }
-    }, 400);
+    } catch {
+      setError("An unexpected error occurred. Please try again.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
     <div className="min-h-screen flex flex-col bg-background text-foreground transition-colors duration-200 relative overflow-hidden">
-      {/* Background glow */}
+      {/* Backg round glow */}
       <div
         aria-hidden
         className="absolute top-0 right-0 w-[500px] h-[500px] pointer-events-none"
@@ -57,7 +58,7 @@ export default function CMSLoginPage() {
         <a href="/" className="flex items-center gap-2 no-underline">
           <Image
             src="/logo-white.svg"
-            alt="Manikanta Pitla Logo"
+            alt="Manikanta Pitla"
             width={120}
             height={40}
             style={{ width: "auto" }}
@@ -65,7 +66,7 @@ export default function CMSLoginPage() {
           />
           <Image
             src="/logo-dark.svg"
-            alt="Manikanta Pitla Logo"
+            alt="Manikanta Pitla"
             width={120}
             height={40}
             style={{ width: "auto" }}
@@ -82,9 +83,7 @@ export default function CMSLoginPage() {
             <span className="font-mono text-xs font-semibold tracking-widest uppercase text-accent mb-3 inline-block px-3 py-1 rounded-full bg-accent-soft border border-accent/25">
               CMS
             </span>
-            <h1 className="text-3xl font-bold tracking-tight text-foreground mt-3">
-              Welcome back
-            </h1>
+            <h1 className="text-3xl font-bold tracking-tight text-foreground mt-3">Welcome back</h1>
             <p className="text-text-muted text-sm mt-2">
               Sign in to manage your portfolio content.
             </p>
@@ -142,9 +141,7 @@ export default function CMSLoginPage() {
             </div>
 
             {/* Error */}
-            {error && (
-              <p className="text-red-500 text-xs font-medium">{error}</p>
-            )}
+            {error && <p className="text-red-500 text-xs font-medium">{error}</p>}
 
             {/* Submit */}
             <button
@@ -175,4 +172,3 @@ export default function CMSLoginPage() {
     </div>
   );
 }
-
