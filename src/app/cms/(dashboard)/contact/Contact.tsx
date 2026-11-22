@@ -32,10 +32,7 @@ export default function Contact({ initialData }: { initialData: UnifiedPortfolio
       description="Contact form copy, call-to-action button, and footer note."
       onAction={handleSave}
     >
-      <CMSCard
-        title="Contact Form"
-        description="Headings, description, and submit button text."
-      >
+      <CMSCard title="Contact Form" description="Headings, description, and submit button text.">
         <div className="space-y-5">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
             <FormField
@@ -69,11 +66,8 @@ export default function Contact({ initialData }: { initialData: UnifiedPortfolio
           <div className="p-4 rounded-lg bg-surface border border-border-custom flex items-start gap-3">
             <Mail size={18} className="text-accent mt-0.5 flex-shrink-0" />
             <div className="text-xs text-text-muted leading-relaxed">
-              <span className="font-semibold text-foreground block mb-0.5">
-                Email Delivery
-              </span>
-              Messages submitted through this contact form are dispatched directly to your inbox via
-              Web3Forms API.
+              <span className="font-semibold text-foreground block mb-0.5">Email Delivery</span>
+              Messages submitted through this contact form are sent to your inbox via Web3Forms API.
             </div>
           </div>
         </div>

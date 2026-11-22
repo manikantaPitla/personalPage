@@ -374,157 +374,189 @@ export default function Settings({ initialData }: { initialData: UnifiedPortfoli
         description="Primary display font and monospace code font applied across the site."
       >
         <div className="space-y-6">
-          {/* Primary Body & Heading Font */}
-          <div>
-            <div className="flex items-center justify-between mb-3">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {/* Primary Body & Heading Font */}
+            <div className="space-y-3">
               <div>
                 <label className="font-mono text-[10px] font-semibold tracking-widest uppercase text-text-muted block">
                   Body & Heading Font
                 </label>
                 <p className="text-xs text-text-muted mt-0.5">
-                  Currently active:{" "}
-                  <span className="font-semibold text-foreground">{selectedBodyFont}</span>
+                  Active: <span className="font-semibold text-foreground">{selectedBodyFont}</span>
                 </p>
+              </div>
+
+              {/* Curated Font Pills */}
+              <div className="flex flex-wrap gap-1.5">
+                {CURATED_BODY_FONTS.map((font) => {
+                  const isSelected = selectedBodyFont.toLowerCase() === font.name.toLowerCase();
+                  return (
+                    <button
+                      key={font.name}
+                      type="button"
+                      onClick={() => setSelectedBodyFont(font.name)}
+                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-medium transition-all cursor-pointer ${
+                        isSelected
+                          ? "border-accent bg-accent/10 text-accent font-semibold shadow-xs"
+                          : "border-border-custom bg-surface text-text-muted hover:text-foreground hover:bg-surface-elevated"
+                      }`}
+                    >
+                      <span style={{ fontFamily: font.name }}>{font.name}</span>
+                      {isSelected && <Check size={12} className="text-accent" />}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Custom Font Input */}
+              <div className="flex gap-2 pt-1">
+                <input
+                  type="text"
+                  placeholder="Custom font name (e.g. Plus Jakarta Sans)..."
+                  value={newBodyFont}
+                  onChange={(e) => setNewBodyFont(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      handleAddCustomBodyFont();
+                    }
+                  }}
+                  className="flex-1 bg-surface border border-border-custom rounded-lg px-3 py-1.5 text-xs text-foreground placeholder:text-text-muted/50 focus:outline-none focus:border-accent"
+                />
+                <button
+                  type="button"
+                  onClick={handleAddCustomBodyFont}
+                  disabled={!newBodyFont.trim()}
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-accent text-text-inverse text-xs font-semibold hover:bg-accent-hover disabled:opacity-50 transition-colors cursor-pointer"
+                >
+                  <Plus size={13} /> Apply
+                </button>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-              {CURATED_BODY_FONTS.map((font) => {
-                const isSelected = selectedBodyFont.toLowerCase() === font.name.toLowerCase();
-                return (
-                  <div
-                    key={font.name}
-                    onClick={() => setSelectedBodyFont(font.name)}
-                    className={`p-3.5 rounded-xl border text-left cursor-pointer transition-all ${
-                      isSelected
-                        ? "border-accent bg-accent/5 ring-1 ring-accent shadow-xs"
-                        : "border-border-custom bg-surface hover:border-border-custom/80 hover:bg-surface-elevated/40"
-                    }`}
-                  >
-                    <div className="flex items-center justify-between mb-1.5">
-                      <span className="text-sm font-semibold text-foreground">{font.name}</span>
-                      {isSelected ? (
-                        <span className="w-5 h-5 rounded-full bg-accent text-text-inverse flex items-center justify-center">
-                          <Check size={12} />
-                        </span>
-                      ) : (
-                        <span className="font-mono text-[10px] px-2 py-0.5 rounded bg-surface-elevated text-text-muted border border-border-custom/50">
-                          {font.category}
-                        </span>
-                      )}
-                    </div>
-                    <p
-                      className="text-xs text-text-muted leading-relaxed line-clamp-1"
-                      style={{ fontFamily: font.name }}
-                    >
-                      {font.sample}
-                    </p>
-                  </div>
-                );
-              })}
-            </div>
-
-            {/* Custom Google Body Font Input */}
-            <div className="flex gap-2 max-w-md pt-3">
-              <input
-                type="text"
-                placeholder="Or custom Google font (e.g. Plus Jakarta Sans)..."
-                value={newBodyFont}
-                onChange={(e) => setNewBodyFont(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") {
-                    e.preventDefault();
-                    handleAddCustomBodyFont();
-                  }
-                }}
-                className="flex-1 bg-surface border border-border-custom rounded-lg px-3 py-2 text-xs text-foreground placeholder:text-text-muted/50 focus:outline-none focus:border-accent"
-              />
-              <button
-                type="button"
-                onClick={handleAddCustomBodyFont}
-                className="inline-flex items-center gap-1 px-3.5 py-2 rounded-lg bg-accent text-text-inverse text-xs font-semibold hover:bg-accent-hover transition-colors cursor-pointer"
-              >
-                <Plus size={13} /> Apply
-              </button>
-            </div>
-          </div>
-
-          {/* Monospace Code Font */}
-          <div className="pt-6 border-t border-border-custom">
-            <div className="flex items-center justify-between mb-3">
+            {/* Monospace Code Font */}
+            <div className="space-y-3">
               <div>
                 <label className="font-mono text-[10px] font-semibold tracking-widest uppercase text-text-muted block">
                   Monospace & Code Font
                 </label>
                 <p className="text-xs text-text-muted mt-0.5">
-                  Currently active:{" "}
+                  Active:{" "}
                   <span className="font-mono font-semibold text-foreground">
                     {selectedMonoFont}
                   </span>
                 </p>
               </div>
-            </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-              {CURATED_MONO_FONTS.map((font) => {
-                const isSelected = selectedMonoFont.toLowerCase() === font.name.toLowerCase();
-                return (
-                  <div
-                    key={font.name}
-                    onClick={() => setSelectedMonoFont(font.name)}
-                    className={`p-3.5 rounded-xl border text-left cursor-pointer transition-all ${
-                      isSelected
-                        ? "border-accent bg-accent/5 ring-1 ring-accent shadow-xs"
-                        : "border-border-custom bg-surface hover:border-border-custom/80 hover:bg-surface-elevated/40"
-                    }`}
-                  >
-                    <div className="flex items-center justify-between mb-1.5">
-                      <span className="text-xs font-mono font-semibold text-foreground">
-                        {font.name}
-                      </span>
-                      {isSelected ? (
-                        <span className="w-4 h-4 rounded-full bg-accent text-text-inverse flex items-center justify-center">
-                          <Check size={10} />
-                        </span>
-                      ) : (
-                        <span className="font-mono text-[9px] px-1.5 py-0.5 rounded bg-surface-elevated text-text-muted border border-border-custom/50">
-                          {font.category}
-                        </span>
-                      )}
-                    </div>
-                    <p
-                      className="text-[11px] font-mono text-text-muted leading-tight line-clamp-1"
-                      style={{ fontFamily: font.name }}
+              {/* Curated Font Pills */}
+              <div className="flex flex-wrap gap-1.5">
+                {CURATED_MONO_FONTS.map((font) => {
+                  const isSelected = selectedMonoFont.toLowerCase() === font.name.toLowerCase();
+                  return (
+                    <button
+                      key={font.name}
+                      type="button"
+                      onClick={() => setSelectedMonoFont(font.name)}
+                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-mono font-medium transition-all cursor-pointer ${
+                        isSelected
+                          ? "border-accent bg-accent/10 text-accent font-semibold shadow-xs"
+                          : "border-border-custom bg-surface text-text-muted hover:text-foreground hover:bg-surface-elevated"
+                      }`}
                     >
-                      {font.sample}
-                    </p>
-                  </div>
-                );
-              })}
+                      <span>{font.name}</span>
+                      {isSelected && <Check size={12} className="text-accent" />}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Custom Mono Font Input */}
+              <div className="flex gap-2 pt-1">
+                <input
+                  type="text"
+                  placeholder="Custom mono font (e.g. JetBrains Mono)..."
+                  value={newMonoFont}
+                  onChange={(e) => setNewMonoFont(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      handleAddCustomMonoFont();
+                    }
+                  }}
+                  className="flex-1 bg-surface border border-border-custom rounded-lg px-3 py-1.5 text-xs font-mono text-foreground placeholder:text-text-muted/50 focus:outline-none focus:border-accent"
+                />
+                <button
+                  type="button"
+                  onClick={handleAddCustomMonoFont}
+                  disabled={!newMonoFont.trim()}
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-accent text-text-inverse text-xs font-semibold hover:bg-accent-hover disabled:opacity-50 transition-colors cursor-pointer"
+                >
+                  <Plus size={13} /> Apply
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Unified Live Typography Specimen Box */}
+          <div className="p-4 sm:p-5 rounded-xl border border-border-custom bg-surface-elevated/40 space-y-4 pt-4 border-t border-border-custom">
+            <div className="flex items-center justify-between pb-3 border-b border-border-custom/60">
+              <div className="flex items-center gap-2">
+                <span className="font-mono text-[10px] font-semibold tracking-widest uppercase text-text-muted">
+                  Live Typography Specimen
+                </span>
+                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-accent/10 text-accent font-semibold border border-accent/20">
+                  {selectedBodyFont} + {selectedMonoFont}
+                </span>
+              </div>
+              <span className="text-[11px] text-text-muted hidden sm:inline">
+                Real-time font preview
+              </span>
             </div>
 
-            {/* Custom Google Mono Font Input */}
-            <div className="flex gap-2 max-w-md pt-3">
-              <input
-                type="text"
-                placeholder="Or custom mono font (e.g. JetBrains Mono)..."
-                value={newMonoFont}
-                onChange={(e) => setNewMonoFont(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") {
-                    e.preventDefault();
-                    handleAddCustomMonoFont();
-                  }
-                }}
-                className="flex-1 bg-surface border border-border-custom rounded-lg px-3 py-2 text-xs font-mono text-foreground placeholder:text-text-muted/50 focus:outline-none focus:border-accent"
-              />
-              <button
-                type="button"
-                onClick={handleAddCustomMonoFont}
-                className="inline-flex items-center gap-1 px-3.5 py-2 rounded-lg bg-accent text-text-inverse text-xs font-semibold hover:bg-accent-hover transition-colors cursor-pointer"
-              >
-                <Plus size={13} /> Apply
-              </button>
+            <div className="space-y-3">
+              <div>
+                <span className="font-mono text-[9px] uppercase tracking-wider text-text-muted block mb-1">
+                  Display Heading ({selectedBodyFont})
+                </span>
+                <h3
+                  className="text-lg sm:text-xl font-bold text-foreground tracking-tight"
+                  style={{ fontFamily: selectedBodyFont }}
+                >
+                  Crafting scalable web experiences & distributed systems.
+                </h3>
+              </div>
+
+              <div>
+                <span className="font-mono text-[9px] uppercase tracking-wider text-text-muted block mb-1">
+                  Body Copy ({selectedBodyFont})
+                </span>
+                <p
+                  className="text-xs sm:text-sm text-text-muted leading-relaxed"
+                  style={{ fontFamily: selectedBodyFont }}
+                >
+                  Full-stack engineer passionate about cloud architecture, interactive design, and
+                  reliable developer tooling. Creating robust applications with modern web
+                  technologies.
+                </p>
+              </div>
+
+              <div>
+                <span className="font-mono text-[9px] uppercase tracking-wider text-text-muted block mb-1">
+                  Code & Monospace ({selectedMonoFont})
+                </span>
+                <div
+                  className="p-3 rounded-lg bg-surface border border-border-custom font-mono text-xs text-foreground flex items-center justify-between overflow-x-auto"
+                  style={{ fontFamily: selectedMonoFont }}
+                >
+                  <code>
+                    const engineer = &#123; name: &quot;Manikanta Pitla&quot;, role: &quot;Full
+                    Stack&quot; &#125;;
+                  </code>
+                  <span className="text-[10px] text-accent shrink-0 ml-2 font-semibold">
+                    200 OK
+                  </span>
+                </div>
+              </div>
             </div>
           </div>
         </div>
