@@ -5,7 +5,6 @@ import CMSPageLayout from "@/components/cms/CMSPageLayout";
 import CMSCard from "@/components/cms/CMSCard";
 import FormField from "@/components/cms/FormField";
 import type { UnifiedPortfolioData } from "@/types/portfolio";
-import { Mail } from "lucide-react";
 import { saveContact } from "../actions";
 
 export default function Contact({ initialData }: { initialData: UnifiedPortfolioData }) {
@@ -25,70 +24,84 @@ export default function Contact({ initialData }: { initialData: UnifiedPortfolio
     await saveContact(data);
   };
 
+  const currentYear = new Date().getFullYear();
+
   return (
     <CMSPageLayout
       eyebrow="Contact"
-      title="Contact Section"
-      description="Contact form copy, call-to-action button, and footer note."
+      title="Contact & Footer"
+      description="Contact form copy and footer signature."
       onAction={handleSave}
     >
+      {/* ── 1. Contact Form Copy ── */}
       <CMSCard
-        title="Contact Form"
-        description="Headings, description, and submit button text."
+        title="Contact Section Content"
+        description="The headline, description, and action button displayed on your public contact section."
       >
         <div className="space-y-5">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
             <FormField
-              label="Eyebrow Text"
+              label="Section Eyebrow"
               value={data.eyebrow}
+              placeholder="e.g. GET IN TOUCH"
               onChange={(e) => handleChange("eyebrow", e.target.value)}
             />
             <FormField
               label="Submit Button Label"
               value={data.ctaLabel}
+              placeholder="e.g. Send Message"
               onChange={(e) => handleChange("ctaLabel", e.target.value)}
             />
           </div>
 
-          <FormField
-            as="textarea"
-            label="Heading"
-            rows={2}
-            value={data.heading}
-            onChange={(e) => handleChange("heading", e.target.value)}
-          />
+          <div>
+            <FormField
+              as="textarea"
+              label="Main Headline"
+              rows={2}
+              value={data.heading}
+              placeholder="e.g. Let's work together.&#10;Have a project in mind?"
+              onChange={(e) => handleChange("heading", e.target.value)}
+            />
+            <p className="text-[11px] text-text-muted/70 mt-1 font-mono">
+              Supports multi-line headlines (press Enter to create a new line).
+            </p>
+          </div>
 
           <FormField
             as="textarea"
-            label="Description"
-            rows={2}
+            label="Supporting Description"
+            rows={3}
             value={data.description}
+            placeholder="e.g. Have a project or role in mind? Drop me a line and I'll get back to you shortly."
             onChange={(e) => handleChange("description", e.target.value)}
           />
-
-          <div className="p-4 rounded-lg bg-surface border border-border-custom flex items-start gap-3">
-            <Mail size={18} className="text-accent mt-0.5 flex-shrink-0" />
-            <div className="text-xs text-text-muted leading-relaxed">
-              <span className="font-semibold text-foreground block mb-0.5">
-                Email Delivery
-              </span>
-              Messages submitted through this contact form are dispatched directly to your inbox via
-              Web3Forms API.
-            </div>
-          </div>
         </div>
       </CMSCard>
 
+      {/* ── 2. Footer Signature ── */}
       <CMSCard
-        title="Footer Note"
-        description="Custom text displayed alongside copyright in the footer."
+        title="Footer Signature"
+        description="Custom text displayed beside your name and copyright year in the footer."
       >
-        <FormField
-          label="Footer Note"
-          value={data.footerNote}
-          placeholder="e.g. — Built with Next.js & TypeScript"
-          onChange={(e) => handleChange("footerNote", e.target.value)}
-        />
+        <div className="space-y-4">
+          <FormField
+            label="Footer Note / Byline"
+            value={data.footerNote}
+            placeholder="e.g. — Designed & Built with Next.js"
+            onChange={(e) => handleChange("footerNote", e.target.value)}
+          />
+
+          <div className="p-3.5 rounded-lg bg-surface border border-border-custom text-xs font-mono text-text-muted">
+            <span className="text-[10px] uppercase font-semibold text-text-muted/60 block mb-1">
+              Footer Line Output:
+            </span>
+            <span className="text-foreground">
+              © {currentYear} {initialData.name || "Manikanta Pitla"}{" "}
+              <span className="text-accent">{data.footerNote || "— All rights reserved"}</span>
+            </span>
+          </div>
+        </div>
       </CMSCard>
     </CMSPageLayout>
   );

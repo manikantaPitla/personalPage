@@ -26,7 +26,13 @@ export async function POST(req: Request) {
     try {
       const body = await req.json();
       if (body && typeof body.folder === "string" && body.folder.trim()) {
-        subfolder = body.folder.trim().replace(/^\/+|\/+$/g, "");
+        subfolder = body.folder
+          .trim()
+          .replace(/\\/g, "/")
+          .replace(/[^a-zA-Z0-9_\-\/]/g, "")
+          .split("/")
+          .filter((segment: string) => segment.length > 0 && segment !== ".." && segment !== ".")
+          .join("/");
       }
     } catch {
       // Body is optional

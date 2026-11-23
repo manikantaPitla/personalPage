@@ -66,45 +66,62 @@ export default function Sidebar() {
             collapsed ? "justify-center px-0" : "justify-between px-4"
           }`}
         >
-          {collapsed ? (
-            <button
-              onClick={toggleCollapse}
-              className="w-10 h-10 flex items-center justify-center text-text-muted hover:text-accent hover:bg-accent-soft rounded-lg transition-colors duration-200 cursor-pointer"
-              aria-label="Expand sidebar"
-              title="Expand sidebar"
-            >
-              <PanelLeft size={18} />
-            </button>
-          ) : (
-            <>
-              <Link href="/cms" className="flex items-center gap-2.5 no-underline overflow-hidden">
-                <Image
-                  src="/logo-white.svg"
-                  alt="Logo"
-                  width={90}
-                  height={28}
-                  style={{ width: "auto" }}
-                  className="h-7 hidden dark:block flex-shrink-0"
-                />
-                <Image
-                  src="/logo-dark.svg"
-                  alt="Logo"
-                  width={90}
-                  height={28}
-                  style={{ width: "auto" }}
-                  className="h-7 block dark:hidden flex-shrink-0"
-                />
-              </Link>
-              <button
+          <AnimatePresence mode="wait" initial={false}>
+            {collapsed ? (
+              <motion.button
+                key="collapsed-btn"
+                initial={{ opacity: 0, scale: 0.85 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.85 }}
+                transition={{ duration: 0.15 }}
                 onClick={toggleCollapse}
-                className="w-8 h-8 flex items-center justify-center text-text-muted hover:text-foreground hover:bg-foreground/5 rounded-md transition-colors duration-200 flex-shrink-0 cursor-pointer"
-                aria-label="Collapse sidebar"
-                title="Collapse sidebar"
+                className="w-10 h-10 flex items-center justify-center text-text-muted hover:text-accent hover:bg-accent-soft rounded-lg transition-colors duration-200 cursor-pointer"
+                aria-label="Expand sidebar"
+                title="Expand sidebar"
               >
-                <PanelLeftClose size={16} />
-              </button>
-            </>
-          )}
+                <PanelLeft size={18} />
+              </motion.button>
+            ) : (
+              <motion.div
+                key="expanded-header"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.15 }}
+                className="flex items-center justify-between w-full"
+              >
+                <Link
+                  href="/cms"
+                  className="flex items-center gap-2.5 no-underline overflow-hidden"
+                >
+                  <Image
+                    src="/logo-white.svg"
+                    alt="Logo"
+                    width={90}
+                    height={28}
+                    style={{ width: "auto" }}
+                    className="h-7 hidden dark:block flex-shrink-0"
+                  />
+                  <Image
+                    src="/logo-dark.svg"
+                    alt="Logo"
+                    width={90}
+                    height={28}
+                    style={{ width: "auto" }}
+                    className="h-7 block dark:hidden flex-shrink-0"
+                  />
+                </Link>
+                <button
+                  onClick={toggleCollapse}
+                  className="w-8 h-8 flex items-center justify-center text-text-muted hover:text-foreground hover:bg-foreground/5 rounded-md transition-colors duration-200 flex-shrink-0 cursor-pointer"
+                  aria-label="Collapse sidebar"
+                  title="Collapse sidebar"
+                >
+                  <PanelLeftClose size={16} />
+                </button>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
 
         {/* Navigation */}
@@ -117,38 +134,50 @@ export default function Sidebar() {
             const active = isActive(item.href);
             const Icon = item.icon;
             return (
-              <Link
+              <motion.div
                 key={item.href}
-                href={item.href}
-                title={collapsed ? item.label : undefined}
-                className={`flex items-center rounded-lg text-sm font-medium no-underline transition-all duration-200 group ${
-                  collapsed ? "w-10 h-10 justify-center p-0" : "w-full gap-3 px-3 py-2.5"
-                } ${
-                  active
-                    ? "bg-accent-soft text-accent"
-                    : "text-text-muted hover:text-foreground hover:bg-foreground/5"
-                }`}
+                whileTap={{ scale: 0.98 }}
+                className={collapsed ? "w-10 h-10" : "w-full"}
               >
-                <Icon
-                  size={18}
-                  className={`flex-shrink-0 ${
-                    active ? "text-accent" : "text-text-muted group-hover:text-foreground"
-                  } transition-colors duration-200`}
-                />
-                <AnimatePresence initial={false}>
-                  {!collapsed && (
-                    <motion.span
-                      initial={{ opacity: 0, width: 0 }}
-                      animate={{ opacity: 1, width: "auto" }}
-                      exit={{ opacity: 0, width: 0 }}
-                      transition={{ duration: 0.15 }}
-                      className="whitespace-nowrap overflow-hidden"
-                    >
-                      {item.label}
-                    </motion.span>
+                <Link
+                  href={item.href}
+                  title={collapsed ? item.label : undefined}
+                  className={`relative flex items-center rounded-lg text-sm font-medium no-underline transition-colors duration-200 group ${
+                    collapsed ? "w-10 h-10 justify-center p-0" : "w-full gap-3 px-3 py-2.5"
+                  } ${
+                    active
+                      ? "text-accent"
+                      : "text-text-muted hover:text-foreground hover:bg-foreground/5"
+                  }`}
+                >
+                  {active && (
+                    <motion.div
+                      layoutId="cmsDesktopActivePill"
+                      transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                      className="absolute inset-0 bg-accent-soft rounded-lg -z-10"
+                    />
                   )}
-                </AnimatePresence>
-              </Link>
+                  <Icon
+                    size={18}
+                    className={`flex-shrink-0 ${
+                      active ? "text-accent" : "text-text-muted group-hover:text-foreground"
+                    } transition-colors duration-200`}
+                  />
+                  <AnimatePresence initial={false}>
+                    {!collapsed && (
+                      <motion.span
+                        initial={{ opacity: 0, x: -6 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        exit={{ opacity: 0, x: -6 }}
+                        transition={{ duration: 0.15, ease: "easeOut" }}
+                        className="whitespace-nowrap overflow-hidden font-medium"
+                      >
+                        {item.label}
+                      </motion.span>
+                    )}
+                  </AnimatePresence>
+                </Link>
+              </motion.div>
             );
           })}
         </nav>
@@ -159,58 +188,62 @@ export default function Sidebar() {
             collapsed ? "px-2 items-center" : "px-3"
           }`}
         >
-          <a
-            href="/"
-            target="_blank"
-            rel="noopener noreferrer"
-            title={collapsed ? "View Site" : undefined}
-            className={`flex items-center rounded-lg text-sm font-medium text-text-muted hover:text-foreground hover:bg-foreground/5 no-underline transition-colors duration-200 group ${
-              collapsed ? "w-10 h-10 justify-center p-0" : "w-full gap-3 px-3 py-2.5"
-            }`}
-          >
-            <ExternalLink
-              size={18}
-              className="flex-shrink-0 text-text-muted group-hover:text-foreground transition-colors duration-200"
-            />
-            <AnimatePresence initial={false}>
-              {!collapsed && (
-                <motion.span
-                  initial={{ opacity: 0, width: 0 }}
-                  animate={{ opacity: 1, width: "auto" }}
-                  exit={{ opacity: 0, width: 0 }}
-                  transition={{ duration: 0.15 }}
-                  className="whitespace-nowrap overflow-hidden"
-                >
-                  View Site
-                </motion.span>
-              )}
-            </AnimatePresence>
-          </a>
-          <button
-            onClick={logout}
-            title={collapsed ? "Logout" : undefined}
-            className={`flex items-center rounded-lg text-sm font-medium text-text-muted hover:text-red-500 hover:bg-red-500/5 no-underline transition-colors duration-200 group cursor-pointer ${
-              collapsed ? "w-10 h-10 justify-center p-0" : "w-full gap-3 px-3 py-2.5"
-            }`}
-          >
-            <LogOut
-              size={18}
-              className="flex-shrink-0 text-text-muted group-hover:text-red-500 transition-colors duration-200"
-            />
-            <AnimatePresence initial={false}>
-              {!collapsed && (
-                <motion.span
-                  initial={{ opacity: 0, width: 0 }}
-                  animate={{ opacity: 1, width: "auto" }}
-                  exit={{ opacity: 0, width: 0 }}
-                  transition={{ duration: 0.15 }}
-                  className="whitespace-nowrap overflow-hidden"
-                >
-                  Logout
-                </motion.span>
-              )}
-            </AnimatePresence>
-          </button>
+          <motion.div whileTap={{ scale: 0.98 }} className={collapsed ? "w-10 h-10" : "w-full"}>
+            <a
+              href="/"
+              target="_blank"
+              rel="noopener noreferrer"
+              title={collapsed ? "View Site" : undefined}
+              className={`flex items-center rounded-lg text-sm font-medium text-text-muted hover:text-foreground hover:bg-foreground/5 no-underline transition-colors duration-200 group ${
+                collapsed ? "w-10 h-10 justify-center p-0" : "w-full gap-3 px-3 py-2.5"
+              }`}
+            >
+              <ExternalLink
+                size={18}
+                className="flex-shrink-0 text-text-muted group-hover:text-foreground transition-colors duration-200"
+              />
+              <AnimatePresence initial={false}>
+                {!collapsed && (
+                  <motion.span
+                    initial={{ opacity: 0, x: -6 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: -6 }}
+                    transition={{ duration: 0.15, ease: "easeOut" }}
+                    className="whitespace-nowrap overflow-hidden font-medium"
+                  >
+                    View Site
+                  </motion.span>
+                )}
+              </AnimatePresence>
+            </a>
+          </motion.div>
+          <motion.div whileTap={{ scale: 0.98 }} className={collapsed ? "w-10 h-10" : "w-full"}>
+            <button
+              onClick={logout}
+              title={collapsed ? "Logout" : undefined}
+              className={`flex items-center rounded-lg text-sm font-medium text-text-muted hover:text-red-500 hover:bg-red-500/5 no-underline transition-colors duration-200 group cursor-pointer ${
+                collapsed ? "w-10 h-10 justify-center p-0" : "w-full gap-3 px-3 py-2.5"
+              }`}
+            >
+              <LogOut
+                size={18}
+                className="flex-shrink-0 text-text-muted group-hover:text-red-500 transition-colors duration-200"
+              />
+              <AnimatePresence initial={false}>
+                {!collapsed && (
+                  <motion.span
+                    initial={{ opacity: 0, x: -6 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: -6 }}
+                    transition={{ duration: 0.15, ease: "easeOut" }}
+                    className="whitespace-nowrap overflow-hidden font-medium"
+                  >
+                    Logout
+                  </motion.span>
+                )}
+              </AnimatePresence>
+            </button>
+          </motion.div>
         </div>
       </motion.aside>
 
@@ -276,47 +309,52 @@ export default function Sidebar() {
                   const active = isActive(item.href);
                   const Icon = item.icon;
                   return (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      onClick={closeMobile}
-                      className={`flex items-center gap-3 px-3.5 py-3 rounded-lg text-sm font-medium no-underline transition-colors ${
-                        active
-                          ? "bg-accent-soft text-accent"
-                          : "text-text-muted hover:text-foreground hover:bg-foreground/5"
-                      }`}
-                    >
-                      <Icon
-                        size={18}
-                        className={`flex-shrink-0 ${active ? "text-accent" : "text-text-muted"}`}
-                      />
-                      <span>{item.label}</span>
-                    </Link>
+                    <motion.div key={item.href} whileTap={{ scale: 0.98 }}>
+                      <Link
+                        href={item.href}
+                        onClick={closeMobile}
+                        className={`relative flex items-center gap-3 px-3.5 py-3 rounded-lg text-sm font-medium no-underline transition-colors ${
+                          active
+                            ? "text-accent bg-accent-soft"
+                            : "text-text-muted hover:text-foreground hover:bg-foreground/5"
+                        }`}
+                      >
+                        <Icon
+                          size={18}
+                          className={`flex-shrink-0 ${active ? "text-accent" : "text-text-muted"}`}
+                        />
+                        <span>{item.label}</span>
+                      </Link>
+                    </motion.div>
                   );
                 })}
               </nav>
 
               {/* Drawer Bottom Actions */}
               <div className="flex flex-col gap-1.5 p-3 border-t border-border-custom flex-shrink-0">
-                <a
-                  href="/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-text-muted hover:text-foreground hover:bg-foreground/5 no-underline"
-                >
-                  <ExternalLink size={18} />
-                  <span>View Site</span>
-                </a>
-                <button
-                  onClick={() => {
-                    closeMobile();
-                    logout();
-                  }}
-                  className="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-text-muted hover:text-red-500 hover:bg-red-500/5 no-underline cursor-pointer w-full text-left"
-                >
-                  <LogOut size={18} />
-                  <span>Logout</span>
-                </button>
+                <motion.div whileTap={{ scale: 0.98 }}>
+                  <a
+                    href="/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-text-muted hover:text-foreground hover:bg-foreground/5 no-underline transition-colors"
+                  >
+                    <ExternalLink size={18} />
+                    <span>View Site</span>
+                  </a>
+                </motion.div>
+                <motion.div whileTap={{ scale: 0.98 }}>
+                  <button
+                    onClick={() => {
+                      closeMobile();
+                      logout();
+                    }}
+                    className="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-text-muted hover:text-red-500 hover:bg-red-500/5 no-underline transition-colors cursor-pointer w-full text-left"
+                  >
+                    <LogOut size={18} />
+                    <span>Logout</span>
+                  </button>
+                </motion.div>
               </div>
             </motion.aside>
           </>

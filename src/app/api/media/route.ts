@@ -169,6 +169,55 @@ export async function GET(req: Request) {
   }
 }
 
+export async function POST(req: Request) {
+  try {
+    const session = await getSession();
+    if (!session) {
+      return NextResponse.json(
+        { error: "Unauthorized: Active admin session required." },
+        { status: 401 }
+      );
+    }
+
+    const body = await req.json();
+    const { action, folderName } = body;
+
+    if (action === "create_folder") {
+      const sanitized = (folderName || "")
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9_-]/g, "-")
+        .replace(/-+/g, "-")
+        .replace(/^-|-$/g, "");
+
+      if (!sanitized) {
+        return NextResponse.json(
+          { error: "Folder name is required and must contain alphanumeric characters." },
+          { status: 400 }
+        );
+      }
+
+      const { rootFolder } = serverConfig.cloudinary;
+      const targetPath = `${rootFolder}/${sanitized}`;
+      const res = await cloudinary.api.create_folder(targetPath);
+
+      return NextResponse.json({
+        success: true,
+        folder: sanitized,
+        result: res,
+      });
+    }
+
+    return NextResponse.json({ error: "Unsupported action." }, { status: 400 });
+  } catch (error: any) {
+    console.error("[CMS Media API] Error creating folder:", error);
+    return NextResponse.json(
+      { error: error.message || "Failed to create folder in Cloudinary." },
+      { status: 500 }
+    );
+  }
+}
+
 export async function DELETE(req: Request) {
   try {
     const session = await getSession();
@@ -179,7 +228,50 @@ export async function DELETE(req: Request) {
       );
     }
 
-    const { public_id, resource_type } = await req.json();
+    const body = await req.json();
+    const { action, folderName, public_id, resource_type } = body;
+
+    // Handle Folder Deletion
+    if (action === "delete_folder" || folderName) {
+      const targetFolder = (folderName || "").trim().toLowerCase();
+      if (!targetFolder || targetFolder === "all" || targetFolder === "root") {
+        return NextResponse.json({ error: "Cannot delete root folder." }, { status: 400 });
+      }
+
+      // Protect system default folders
+      const protectedFolders = ["about", "projects", "resume"];
+      if (protectedFolders.includes(targetFolder)) {
+        return NextResponse.json(
+          { error: `Cannot delete protected system folder '${targetFolder}'.` },
+          { status: 400 }
+        );
+      }
+
+      const { rootFolder } = serverConfig.cloudinary;
+      const targetPath = `${rootFolder}/${targetFolder}`;
+
+      try {
+        const res = await cloudinary.api.delete_folder(targetPath);
+        return NextResponse.json({
+          success: true,
+          folder: targetFolder,
+          result: res,
+        });
+      } catch (err: any) {
+        const errMsg = err?.message || err?.error?.message || "";
+        if (errMsg.toLowerCase().includes("not empty") || err?.http_code === 400) {
+          return NextResponse.json(
+            {
+              error: `Folder '${targetFolder}' is not empty. Please delete all assets inside it first before deleting the folder.`,
+            },
+            { status: 400 }
+          );
+        }
+        throw err;
+      }
+    }
+
+    // Handle Asset Deletion
     if (!public_id) {
       return NextResponse.json({ error: "Missing required parameter: public_id" }, { status: 400 });
     }
@@ -195,9 +287,9 @@ export async function DELETE(req: Request) {
       deletedId: public_id,
     });
   } catch (error: any) {
-    console.error("[CMS Media API] Error deleting asset:", error);
+    console.error("[CMS Media API] Error deleting asset or folder:", error);
     return NextResponse.json(
-      { error: error.message || "Failed to delete asset from Cloudinary." },
+      { error: error.message || "Failed to delete from Cloudinary." },
       { status: 500 }
     );
   }

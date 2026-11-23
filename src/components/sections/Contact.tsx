@@ -103,16 +103,13 @@ export default function Contact({ data, socials }: ContactProps) {
     setStatus({ type: null, message: "" });
 
     try {
-      const response = await fetch("https://api.web3forms.com/submit", {
+      const response = await fetch("/api/contact", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           Accept: "application/json",
         },
         body: JSON.stringify({
-          access_key: process.env.NEXT_PUBLIC_WEB3FORMS_KEY,
-          subject: `New Message from ${form.name} (Portfolio)`,
-          from_name: "Portfolio Contact Form",
           name: form.name,
           email: form.email,
           message: form.message,
@@ -122,7 +119,7 @@ export default function Contact({ data, socials }: ContactProps) {
 
       const result = await response.json();
 
-      if (response.status === 200) {
+      if (response.ok && result.ok) {
         setStatus({
           type: "success",
           message: "Message sent successfully.\nI'll get back to you soon.",
@@ -131,13 +128,13 @@ export default function Contact({ data, socials }: ContactProps) {
       } else {
         setStatus({
           type: "error",
-          message: result.message || "Something went wrong.",
+          message: result.error || result.message || "Something went wrong.",
         });
       }
     } catch {
       setStatus({
         type: "error",
-        message: "Something went wrong.",
+        message: "Something went wrong. Please try again later.",
       });
     } finally {
       setIsSubmitting(false);
@@ -158,9 +155,12 @@ export default function Contact({ data, socials }: ContactProps) {
               animate={inView ? { opacity: 1, y: 0 } : {}}
               transition={{ duration: 0.6 }}
             >
-              <p className="font-mono text-xs font-semibold tracking-widest uppercase text-text-muted mb-4">
-                {eyebrow}
-              </p>
+              <div className="flex items-center gap-2 mb-4">
+                <span className="h-px w-6 bg-accent flex-shrink-0" />
+                <span className="font-mono text-accent text-xs font-semibold tracking-widest uppercase">
+                  {eyebrow}
+                </span>
+              </div>
 
               <h2 className="text-4xl md:text-5xl lg:text-[3.5rem] font-bold leading-[1.05] tracking-tight mb-4 whitespace-pre-line">
                 {heading}

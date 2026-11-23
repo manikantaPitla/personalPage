@@ -19,9 +19,17 @@ import {
   X,
   Eye,
   ExternalLink,
-  Link as LinkIcon,
   Image as ImageIcon,
+  FolderOpen,
+  ChevronDown,
 } from "lucide-react";
+import MediaPickerModal from "@/components/cms/MediaPickerModal";
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+} from "@/components/ui/DropdownMenu";
 import { toast } from "sonner";
 import type { UnifiedPortfolioData } from "@/types/portfolio";
 import { saveAbout } from "../actions";
@@ -36,8 +44,8 @@ export default function About({ initialData }: { initialData: UnifiedPortfolioDa
 
   const [isUploading, setIsUploading] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
-  const [showManualUrl, setShowManualUrl] = useState(false);
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
+  const [isPickerOpen, setIsPickerOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleChange = (field: string, val: string) => {
@@ -156,22 +164,7 @@ export default function About({ initialData }: { initialData: UnifiedPortfolioDa
 
         {/* ── Right Column: Photo Showcase (5/12) ── */}
         <div className="lg:col-span-5 lg:sticky lg:top-6">
-          <CMSCard
-            title="Photo"
-            description="Photo or portrait displayed beside your biography."
-            action={
-              data.photoUrl ? (
-                <button
-                  type="button"
-                  onClick={() => setShowManualUrl(!showManualUrl)}
-                  className="text-[11px] text-text-muted hover:text-foreground inline-flex items-center gap-1 cursor-pointer"
-                >
-                  <LinkIcon size={11} />
-                  {showManualUrl ? "Hide URL" : "Paste URL"}
-                </button>
-              ) : null
-            }
-          >
+          <CMSCard title="Photo" description="Photo or portrait displayed beside your biography.">
             <input
               type="file"
               ref={fileInputRef}
@@ -236,27 +229,50 @@ export default function About({ initialData }: { initialData: UnifiedPortfolioDa
                     </div>
 
                     <div className="flex items-center gap-2 pt-2 border-t border-border-custom">
-                      <button
-                        type="button"
-                        disabled={isUploading}
-                        onClick={() => fileInputRef.current?.click()}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-accent hover:bg-accent-hover text-text-inverse text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50"
-                      >
-                        {isUploading ? (
-                          <>
-                            <Loader2 size={13} className="animate-spin" /> Uploading...
-                          </>
-                        ) : (
-                          <>
-                            <UploadCloud size={13} /> Replace Photo
-                          </>
-                        )}
-                      </button>
+                      {/* Dropdown Menu for Photo Action: exactly 2 options */}
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <button
+                            type="button"
+                            disabled={isUploading}
+                            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border border-border-custom bg-surface hover:bg-surface-elevated text-xs font-semibold text-foreground transition-colors cursor-pointer shadow-xs disabled:opacity-50"
+                          >
+                            {isUploading ? (
+                              <>
+                                <Loader2 size={13} className="animate-spin text-accent" />
+                                <span>Uploading...</span>
+                              </>
+                            ) : (
+                              <>
+                                <UploadCloud size={13} className="text-accent" />
+                                <span>Upload</span>
+                                <ChevronDown size={12} className="text-text-muted ml-0.5" />
+                              </>
+                            )}
+                          </button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="start" className="w-48">
+                          <DropdownMenuItem
+                            onClick={() => fileInputRef.current?.click()}
+                            className="cursor-pointer"
+                          >
+                            <UploadCloud size={14} className="text-accent mr-2" />
+                            <span>Upload from Computer</span>
+                          </DropdownMenuItem>
+                          <DropdownMenuItem
+                            onClick={() => setIsPickerOpen(true)}
+                            className="cursor-pointer"
+                          >
+                            <FolderOpen size={14} className="text-accent mr-2" />
+                            <span>Choose from Library</span>
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
 
                       <button
                         type="button"
                         onClick={() => handleChange("photoUrl", "")}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border border-border-custom hover:border-red-500/50 hover:text-red-500 text-text-muted text-xs transition-colors cursor-pointer ml-auto"
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-border-custom hover:border-red-500/50 hover:text-red-500 text-text-muted text-xs transition-colors cursor-pointer ml-auto"
                         title="Remove photo"
                       >
                         <X size={13} /> Remove
@@ -278,11 +294,10 @@ export default function About({ initialData }: { initialData: UnifiedPortfolioDa
                       handleUpload(e.dataTransfer.files[0]);
                     }
                   }}
-                  onClick={() => !isUploading && fileInputRef.current?.click()}
-                  className={`border-2 border-dashed rounded-xl p-8 min-h-[280px] text-center cursor-pointer transition-all duration-200 flex flex-col items-center justify-center gap-3 ${
+                  className={`border-2 border-dashed rounded-xl p-8 min-h-[280px] text-center transition-all duration-200 flex flex-col items-center justify-center gap-3 ${
                     isDragging
                       ? "border-accent bg-accent/5 scale-[1.01]"
-                      : "border-border-custom bg-surface hover:border-accent/50 hover:bg-surface/80"
+                      : "border-border-custom bg-surface hover:border-accent/40"
                   }`}
                 >
                   {isUploading ? (
@@ -299,25 +314,47 @@ export default function About({ initialData }: { initialData: UnifiedPortfolioDa
                       </div>
                       <div>
                         <p className="text-sm font-semibold text-foreground">
-                          Click or drag & drop photo
+                          Drop your photo here or choose an option
                         </p>
                         <p className="text-xs text-text-muted mt-1">
-                          PNG, WEBP, or JPG (up to 10MB)
+                          PNG, WEBP, or JPG stored under{" "}
+                          <span className="font-mono text-accent">portfolio-page/about</span>
                         </p>
+                      </div>
+
+                      {/* Clean Dropdown Button: exactly 2 options */}
+                      <div className="mt-2">
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <button
+                              type="button"
+                              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-accent text-text-inverse hover:bg-accent-hover text-xs font-semibold transition-colors cursor-pointer shadow-xs"
+                            >
+                              <UploadCloud size={14} />
+                              <span>Upload</span>
+                              <ChevronDown size={13} />
+                            </button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="center" className="w-48">
+                            <DropdownMenuItem
+                              onClick={() => fileInputRef.current?.click()}
+                              className="cursor-pointer"
+                            >
+                              <UploadCloud size={14} className="text-accent mr-2" />
+                              <span>Upload from Computer</span>
+                            </DropdownMenuItem>
+                            <DropdownMenuItem
+                              onClick={() => setIsPickerOpen(true)}
+                              className="cursor-pointer"
+                            >
+                              <FolderOpen size={14} className="text-accent mr-2" />
+                              <span>Choose from Library</span>
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
                       </div>
                     </>
                   )}
-                </div>
-              )}
-
-              {showManualUrl && (
-                <div className="pt-2">
-                  <FormField
-                    label="Paste URL"
-                    value={data.photoUrl}
-                    placeholder="https://res.cloudinary.com/... or /photo.png"
-                    onChange={(e) => handleChange("photoUrl", e.target.value)}
-                  />
                 </div>
               )}
             </div>
@@ -368,6 +405,19 @@ export default function About({ initialData }: { initialData: UnifiedPortfolioDa
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* ── Media Picker Modal ── */}
+      <MediaPickerModal
+        isOpen={isPickerOpen}
+        onClose={() => setIsPickerOpen(false)}
+        onSelect={(url) => {
+          handleChange("photoUrl", url);
+          toast.success("Photo selected from Media Library!");
+        }}
+        accept="image"
+        defaultFolder="about"
+        title="Choose About Photo from Media Library"
+      />
     </CMSPageLayout>
   );
 }

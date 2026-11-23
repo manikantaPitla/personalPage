@@ -2,8 +2,15 @@
 
 import { useState, useRef } from "react";
 import Image from "next/image";
-import { UploadCloud, Loader2, X, Image as ImageIcon, Link as LinkIcon, Check } from "lucide-react";
+import { UploadCloud, Loader2, X, Check, FolderOpen, ChevronDown } from "lucide-react";
 import { toast } from "sonner";
+import MediaPickerModal from "@/components/cms/MediaPickerModal";
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+} from "@/components/ui/DropdownMenu";
 
 interface ImageUploadProps {
   label: string;
@@ -25,7 +32,7 @@ export default function ImageUpload({
   const [isUploading, setIsUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
-  const [showManualUrl, setShowManualUrl] = useState(false);
+  const [isPickerOpen, setIsPickerOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleFileUpload = async (file: File) => {
@@ -135,19 +142,9 @@ export default function ImageUpload({
   return (
     <div className={`flex flex-col gap-2 ${className}`}>
       {/* Field Label Header */}
-      <div className="flex items-center justify-between">
-        <label className="font-mono text-[10px] font-semibold tracking-widest uppercase text-text-muted">
-          {label}
-        </label>
-        <button
-          type="button"
-          onClick={() => setShowManualUrl(!showManualUrl)}
-          className="text-[11px] text-accent hover:underline inline-flex items-center gap-1 cursor-pointer"
-        >
-          <LinkIcon size={11} />
-          {showManualUrl ? "Hide URL" : "Paste URL"}
-        </button>
-      </div>
+      <label className="font-mono text-[10px] font-semibold tracking-widest uppercase text-text-muted">
+        {label}
+      </label>
 
       {/* Hidden File Input */}
       <input
@@ -190,27 +187,50 @@ export default function ImageUpload({
             </p>
 
             <div className="flex items-center gap-2 pt-1">
-              <button
-                type="button"
-                disabled={isUploading}
-                onClick={() => fileInputRef.current?.click()}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-accent hover:bg-accent-hover text-text-inverse text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50"
-              >
-                {isUploading ? (
-                  <>
-                    <Loader2 size={13} className="animate-spin" /> Uploading...
-                  </>
-                ) : (
-                  <>
-                    <UploadCloud size={13} /> Replace Image
-                  </>
-                )}
-              </button>
+              {/* Dropdown Menu for Upload: exactly 2 options */}
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <button
+                    type="button"
+                    disabled={isUploading}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border border-border-custom bg-surface hover:bg-surface-elevated text-xs font-semibold text-foreground transition-colors cursor-pointer shadow-xs disabled:opacity-50"
+                  >
+                    {isUploading ? (
+                      <>
+                        <Loader2 size={13} className="animate-spin text-accent" />
+                        <span>Uploading...</span>
+                      </>
+                    ) : (
+                      <>
+                        <UploadCloud size={13} className="text-accent" />
+                        <span>Upload</span>
+                        <ChevronDown size={12} className="text-text-muted ml-0.5" />
+                      </>
+                    )}
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="start" className="w-48">
+                  <DropdownMenuItem
+                    onClick={() => fileInputRef.current?.click()}
+                    className="cursor-pointer"
+                  >
+                    <UploadCloud size={14} className="text-accent mr-2" />
+                    <span>Upload from Computer</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onClick={() => setIsPickerOpen(true)}
+                    className="cursor-pointer"
+                  >
+                    <FolderOpen size={14} className="text-accent mr-2" />
+                    <span>Choose from Library</span>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
 
               <button
                 type="button"
                 onClick={() => onChange("")}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border border-border-custom hover:border-red-500/50 hover:text-red-500 text-text-muted text-xs transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-border-custom hover:border-red-500/50 hover:text-red-500 text-text-muted text-xs transition-colors cursor-pointer ml-auto"
                 title="Remove image"
               >
                 <X size={13} /> Remove
@@ -219,20 +239,19 @@ export default function ImageUpload({
           </div>
         </div>
       ) : (
-        /* Empty State Dropzone */
+        /* Empty State Dropzone with Single Dropdown Action (2 options) */
         <div
           onDragOver={onDragOver}
           onDragLeave={onDragLeave}
           onDrop={onDrop}
-          onClick={() => !isUploading && fileInputRef.current?.click()}
-          className={`border-2 border-dashed rounded-lg p-6 text-center cursor-pointer transition-all duration-200 flex flex-col items-center justify-center gap-2 ${
+          className={`border-2 border-dashed rounded-lg p-6 text-center transition-all duration-200 flex flex-col items-center justify-center gap-2 ${
             isDragging
               ? "border-accent bg-accent/5 scale-[1.01]"
-              : "border-border-custom bg-surface hover:border-accent/50 hover:bg-surface/80"
+              : "border-border-custom bg-surface hover:border-accent/40"
           }`}
         >
           {isUploading ? (
-            <div className="flex flex-col items-center gap-2 py-2">
+            <div className="flex flex-col items-center gap-2 py-3">
               <Loader2 size={24} className="animate-spin text-accent" />
               <p className="text-xs text-text-muted font-medium">
                 Uploading to Cloudinary (
@@ -241,40 +260,66 @@ export default function ImageUpload({
             </div>
           ) : (
             <>
-              <div className="w-10 h-10 rounded-full bg-accent-soft text-accent flex items-center justify-center mb-1">
+              <div className="w-10 h-10 rounded-full bg-accent-soft text-accent flex items-center justify-center mb-0.5">
                 <UploadCloud size={20} />
               </div>
               <p className="text-sm font-semibold text-foreground">
-                Click to upload or drag and drop
+                Drop your image here or select an option
               </p>
-              <p className="text-xs text-text-muted">
-                Images automatically optimized to Cloudinary under folder{" "}
+              <p className="text-xs text-text-muted mb-2">
+                Images stored under folder{" "}
                 <span className="font-mono text-accent">portfolio-page/{subfolder}</span>
               </p>
+
+              {/* Clean Dropdown Button: exactly 2 options */}
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <button
+                    type="button"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-accent text-text-inverse hover:bg-accent-hover text-xs font-semibold transition-colors cursor-pointer shadow-xs"
+                  >
+                    <UploadCloud size={14} />
+                    <span>Upload</span>
+                    <ChevronDown size={13} />
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="center" className="w-48">
+                  <DropdownMenuItem
+                    onClick={() => fileInputRef.current?.click()}
+                    className="cursor-pointer"
+                  >
+                    <UploadCloud size={14} className="text-accent mr-2" />
+                    <span>Upload from Computer</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onClick={() => setIsPickerOpen(true)}
+                    className="cursor-pointer"
+                  >
+                    <FolderOpen size={14} className="text-accent mr-2" />
+                    <span>Choose from Library</span>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             </>
           )}
         </div>
       )}
 
-      {/* Manual URL Input Field (Collapsible) */}
-      {showManualUrl && (
-        <div className="relative mt-1">
-          <input
-            type="text"
-            value={value}
-            placeholder="https://res.cloudinary.com/..."
-            onChange={(e) => onChange(e.target.value)}
-            className="w-full bg-surface border border-border-custom rounded-lg pl-8 pr-3.5 py-2 text-foreground placeholder:text-text-muted/50 focus:outline-none focus:border-accent text-xs font-mono"
-          />
-          <ImageIcon
-            size={13}
-            className="absolute left-2.5 top-1/2 -translate-y-1/2 text-text-muted/60"
-          />
-        </div>
-      )}
-
       {/* Error Message */}
       {uploadError && <p className="text-xs text-red-500 font-medium mt-1">{uploadError}</p>}
+
+      {/* Reusable Media Picker Modal */}
+      <MediaPickerModal
+        isOpen={isPickerOpen}
+        onClose={() => setIsPickerOpen(false)}
+        onSelect={(url) => {
+          onChange(url);
+          toast.success("Asset selected from Media Library!");
+        }}
+        accept="image"
+        defaultFolder={subfolder}
+        title={`Choose ${label} from Media Library`}
+      />
     </div>
   );
 }

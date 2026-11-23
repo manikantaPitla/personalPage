@@ -25,6 +25,7 @@ import {
   FileCode,
   X,
   UploadCloud,
+  FolderPlus,
 } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -176,6 +177,15 @@ export default function MediaLibrary() {
     storage: number;
   } | null>(null);
 
+  // New Folder modal state
+  const [isNewFolderOpen, setIsNewFolderOpen] = useState(false);
+  const [newFolderName, setNewFolderName] = useState("");
+  const [isCreatingFolder, setIsCreatingFolder] = useState(false);
+
+  // Folder delete state
+  const [folderToDelete, setFolderToDelete] = useState<string | null>(null);
+  const [isDeletingFolder, setIsDeletingFolder] = useState(false);
+
   const fetchAssets = useCallback(async () => {
     setIsLoading(true);
     try {
@@ -210,7 +220,7 @@ export default function MediaLibrary() {
   const copyToClipboard = (url: string, id: string) => {
     navigator.clipboard.writeText(url);
     setCopiedId(id);
-    toast.success("Direct URL copied to clipboard!");
+    toast.success("URL copied to clipboard!");
     setTimeout(() => {
       setCopiedId(null);
     }, 2000);
@@ -243,6 +253,76 @@ export default function MediaLibrary() {
       toast.error(err.message || "Deletion failed.");
     } finally {
       setIsDeleting(false);
+    }
+  };
+
+  const handleCreateFolder = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const sanitized = newFolderName
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9_-]/g, "-")
+      .replace(/-+/g, "-")
+      .replace(/^-|-$/g, "");
+
+    if (!sanitized) {
+      toast.error("Please enter a valid folder name.");
+      return;
+    }
+
+    if (folders.includes(sanitized)) {
+      toast.error("A folder with this name already exists.");
+      return;
+    }
+
+    setIsCreatingFolder(true);
+    try {
+      const res = await fetch("/api/media", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "create_folder", folderName: sanitized }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || "Failed to create folder.");
+      }
+
+      toast.success(`Folder "${sanitized}" created successfully!`);
+      setFolders((prev) => (prev.includes(sanitized) ? prev : [...prev, sanitized]));
+      setSelectedFolder(sanitized);
+      setIsNewFolderOpen(false);
+      setNewFolderName("");
+      fetchAssets();
+    } catch (err: any) {
+      toast.error(err.message || "Failed to create folder.");
+    } finally {
+      setIsCreatingFolder(false);
+    }
+  };
+
+  const handleDeleteFolder = async () => {
+    if (!folderToDelete) return;
+    setIsDeletingFolder(true);
+    try {
+      const res = await fetch("/api/media", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "delete_folder", folderName: folderToDelete }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || "Failed to delete folder.");
+      }
+
+      toast.success(`Folder "${folderToDelete}" deleted!`);
+      setFolders((prev) => prev.filter((f) => f !== folderToDelete));
+      setSelectedFolder("all");
+      setFolderToDelete(null);
+      fetchAssets();
+    } catch (err: any) {
+      toast.error(err.message || "Failed to delete folder.");
+    } finally {
+      setIsDeletingFolder(false);
     }
   };
 
@@ -312,7 +392,7 @@ export default function MediaLibrary() {
     <CMSPageLayout
       eyebrow="Assets"
       title="Media Library"
-      description="Browse, preview, copy direct URLs, and organize your Cloudinary assets across folders."
+      description="Browse, preview, copy URLs, and organize your Cloudinary assets across folders."
       actions={
         <div className="flex items-center gap-2">
           <button
@@ -454,28 +534,57 @@ export default function MediaLibrary() {
         </div>
 
         {/* ── Folder Navigation Tabs ── */}
-        <div className="pt-3 border-t border-border-custom flex items-center gap-1.5 overflow-x-auto scrollbar-none pb-0.5">
-          <span className="text-[10px] font-mono uppercase text-text-muted mr-1 flex items-center gap-1 shrink-0">
-            <Filter size={11} /> Folders:
-          </span>
-          {folders.map((f) => {
-            const isSelected = selectedFolder === f;
-            return (
-              <button
-                key={f}
-                type="button"
-                onClick={() => setSelectedFolder(f)}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-medium shrink-0 transition-all cursor-pointer ${
-                  isSelected
-                    ? "bg-accent text-text-inverse border-accent font-semibold shadow-xs"
-                    : "bg-surface border-border-custom text-text-muted hover:text-foreground hover:bg-surface-elevated"
-                }`}
-              >
-                {isSelected ? <FolderOpen size={13} /> : <Folder size={13} />}
-                <span className="capitalize">{f}</span>
-              </button>
-            );
-          })}
+        <div className="pt-3 border-t border-border-custom flex flex-wrap sm:flex-nowrap items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none pb-0.5 flex-1 min-w-0">
+            <span className="text-[10px] font-mono uppercase text-text-muted mr-1 flex items-center gap-1 shrink-0">
+              <Filter size={11} /> Folders:
+            </span>
+            {folders.map((f) => {
+              const isSelected = selectedFolder === f;
+              return (
+                <button
+                  key={f}
+                  type="button"
+                  onClick={() => setSelectedFolder(f)}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-medium shrink-0 transition-all cursor-pointer ${
+                    isSelected
+                      ? "bg-accent text-text-inverse border-accent font-semibold shadow-xs"
+                      : "bg-surface border-border-custom text-text-muted hover:text-foreground hover:bg-surface-elevated"
+                  }`}
+                >
+                  {isSelected ? <FolderOpen size={13} /> : <Folder size={13} />}
+                  <span className="capitalize">{f}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex items-center gap-1.5 shrink-0">
+            {/* New Folder Button */}
+            <button
+              type="button"
+              onClick={() => setIsNewFolderOpen(true)}
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-dashed border-border-custom hover:border-accent bg-surface hover:bg-surface-elevated text-xs font-medium text-text-muted hover:text-accent transition-colors cursor-pointer"
+              title="Create a new folder in Cloudinary"
+            >
+              <FolderPlus size={13} />
+              <span>New Folder</span>
+            </button>
+
+            {/* Delete Folder Button: ONLY shown when that specific folder is opened and not a protected system folder */}
+            {selectedFolder !== "all" &&
+              !["about", "projects", "resume"].includes(selectedFolder) && (
+                <button
+                  type="button"
+                  onClick={() => setFolderToDelete(selectedFolder)}
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-red-500/30 bg-red-500/10 hover:bg-red-500/20 text-xs font-medium text-red-500 transition-colors cursor-pointer"
+                  title={`Delete empty folder "${selectedFolder}"`}
+                >
+                  <Trash2 size={13} />
+                  <span>Delete Folder</span>
+                </button>
+              )}
+          </div>
         </div>
       </div>
 
@@ -751,10 +860,10 @@ export default function MediaLibrary() {
                 </div>
               </div>
 
-              {/* Direct URL Bar */}
+              {/* Cloudinary URL Bar */}
               <div>
                 <label className="font-mono text-[10px] font-semibold tracking-widest uppercase text-text-muted block mb-1">
-                  Direct Cloudinary URL
+                  Cloudinary URL
                 </label>
                 <div className="flex items-center gap-2">
                   <input
@@ -806,7 +915,7 @@ export default function MediaLibrary() {
           <DialogHeader className="mb-4">
             <DialogTitle className="text-base font-semibold">Upload New Asset</DialogTitle>
             <DialogDescription className="text-xs text-text-muted">
-              Upload images or PDF documents directly to Cloudinary storage.
+              Upload images or PDF documents to Cloudinary storage.
             </DialogDescription>
           </DialogHeader>
 
@@ -939,6 +1048,84 @@ export default function MediaLibrary() {
         confirmLabel={isDeleting ? "Deleting..." : "Delete Permanently"}
         destructive
         onConfirm={handleDelete}
+      />
+
+      {/* ── New Folder Modal ── */}
+      <Dialog open={isNewFolderOpen} onOpenChange={setIsNewFolderOpen}>
+        <DialogContent className="max-w-sm bg-surface border-border-custom p-6">
+          <DialogHeader className="mb-4">
+            <DialogTitle className="text-base font-semibold flex items-center gap-2">
+              <FolderPlus size={18} className="text-accent" />
+              <span>Create New Folder</span>
+            </DialogTitle>
+            <DialogDescription className="text-xs text-text-muted">
+              Add a new folder in Cloudinary to organize your assets.
+            </DialogDescription>
+          </DialogHeader>
+
+          <form onSubmit={handleCreateFolder} className="space-y-4">
+            <div>
+              <label className="font-mono text-[10px] font-semibold tracking-widest uppercase text-text-muted block mb-1.5">
+                Folder Name
+              </label>
+              <input
+                type="text"
+                value={newFolderName}
+                onChange={(e) => setNewFolderName(e.target.value)}
+                placeholder="e.g. certificates, blog, awards"
+                autoFocus
+                className="w-full bg-surface border border-border-custom rounded-lg px-3 py-2 text-xs font-mono text-foreground placeholder:text-text-muted/50 focus:outline-none focus:border-accent"
+              />
+              <p className="text-[10px] text-text-muted mt-1.5 font-mono">
+                Location:{" "}
+                <span className="text-accent font-semibold">
+                  portfolio-page/
+                  {newFolderName
+                    .trim()
+                    .toLowerCase()
+                    .replace(/[^a-z0-9_-]/g, "-")
+                    .replace(/-+/g, "-") || "folder-name"}
+                </span>
+              </p>
+            </div>
+
+            <div className="pt-2 flex items-center justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setIsNewFolderOpen(false);
+                  setNewFolderName("");
+                }}
+                className="px-3.5 py-2 rounded-lg border border-border-custom text-xs font-semibold text-text-muted hover:text-foreground transition-colors cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={!newFolderName.trim() || isCreatingFolder}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-accent text-text-inverse text-xs font-semibold hover:bg-accent-hover disabled:opacity-50 transition-colors shadow-xs cursor-pointer"
+              >
+                {isCreatingFolder ? (
+                  <RefreshCw size={13} className="animate-spin" />
+                ) : (
+                  <FolderPlus size={13} />
+                )}
+                <span>{isCreatingFolder ? "Creating..." : "Create Folder"}</span>
+              </button>
+            </div>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* ── Delete Folder Confirmation Dialog ── */}
+      <ConfirmDialog
+        isOpen={!!folderToDelete}
+        onOpenChange={(open) => !open && setFolderToDelete(null)}
+        title={`Delete Folder "${folderToDelete}"?`}
+        description={`Are you sure you want to delete folder "${folderToDelete}" from Cloudinary? Note that Cloudinary only allows deleting folders that are completely empty.`}
+        confirmLabel={isDeletingFolder ? "Deleting..." : "Delete Folder"}
+        destructive
+        onConfirm={handleDeleteFolder}
       />
     </CMSPageLayout>
   );

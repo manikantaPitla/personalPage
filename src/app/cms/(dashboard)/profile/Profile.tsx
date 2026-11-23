@@ -13,11 +13,19 @@ import {
   ExternalLink,
   Loader2,
   X,
-  Link as LinkIcon,
   User,
   Eye,
+  FolderOpen,
+  ChevronDown,
 } from "lucide-react";
 import { GithubIcon } from "@/components/ui/SocialIcons";
+import MediaPickerModal from "@/components/cms/MediaPickerModal";
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+} from "@/components/ui/DropdownMenu";
 import {
   Dialog,
   DialogContent,
@@ -44,14 +52,14 @@ export default function Profile({ initialData }: { initialData: UnifiedPortfolio
   // Resume Upload State
   const [isUploadingResume, setIsUploadingResume] = useState(false);
   const [isDraggingResume, setIsDraggingResume] = useState(false);
-  const [showManualResumeUrl, setShowManualResumeUrl] = useState(false);
+  const [isResumePickerOpen, setIsResumePickerOpen] = useState(false);
   const resumeInputRef = useRef<HTMLInputElement>(null);
 
   // Avatar Upload State
   const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
   const [isDraggingAvatar, setIsDraggingAvatar] = useState(false);
-  const [showManualAvatarUrl, setShowManualAvatarUrl] = useState(false);
   const [isAvatarPreviewOpen, setIsAvatarPreviewOpen] = useState(false);
+  const [isAvatarPickerOpen, setIsAvatarPickerOpen] = useState(false);
   const avatarInputRef = useRef<HTMLInputElement>(null);
 
   const handleChange = (field: string, val: string) => {
@@ -260,24 +268,14 @@ export default function Profile({ initialData }: { initialData: UnifiedPortfolio
           description="PDF asset downloaded by recruiters and visitors."
           action={
             data.resumeUrl ? (
-              <div className="flex items-center gap-3">
-                <a
-                  href={data.resumeUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-xs text-accent hover:underline inline-flex items-center gap-1 font-medium"
-                >
-                  <ExternalLink size={12} /> Preview
-                </a>
-                <button
-                  type="button"
-                  onClick={() => setShowManualResumeUrl(!showManualResumeUrl)}
-                  className="text-[11px] text-text-muted hover:text-foreground inline-flex items-center gap-1 cursor-pointer"
-                >
-                  <LinkIcon size={11} />
-                  {showManualResumeUrl ? "Hide URL" : "Paste URL"}
-                </button>
-              </div>
+              <a
+                href={data.resumeUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="text-xs text-text-muted hover:text-foreground inline-flex items-center gap-1 font-medium"
+              >
+                <ExternalLink size={12} /> Preview
+              </a>
             ) : null
           }
         >
@@ -315,27 +313,50 @@ export default function Profile({ initialData }: { initialData: UnifiedPortfolio
                 </div>
 
                 <div className="flex items-center gap-2 pt-3 border-t border-border-custom">
-                  <button
-                    type="button"
-                    disabled={isUploadingResume}
-                    onClick={() => resumeInputRef.current?.click()}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-accent hover:bg-accent-hover text-text-inverse text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50"
-                  >
-                    {isUploadingResume ? (
-                      <>
-                        <Loader2 size={13} className="animate-spin" /> Uploading...
-                      </>
-                    ) : (
-                      <>
-                        <UploadCloud size={13} /> Replace PDF
-                      </>
-                    )}
-                  </button>
+                  {/* Dropdown Menu for Resume Action: exactly 2 options */}
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <button
+                        type="button"
+                        disabled={isUploadingResume}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border border-border-custom bg-surface hover:bg-surface-elevated text-xs font-semibold text-foreground transition-colors cursor-pointer shadow-xs disabled:opacity-50"
+                      >
+                        {isUploadingResume ? (
+                          <>
+                            <Loader2 size={13} className="animate-spin text-accent" />
+                            <span>Uploading...</span>
+                          </>
+                        ) : (
+                          <>
+                            <UploadCloud size={13} className="text-accent" />
+                            <span>Upload</span>
+                            <ChevronDown size={12} className="text-text-muted ml-0.5" />
+                          </>
+                        )}
+                      </button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="start" className="w-48">
+                      <DropdownMenuItem
+                        onClick={() => resumeInputRef.current?.click()}
+                        className="cursor-pointer"
+                      >
+                        <UploadCloud size={14} className="text-accent mr-2" />
+                        <span>Upload from Computer</span>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        onClick={() => setIsResumePickerOpen(true)}
+                        className="cursor-pointer"
+                      >
+                        <FolderOpen size={14} className="text-accent mr-2" />
+                        <span>Choose from Library</span>
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
 
                   <button
                     type="button"
                     onClick={() => handleChange("resumeUrl", "")}
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border border-border-custom hover:border-red-500/50 hover:text-red-500 text-text-muted text-xs transition-colors cursor-pointer ml-auto"
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-border-custom hover:border-red-500/50 hover:text-red-500 text-text-muted text-xs transition-colors cursor-pointer ml-auto"
                     title="Remove resume"
                   >
                     <X size={13} /> Remove
@@ -356,11 +377,10 @@ export default function Profile({ initialData }: { initialData: UnifiedPortfolio
                     handleResumeUpload(e.dataTransfer.files[0]);
                   }
                 }}
-                onClick={() => !isUploadingResume && resumeInputRef.current?.click()}
-                className={`border-2 border-dashed rounded-xl p-6 text-center cursor-pointer transition-all duration-200 flex flex-col items-center justify-center gap-2.5 ${
+                className={`border-2 border-dashed rounded-xl p-6 text-center transition-all duration-200 flex flex-col items-center justify-center gap-2.5 ${
                   isDraggingResume
                     ? "border-accent bg-accent/5 scale-[1.01]"
-                    : "border-border-custom bg-surface hover:border-accent/50 hover:bg-surface/80"
+                    : "border-border-custom bg-surface hover:border-accent/40"
                 }`}
               >
                 {isUploadingResume ? (
@@ -377,47 +397,54 @@ export default function Profile({ initialData }: { initialData: UnifiedPortfolio
                     </div>
                     <div>
                       <p className="text-sm font-semibold text-foreground">
-                        Click or drag & drop Resume PDF
+                        Drop your Resume PDF here or choose an option
                       </p>
                       <p className="text-xs text-text-muted mt-0.5">
-                        Uploaded directly to Cloudinary (up to 10MB)
+                        PDF documents automatically stored under folder{" "}
+                        <span className="font-mono text-accent">portfolio-page/resume</span>
                       </p>
+                    </div>
+
+                    {/* Clean Dropdown Button: exactly 2 options */}
+                    <div className="mt-1">
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <button
+                            type="button"
+                            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-accent text-text-inverse hover:bg-accent-hover text-xs font-semibold transition-colors cursor-pointer shadow-xs"
+                          >
+                            <UploadCloud size={14} />
+                            <span>Upload</span>
+                            <ChevronDown size={13} />
+                          </button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="center" className="w-48">
+                          <DropdownMenuItem
+                            onClick={() => resumeInputRef.current?.click()}
+                            className="cursor-pointer"
+                          >
+                            <UploadCloud size={14} className="text-accent mr-2" />
+                            <span>Upload from Computer</span>
+                          </DropdownMenuItem>
+                          <DropdownMenuItem
+                            onClick={() => setIsResumePickerOpen(true)}
+                            className="cursor-pointer"
+                          >
+                            <FolderOpen size={14} className="text-accent mr-2" />
+                            <span>Choose from Library</span>
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
                     </div>
                   </>
                 )}
-              </div>
-            )}
-
-            {showManualResumeUrl && (
-              <div className="pt-2">
-                <FormField
-                  label="Paste URL"
-                  value={data.resumeUrl}
-                  placeholder="https://res.cloudinary.com/... or /resume.pdf"
-                  onChange={(e) => handleChange("resumeUrl", e.target.value)}
-                />
               </div>
             )}
           </div>
         </CMSCard>
 
         {/* ── Avatar Card ── */}
-        <CMSCard
-          title="Avatar"
-          description="Photo displayed in the hero frame and navigation."
-          action={
-            data.avatarUrl ? (
-              <button
-                type="button"
-                onClick={() => setShowManualAvatarUrl(!showManualAvatarUrl)}
-                className="text-[11px] text-text-muted hover:text-foreground inline-flex items-center gap-1 cursor-pointer"
-              >
-                <LinkIcon size={11} />
-                {showManualAvatarUrl ? "Hide URL" : "Paste URL"}
-              </button>
-            ) : null
-          }
-        >
+        <CMSCard title="Avatar" description="Photo displayed in the hero frame and navigation.">
           <input
             type="file"
             ref={avatarInputRef}
@@ -465,27 +492,50 @@ export default function Profile({ initialData }: { initialData: UnifiedPortfolio
                 </div>
 
                 <div className="flex items-center gap-2 pt-3 border-t border-border-custom">
-                  <button
-                    type="button"
-                    disabled={isUploadingAvatar}
-                    onClick={() => avatarInputRef.current?.click()}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-accent hover:bg-accent-hover text-text-inverse text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50"
-                  >
-                    {isUploadingAvatar ? (
-                      <>
-                        <Loader2 size={13} className="animate-spin" /> Uploading...
-                      </>
-                    ) : (
-                      <>
-                        <UploadCloud size={13} /> Replace Photo
-                      </>
-                    )}
-                  </button>
+                  {/* Dropdown Menu for Avatar Action: exactly 2 options */}
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <button
+                        type="button"
+                        disabled={isUploadingAvatar}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border border-border-custom bg-surface hover:bg-surface-elevated text-xs font-semibold text-foreground transition-colors cursor-pointer shadow-xs disabled:opacity-50"
+                      >
+                        {isUploadingAvatar ? (
+                          <>
+                            <Loader2 size={13} className="animate-spin text-accent" />
+                            <span>Uploading...</span>
+                          </>
+                        ) : (
+                          <>
+                            <UploadCloud size={13} className="text-accent" />
+                            <span>Upload</span>
+                            <ChevronDown size={12} className="text-text-muted ml-0.5" />
+                          </>
+                        )}
+                      </button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="start" className="w-48">
+                      <DropdownMenuItem
+                        onClick={() => avatarInputRef.current?.click()}
+                        className="cursor-pointer"
+                      >
+                        <UploadCloud size={14} className="text-accent mr-2" />
+                        <span>Upload from Computer</span>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        onClick={() => setIsAvatarPickerOpen(true)}
+                        className="cursor-pointer"
+                      >
+                        <FolderOpen size={14} className="text-accent mr-2" />
+                        <span>Choose from Library</span>
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
 
                   <button
                     type="button"
                     onClick={() => handleChange("avatarUrl", "")}
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border border-border-custom hover:border-red-500/50 hover:text-red-500 text-text-muted text-xs transition-colors cursor-pointer ml-auto"
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-border-custom hover:border-red-500/50 hover:text-red-500 text-text-muted text-xs transition-colors cursor-pointer ml-auto"
                     title="Remove avatar"
                   >
                     <X size={13} /> Remove
@@ -506,11 +556,10 @@ export default function Profile({ initialData }: { initialData: UnifiedPortfolio
                     handleAvatarUpload(e.dataTransfer.files[0]);
                   }
                 }}
-                onClick={() => !isUploadingAvatar && avatarInputRef.current?.click()}
-                className={`border-2 border-dashed rounded-xl p-6 text-center cursor-pointer transition-all duration-200 flex flex-col items-center justify-center gap-2.5 ${
+                className={`border-2 border-dashed rounded-xl p-6 text-center transition-all duration-200 flex flex-col items-center justify-center gap-2.5 ${
                   isDraggingAvatar
                     ? "border-accent bg-accent/5 scale-[1.01]"
-                    : "border-border-custom bg-surface hover:border-accent/50 hover:bg-surface/80"
+                    : "border-border-custom bg-surface hover:border-accent/40"
                 }`}
               >
                 {isUploadingAvatar ? (
@@ -527,25 +576,46 @@ export default function Profile({ initialData }: { initialData: UnifiedPortfolio
                     </div>
                     <div>
                       <p className="text-sm font-semibold text-foreground">
-                        Click or drag & drop portrait photo
+                        Drop your avatar photo here or choose an option
                       </p>
                       <p className="text-xs text-text-muted mt-0.5">
                         JPG, PNG, or WEBP (square 1:1 recommended)
                       </p>
                     </div>
+
+                    {/* Clean Dropdown Button: exactly 2 options */}
+                    <div className="mt-1">
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <button
+                            type="button"
+                            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-accent text-text-inverse hover:bg-accent-hover text-xs font-semibold transition-colors cursor-pointer shadow-xs"
+                          >
+                            <UploadCloud size={14} />
+                            <span>Upload</span>
+                            <ChevronDown size={13} />
+                          </button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="center" className="w-48">
+                          <DropdownMenuItem
+                            onClick={() => avatarInputRef.current?.click()}
+                            className="cursor-pointer"
+                          >
+                            <UploadCloud size={14} className="text-accent mr-2" />
+                            <span>Upload from Computer</span>
+                          </DropdownMenuItem>
+                          <DropdownMenuItem
+                            onClick={() => setIsAvatarPickerOpen(true)}
+                            className="cursor-pointer"
+                          >
+                            <FolderOpen size={14} className="text-accent mr-2" />
+                            <span>Choose from Library</span>
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </div>
                   </>
                 )}
-              </div>
-            )}
-
-            {showManualAvatarUrl && (
-              <div className="pt-2">
-                <FormField
-                  label="Paste URL"
-                  value={data.avatarUrl}
-                  placeholder="https://res.cloudinary.com/... or /portrait.png"
-                  onChange={(e) => handleChange("avatarUrl", e.target.value)}
-                />
               </div>
             )}
           </div>
@@ -595,6 +665,32 @@ export default function Profile({ initialData }: { initialData: UnifiedPortfolio
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* ── Resume Media Picker Modal ── */}
+      <MediaPickerModal
+        isOpen={isResumePickerOpen}
+        onClose={() => setIsResumePickerOpen(false)}
+        onSelect={(url) => {
+          handleChange("resumeUrl", url);
+          toast.success("Resume selected from Media Library!");
+        }}
+        accept="pdf"
+        defaultFolder="resume"
+        title="Choose Resume PDF from Media Library"
+      />
+
+      {/* ── Avatar Media Picker Modal ── */}
+      <MediaPickerModal
+        isOpen={isAvatarPickerOpen}
+        onClose={() => setIsAvatarPickerOpen(false)}
+        onSelect={(url) => {
+          handleChange("avatarUrl", url);
+          toast.success("Avatar selected from Media Library!");
+        }}
+        accept="image"
+        defaultFolder="about"
+        title="Choose Avatar Photo from Media Library"
+      />
     </CMSPageLayout>
   );
 }

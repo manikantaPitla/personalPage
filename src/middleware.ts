@@ -11,11 +11,9 @@ export async function middleware(request: NextRequest) {
     const token = request.cookies.get("session_token")?.value;
 
     let isAuthenticated = false;
-    if (token) {
+    if (token && process.env.JWT_SECRET) {
       try {
-        const secret = new TextEncoder().encode(
-          process.env.JWT_SECRET || "dev-fallback-secret-please-set-jwt-secret-in-env"
-        );
+        const secret = new TextEncoder().encode(process.env.JWT_SECRET);
         await jwtVerify(token, secret);
         isAuthenticated = true;
       } catch {

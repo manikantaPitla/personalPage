@@ -32,19 +32,37 @@ export function ThemeProvider({
   appearanceCss,
   appearanceVersion,
 }: ThemeProviderProps) {
-  const resolvedDefault: Theme = defaultTheme === "system" ? "dark" : defaultTheme;
+  const getSystemTheme = (): Theme =>
+    typeof window !== "undefined" && window.matchMedia("(prefers-color-scheme: dark)").matches
+      ? "dark"
+      : "light";
+
+  const resolvedDefault: Theme = defaultTheme === "system" ? getSystemTheme() : defaultTheme;
   const [theme, setTheme] = useState<Theme>(resolvedDefault);
 
   useEffect(() => {
     // ── 1. Resolve theme preference ──
-    const stored = localStorage.getItem("theme") as Theme | null;
+    const stored = localStorage.getItem("theme");
     if (stored === "dark" || stored === "light") {
       setTheme(stored);
+    } else if (stored === "system" || defaultTheme === "system") {
+      setTheme(getSystemTheme());
+      if (!stored) localStorage.setItem("theme", "system");
     } else {
       // No user preference stored → use DB default and persist it
       setTheme(resolvedDefault);
       localStorage.setItem("theme", resolvedDefault);
     }
+
+    // ── Listen for OS prefers-color-scheme changes ──
+    const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
+    const handleMediaChange = (e: MediaQueryListEvent) => {
+      const current = localStorage.getItem("theme");
+      if (current === "system" || (!current && defaultTheme === "system")) {
+        setTheme(e.matches ? "dark" : "light");
+      }
+    };
+    mediaQuery.addEventListener("change", handleMediaChange);
 
     // ── 2. Cache appearance CSS in localStorage for instant apply on next visit ──
     if (appearanceCss && appearanceVersion) {
@@ -60,6 +78,8 @@ export function ThemeProvider({
         // Ignore storage errors (private browsing, quota exceeded, etc.)
       }
     }
+
+    return () => mediaQuery.removeEventListener("change", handleMediaChange);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {

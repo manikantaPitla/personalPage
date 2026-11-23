@@ -141,18 +141,15 @@ export default function Navbar({ name, navCtaLabel, sections }: NavbarProps) {
               className="fixed inset-0 z-40 bg-background/40 backdrop-blur-sm md:hidden"
             />
             <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: -10 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: -10 }}
-              transition={{ duration: 0.2, ease: "easeOut" }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.15, ease: "easeOut" }}
               className="fixed top-[72px] inset-x-4 z-50 bg-surface border border-border-custom p-5 flex flex-col gap-4 shadow-2xl md:hidden"
             >
               <div className="flex flex-col gap-1">
-                {visibleNavItems.map((item, index) => (
-                  <motion.a
-                    initial={{ opacity: 0, x: -10 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: index * 0.05 + 0.1 }}
+                {visibleNavItems.map((item) => (
+                  <a
                     key={item.label}
                     href={item.href}
                     onClick={(e) => {
@@ -165,19 +162,16 @@ export default function Navbar({ name, navCtaLabel, sections }: NavbarProps) {
                     <span className="text-accent opacity-0 group-hover:opacity-100 transition-all -translate-x-2 group-hover:translate-x-0">
                       &rarr;
                     </span>
-                  </motion.a>
+                  </a>
                 ))}
               </div>
-              <motion.a
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.3 }}
+              <a
                 href="#contact-form"
                 onClick={handleLetsTalkClick}
                 className="w-full text-center bg-accent hover:bg-accent-hover text-text-inverse font-semibold text-sm py-3.5 transition-colors duration-200 no-underline shadow-md shadow-accent/15 cursor-pointer"
               >
                 {navCtaLabel}
-              </motion.a>
+              </a>
             </motion.div>
           </>
         )}

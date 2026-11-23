@@ -84,9 +84,9 @@ export default function Experience({ initialItems }: { initialItems: ExperienceI
 
   return (
     <CMSPageLayout
-      eyebrow="Career Timeline"
+      eyebrow="Experience"
       title="Work Experience"
-      description="Manage your organizational roles, employment tenure, and rich impact descriptions."
+      description="Career timeline, roles, and work history."
       onAction={handleSave}
       actions={
         <button
