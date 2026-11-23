@@ -1,7 +1,6 @@
 import { unstable_cache } from "next/cache";
 import { db } from "@/db";
 import { serverConfig } from "@/lib/config";
-import { PORTFOLIO_DATA } from "@/data/portfolio";
 import {
   profile,
   hero,
@@ -28,20 +27,19 @@ import type {
 import { asc } from "drizzle-orm";
 
 /**
- * Fetch portfolio data directly from Neon database with zero-waterfall batching.
+ * Fetch portfolio data directly from Neon PostgreSQL with zero-waterfall batching.
  * Cached via unstable_cache and instantly purged via revalidateTag('portfolio').
- * Includes safe fallback to PORTFOLIO_DATA to ensure builds succeed when DATABASE_URL is missing in build environment.
+ * Strict Zero-Fallback Architecture: All content is database-driven.
  */
 export const getPortfolioData = unstable_cache(
   async (): Promise<UnifiedPortfolioData> => {
-    try {
-      if (!serverConfig.databaseUrl || serverConfig.databaseUrl.includes("dummy")) {
-        console.warn(
-          "[Portfolio Data] DATABASE_URL is not configured. Falling back to static PORTFOLIO_DATA."
-        );
-        return PORTFOLIO_DATA;
-      }
+    if (!serverConfig.databaseUrl || serverConfig.databaseUrl.includes("dummy")) {
+      throw new Error(
+        "[Portfolio Data] DATABASE_URL is not configured. Please define DATABASE_URL in your environment variables."
+      );
+    }
 
+    try {
       const [
         profileRows,
         heroRows,
@@ -81,10 +79,9 @@ export const getPortfolioData = unstable_cache(
         contactRows.length === 0 ||
         configRows.length === 0
       ) {
-        console.warn(
-          "[Portfolio Data] Database tables not seeded. Falling back to static PORTFOLIO_DATA."
+        throw new Error(
+          "[Portfolio Data] Database tables are not initialized. Please run the database seed script to populate initial portfolio data."
         );
-        return PORTFOLIO_DATA;
       }
 
       const p = profileRows[0];
@@ -197,10 +194,11 @@ export const getPortfolioData = unstable_cache(
       };
     } catch (error) {
       console.error("[Portfolio Data] Database connection error during fetch:", error);
-      console.warn(
-        "[Portfolio Data] Returning fallback PORTFOLIO_DATA to ensure static page build succeeds."
+      throw new Error(
+        `[Portfolio Data] Failed to query portfolio data from database: ${
+          error instanceof Error ? error.message : String(error)
+        }`
       );
-      return PORTFOLIO_DATA;
     }
   },
   ["portfolio-data"],

@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 
 interface CMSCardProps {
-  title?: string;
-  description?: string;
+  title?: ReactNode;
+  description?: ReactNode;
   action?: ReactNode;
   children: ReactNode;
   footer?: ReactNode;

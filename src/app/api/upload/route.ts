@@ -46,9 +46,43 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "No file was uploaded." }, { status: 400 });
     }
 
-    const targetFolder = subfolder
-      ? `${rootFolder}/${subfolder.replace(/^\/+|\/+$/g, "")}`
-      : rootFolder;
+    // MIME type allowlist
+    const ALLOWED_MIME_TYPES = [
+      "image/jpeg",
+      "image/png",
+      "image/webp",
+      "image/gif",
+      "image/svg+xml",
+      "application/pdf",
+    ];
+    const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB max
+
+    if (!ALLOWED_MIME_TYPES.includes(file.type)) {
+      return NextResponse.json(
+        {
+          error:
+            "Unsupported file type. Allowed formats: JPG, PNG, WEBP, GIF, SVG, and PDF documents.",
+        },
+        { status: 400 }
+      );
+    }
+
+    if (file.size > MAX_FILE_SIZE) {
+      return NextResponse.json(
+        { error: "File exceeds the maximum allowed size limit of 10MB." },
+        { status: 400 }
+      );
+    }
+
+    // Strict subfolder sanitization: block path traversal (../)
+    const sanitizedSubfolder = subfolder
+      .replace(/\\/g, "/")
+      .replace(/[^a-zA-Z0-9_\-\/]/g, "")
+      .split("/")
+      .filter((segment) => segment.length > 0 && segment !== ".." && segment !== ".")
+      .join("/");
+
+    const targetFolder = sanitizedSubfolder ? `${rootFolder}/${sanitizedSubfolder}` : rootFolder;
 
     // Clean sanitized public ID: lowercase, hyphenated, no random garbage
     // e.g., "Manikanta Pitla Resume.pdf" -> "manikanta-pitla-resume"

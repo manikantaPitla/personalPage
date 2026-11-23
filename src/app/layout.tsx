@@ -144,7 +144,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const lsCacheScript = `(function(){try{var c=JSON.parse(localStorage.getItem('appearance_cache')||'{}');if(c.version===${JSON.stringify(appearance.appearanceVersion)}&&c.css){var s=document.createElement('style');s.id='ls-appearance';s.textContent=c.css;document.head.appendChild(s);}}catch(e){}})();`;
 
   // ── Theme init script ──
-  const themeInitScript = `(function(){try{var t=localStorage.getItem('theme')||${JSON.stringify(appearance.defaultTheme)};document.documentElement.className=t;}catch(e){}})();`;
+  const themeInitScript = `(function(){try{var t=localStorage.getItem('theme')||${JSON.stringify(appearance.defaultTheme)};if(t==='system'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.className=t;}catch(e){}})();`;
 
   return (
     <html lang="en" suppressHydrationWarning>

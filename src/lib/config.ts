@@ -9,7 +9,13 @@ export const serverConfig = {
   },
 
   get jwtSecret(): string {
-    return process.env.JWT_SECRET || "dev-fallback-secret-please-set-jwt-secret-in-env";
+    const secret = process.env.JWT_SECRET;
+    if (!secret) {
+      throw new Error(
+        "CRITICAL SECURITY CONFIGURATION ERROR: JWT_SECRET environment variable is missing. You must define JWT_SECRET in your .env or deployment environment."
+      );
+    }
+    return secret;
   },
 
   cloudinary: {

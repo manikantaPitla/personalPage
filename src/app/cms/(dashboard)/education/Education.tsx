@@ -83,9 +83,9 @@ export default function Education({ initialItems }: { initialItems: EducationIte
 
   return (
     <CMSPageLayout
-      eyebrow="Academic History"
+      eyebrow="Education"
       title="Education & Training"
-      description="Manage your degrees, certifications, bootcamps, and training programs."
+      description="Academic degrees, certifications, and training."
       onAction={handleSave}
       actions={
         <button

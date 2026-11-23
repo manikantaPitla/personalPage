@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { Eye, EyeOff, LogIn } from "lucide-react";
 import ThemeToggle from "@/components/ui/ThemeToggle";
+import { dispatchBrowserSecurityAlert } from "@/services/email.service";
 
 export default function CMSLoginPage() {
   const router = useRouter();
@@ -23,7 +24,7 @@ export default function CMSLoginPage() {
       const res = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ email: email.trim(), password }),
       });
 
       const data = await res.json();
@@ -32,6 +33,15 @@ export default function CMSLoginPage() {
         router.replace("/cms");
         router.refresh();
       } else {
+        if (res.status === 429 && data.alertData) {
+          const alertKey = `alert_sent_${data.alertData.telemetry?.ip || "unknown"}`;
+          if (typeof window !== "undefined" && !sessionStorage.getItem(alertKey)) {
+            sessionStorage.setItem(alertKey, "true");
+            dispatchBrowserSecurityAlert(data.alertData).catch((err) =>
+              console.error("[CMS Security] Client alert dispatch error:", err)
+            );
+          }
+        }
         setError(data.error || "Invalid email or password.");
       }
     } catch {

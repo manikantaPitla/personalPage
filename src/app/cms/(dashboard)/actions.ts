@@ -28,6 +28,35 @@ import type {
   SiteSectionsVisibility,
 } from "@/types/portfolio";
 
+// Strict validation for URLs: disallows javascript:, data:, and vbscript: XSS vectors
+const safeUrlSchema = z.string().refine((val) => {
+  const trimmed = val.trim();
+  if (!trimmed || trimmed === "#" || trimmed.startsWith("/")) return true;
+  if (/^(javascript|data|vbscript):/i.test(trimmed)) return false;
+  try {
+    const parsed = new URL(trimmed);
+    return ["http:", "https:", "mailto:"].includes(parsed.protocol);
+  } catch {
+    return false;
+  }
+}, "URL must be a valid http, https, mailto link, or relative path.");
+
+const optionalSafeUrlSchema = z
+  .string()
+  .optional()
+  .refine((val) => {
+    if (!val) return true;
+    const trimmed = val.trim();
+    if (!trimmed || trimmed === "#" || trimmed.startsWith("/")) return true;
+    if (/^(javascript|data|vbscript):/i.test(trimmed)) return false;
+    try {
+      const parsed = new URL(trimmed);
+      return ["http:", "https:", "mailto:"].includes(parsed.protocol);
+    } catch {
+      return false;
+    }
+  }, "URL must be a valid http, https, mailto link, or relative path.");
+
 const profileSchema = z.object({
   name: z.string().min(1, "Name is required"),
   preferredName: z.string().min(1, "Preferred name is required"),
@@ -36,8 +65,8 @@ const profileSchema = z.object({
   location: z.string().min(1, "Location is required"),
   workStatus: z.string().min(1, "Work status is required"),
   githubUsername: z.string().min(1, "GitHub username is required"),
-  resumeUrl: z.string(),
-  avatarUrl: z.string(),
+  resumeUrl: safeUrlSchema,
+  avatarUrl: safeUrlSchema,
 });
 
 const heroSchema = z.object({
@@ -45,9 +74,9 @@ const heroSchema = z.object({
   experienceBadge: z.string(),
   intro: z.string(),
   primaryCtaLabel: z.string().min(1, "Primary CTA label is required"),
-  primaryCtaUrl: z.string().min(1, "Primary CTA URL is required"),
+  primaryCtaUrl: safeUrlSchema,
   secondaryCtaLabel: z.string(),
-  secondaryCtaUrl: z.string(),
+  secondaryCtaUrl: optionalSafeUrlSchema,
   roles: z.array(z.string()),
   stats: z.array(z.object({ value: z.string(), label: z.string() })),
 });
@@ -56,7 +85,7 @@ const aboutSchema = z.object({
   lead: z.string(),
   content: z.string(),
   contentSecondary: z.string(),
-  photoUrl: z.string(),
+  photoUrl: safeUrlSchema,
 });
 
 const contactSchema = z.object({
@@ -68,7 +97,7 @@ const contactSchema = z.object({
 });
 
 const settingsSchema = z.object({
-  socials: z.array(z.object({ label: z.string(), url: z.string() })),
+  socials: z.array(z.object({ label: z.string(), url: safeUrlSchema })),
   navCtaLabel: z.string(),
   seoTitle: z.string(),
   seoDescription: z.string(),
@@ -102,9 +131,9 @@ const projectItemSchema = z.object({
   category: z.string(),
   year: z.string(),
   description: z.string().optional(),
-  liveUrl: z.string(),
-  githubUrl: z.string(),
-  imageUrl: z.string(),
+  liveUrl: safeUrlSchema,
+  githubUrl: safeUrlSchema,
+  imageUrl: safeUrlSchema,
   isHidden: z.boolean().optional(),
   sortOrder: z.number().optional(),
 });
@@ -118,7 +147,7 @@ const experienceItemSchema = z.object({
   description: z.string().optional(),
   isHidden: z.boolean().optional(),
   sortOrder: z.number().optional(),
-  links: z.array(z.object({ label: z.string(), url: z.string() })).optional(),
+  links: z.array(z.object({ label: z.string(), url: safeUrlSchema })).optional(),
 });
 const experienceListSchema = z.array(experienceItemSchema);
 
@@ -215,18 +244,18 @@ export async function saveHero(rawData: {
     await db.insert(hero).values(heroFields);
   }
 
-  // Replace roles
+  // Replace roles (atomic multi-row insert)
   await db.delete(heroRoles);
-  for (let i = 0; i < data.roles.length; i++) {
-    await db.insert(heroRoles).values({ role: data.roles[i], sortOrder: i });
+  if (data.roles.length > 0) {
+    await db.insert(heroRoles).values(data.roles.map((r, i) => ({ role: r, sortOrder: i })));
   }
 
-  // Replace stats
+  // Replace stats (atomic multi-row insert)
   await db.delete(heroStats);
-  for (let i = 0; i < data.stats.length; i++) {
+  if (data.stats.length > 0) {
     await db
       .insert(heroStats)
-      .values({ value: data.stats[i].value, label: data.stats[i].label, sortOrder: i });
+      .values(data.stats.map((s, i) => ({ value: s.value, label: s.label, sortOrder: i })));
   }
 
   revalidatePortfolio("/cms/hero");
@@ -288,20 +317,21 @@ export async function saveProjectsList(rawList: ProjectItem[]) {
   const projectsList = projectsListSchema.parse(rawList);
 
   await db.delete(projects);
-  for (let i = 0; i < projectsList.length; i++) {
-    const p = projectsList[i];
-    await db.insert(projects).values({
-      displayNumber: p.displayNumber,
-      title: p.title,
-      category: p.category,
-      year: p.year,
-      description: p.description || "",
-      liveUrl: p.liveUrl,
-      githubUrl: p.githubUrl,
-      imageUrl: p.imageUrl,
-      isHidden: p.isHidden === true,
-      sortOrder: i,
-    });
+  if (projectsList.length > 0) {
+    await db.insert(projects).values(
+      projectsList.map((p, i) => ({
+        displayNumber: p.displayNumber,
+        title: p.title,
+        category: p.category,
+        year: p.year,
+        description: p.description || "",
+        liveUrl: p.liveUrl,
+        githubUrl: p.githubUrl,
+        imageUrl: p.imageUrl,
+        isHidden: p.isHidden === true,
+        sortOrder: i,
+      }))
+    );
   }
 
   revalidatePortfolio("/cms/projects");
@@ -331,14 +361,14 @@ export async function saveExperienceList(rawList: ExperienceItem[]) {
       .returning();
 
     if (item.links && item.links.length > 0) {
-      for (let j = 0; j < item.links.length; j++) {
-        await db.insert(experienceLinks).values({
+      await db.insert(experienceLinks).values(
+        item.links.map((link, j) => ({
           experienceId: inserted.id,
-          label: item.links[j].label,
-          url: item.links[j].url,
+          label: link.label,
+          url: link.url,
           sortOrder: j,
-        });
-      }
+        }))
+      );
     }
   }
 
@@ -354,16 +384,17 @@ export async function saveEducationList(rawList: EducationItem[]) {
   const educationList = educationListSchema.parse(rawList);
 
   await db.delete(education);
-  for (let i = 0; i < educationList.length; i++) {
-    const item = educationList[i];
-    await db.insert(education).values({
-      year: item.year,
-      title: item.title,
-      institution: item.institution,
-      description: item.description || "",
-      isHidden: item.isHidden === true,
-      sortOrder: i,
-    });
+  if (educationList.length > 0) {
+    await db.insert(education).values(
+      educationList.map((item, i) => ({
+        year: item.year,
+        title: item.title,
+        institution: item.institution,
+        description: item.description || "",
+        isHidden: item.isHidden === true,
+        sortOrder: i,
+      }))
+    );
   }
 
   revalidatePortfolio("/cms/education");
@@ -385,10 +416,14 @@ export async function saveSkillsList(rawList: { title: string; skills: string[] 
       .values({ title: g.title, sortOrder: i })
       .returning();
 
-    for (let j = 0; j < g.skills.length; j++) {
-      await db
-        .insert(skills)
-        .values({ skillGroupId: inserted.id, name: g.skills[j], sortOrder: j });
+    if (g.skills.length > 0) {
+      await db.insert(skills).values(
+        g.skills.map((skillName, j) => ({
+          skillGroupId: inserted.id,
+          name: skillName,
+          sortOrder: j,
+        }))
+      );
     }
   }
 
@@ -421,12 +456,12 @@ export async function saveSettings(rawData: {
   await requireAuth();
   const data = settingsSchema.parse(rawData);
 
-  // Replace social links
+  // Replace social links (atomic multi-row insert)
   await db.delete(socialLinks);
-  for (let i = 0; i < data.socials.length; i++) {
+  if (data.socials.length > 0) {
     await db
       .insert(socialLinks)
-      .values({ label: data.socials[i].label, url: data.socials[i].url, sortOrder: i });
+      .values(data.socials.map((s, i) => ({ label: s.label, url: s.url, sortOrder: i })));
   }
 
   // Invalidate browser appearance cache

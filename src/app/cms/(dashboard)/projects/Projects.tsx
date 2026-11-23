@@ -99,9 +99,9 @@ export default function Projects({ initialProjects }: { initialProjects: Project
 
   return (
     <CMSPageLayout
-      eyebrow="Showcase Work"
+      eyebrow="Projects"
       title="Projects Portfolio"
-      description="Curate and feature production software, client deliverables, and open-source packages."
+      description="Featured work, apps, and open-source projects."
       onAction={handleSave}
       actions={
         <button

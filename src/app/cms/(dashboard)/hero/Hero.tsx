@@ -20,22 +20,8 @@ export default function Hero({ initialData }: { initialData: UnifiedPortfolioDat
     secondaryCtaUrl: initialData.hero.secondaryCta.url,
   });
 
-  const [roles, setRoles] = useState<string[]>(
-    initialData.hero.roles?.length
-      ? initialData.hero.roles
-      : ["Software Engineer", "React Developer", "React Native Developer"]
-  );
-
-  const [stats, setStats] = useState(
-    initialData.hero.stats?.length
-      ? initialData.hero.stats
-      : [
-          { value: "6+", label: "Projects" },
-          { value: "1+", label: "Years Exp." },
-          { value: "15+", label: "Technologies" },
-          { value: "∞", label: "Curiosity" },
-        ]
-  );
+  const [roles, setRoles] = useState<string[]>(initialData.hero.roles || []);
+  const [stats, setStats] = useState(initialData.hero.stats || []);
 
   const handleChange = (field: string, val: string) =>
     setForm((prev) => ({ ...prev, [field]: val }));
@@ -60,7 +46,7 @@ export default function Hero({ initialData }: { initialData: UnifiedPortfolioDat
     <CMSPageLayout
       eyebrow="Hero"
       title="Hero Section"
-      description="Headline, cycling roles, intro bio, action buttons, and metrics."
+      description="Headline, cycling roles, intro bio, and metrics."
       onAction={handleSave}
     >
       {/* ── Badges ── */}
