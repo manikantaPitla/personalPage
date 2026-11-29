@@ -6,6 +6,7 @@ import { GithubIcon } from "@/components/ui/SocialIcons";
 import type { ProjectItem } from "@/types/portfolio";
 import RichText from "@/components/ui/RichText";
 import { useState } from "react";
+import { trackEvent } from "@/lib/analytics";
 
 export default function ProjectCard({ project }: { project: ProjectItem }) {
   const [imgError, setImgError] = useState(false);
@@ -63,6 +64,12 @@ export default function ProjectCard({ project }: { project: ProjectItem }) {
               target="_blank"
               rel="noopener noreferrer"
               aria-label={`Live Demo for ${project.title}`}
+              onClick={() =>
+                trackEvent({
+                  name: "project_view_live",
+                  params: { project_title: project.title, url: project.liveUrl },
+                })
+              }
               className="flex items-center justify-center bg-accent hover:bg-accent-hover text-text-inverse px-3 py-2 transition-colors duration-200 no-underline shadow-sm shadow-accent/10"
               id={`project-live-${project.displayNumber}`}
             >
@@ -75,6 +82,12 @@ export default function ProjectCard({ project }: { project: ProjectItem }) {
               target="_blank"
               rel="noopener noreferrer"
               aria-label={`${project.title} GitHub`}
+              onClick={() =>
+                trackEvent({
+                  name: "project_view_code",
+                  params: { project_title: project.title, url: project.githubUrl },
+                })
+              }
               className="flex items-center justify-center px-3 py-2 border border-border-custom hover:border-accent hover:text-accent text-text-muted transition-colors duration-200"
             >
               <GithubIcon size={14} />

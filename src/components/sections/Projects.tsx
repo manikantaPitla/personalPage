@@ -6,6 +6,7 @@ import SectionHeader from "@/components/ui/SectionHeader";
 import ProjectCard from "@/components/ui/ProjectCard";
 import { GithubIcon } from "@/components/ui/SocialIcons";
 import type { ProjectItem } from "@/types/portfolio";
+import { trackEvent } from "@/lib/analytics";
 
 interface ProjectsProps {
   data: ProjectItem[];
@@ -41,6 +42,7 @@ export default function Projects({ data, githubUrl }: ProjectsProps) {
             href={githubUrl}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={() => trackEvent({ name: "projects_github_click" })}
             id="projects-github-cta"
             className="flex-shrink-0 self-start sm:self-end flex items-center gap-2 border border-border-custom hover:border-accent hover:text-accent text-text-muted text-sm font-semibold px-4 py-2.5 transition-colors duration-200 no-underline bg-surface/50"
           >

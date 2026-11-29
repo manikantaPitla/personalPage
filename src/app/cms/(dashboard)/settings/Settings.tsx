@@ -8,7 +8,6 @@ import type { UnifiedPortfolioData, SiteSectionsVisibility } from "@/types/portf
 import {
   Plus,
   Trash2,
-  X,
   Eye,
   EyeOff,
   Sun,
@@ -18,12 +17,10 @@ import {
   ArrowRight,
   Download,
   ExternalLink,
-  Sparkles,
-  Layers,
-  Type,
-  Terminal,
+  ChevronDown,
 } from "lucide-react";
 import ToggleSwitch from "@/components/cms/ToggleSwitch";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/Dialog";
 import { saveSettings } from "../actions";
 
 const SECTION_LABELS: Record<keyof SiteSectionsVisibility, string> = {
@@ -59,58 +56,20 @@ const COLOR_PRESETS = [
   { name: "Titanium Slate", group: "Editorial Prestige", dark: "#94a3b8", light: "#475569" },
 ];
 
-const CURATED_FONT_PAIRINGS = [
-  {
-    name: "Modern Tech",
-    tag: "Default",
-    body: "Space Grotesk",
-    mono: "DM Mono",
-    description: "Bold neo-grotesque display with clean terminal monospace.",
-  },
-  {
-    name: "Hyper Minimal",
-    tag: "Clean",
-    body: "Inter",
-    mono: "JetBrains Mono",
-    description: "Industry-standard UI clarity with precision code ligatures.",
-  },
-  {
-    name: "Product Craft",
-    tag: "Modern SaaS",
-    body: "Plus Jakarta Sans",
-    mono: "Fira Code",
-    description: "Polished geometric sans paired with developer favorite code font.",
-  },
-  {
-    name: "Warm Geometric",
-    tag: "Friendly",
-    body: "DM Sans",
-    mono: "Space Mono",
-    description: "Approachably curved headings with retro typewriter monospace character.",
-  },
-  {
-    name: "Editorial Punch",
-    tag: "Display",
-    body: "Outfit",
-    mono: "JetBrains Mono",
-    description: "High-contrast bold headings balanced with crisp monospace accents.",
-  },
+const BODY_FONT_OPTIONS = [
+  "Space Grotesk",
+  "Inter",
+  "Plus Jakarta Sans",
+  "DM Sans",
+  "Outfit",
+  "Poppins",
 ];
 
-const CURATED_BODY_FONTS = [
-  { name: "Space Grotesk", category: "Neo-Grotesk", glyph: "Ag" },
-  { name: "Inter", category: "High Legibility", glyph: "Aa" },
-  { name: "Plus Jakarta Sans", category: "Geometric Sans", glyph: "Jk" },
-  { name: "DM Sans", category: "Humanist Sans", glyph: "Aa" },
-  { name: "Outfit", category: "Display Sans", glyph: "Of" },
-  { name: "Poppins", category: "Rounded Sans", glyph: "Pp" },
-];
-
-const CURATED_MONO_FONTS = [
-  { name: "DM Mono", category: "Public Default", glyph: "01" },
-  { name: "JetBrains Mono", category: "Dev Favorite", glyph: "</>" },
-  { name: "Fira Code", category: "Modern Coding", glyph: "{;}" },
-  { name: "Space Mono", category: "Retro Tech", glyph: "_#" },
+const MONO_FONT_OPTIONS = [
+  "DM Mono",
+  "JetBrains Mono",
+  "Fira Code",
+  "Space Mono",
 ];
 
 export default function Settings({ initialData }: { initialData: UnifiedPortfolioData }) {
@@ -146,27 +105,11 @@ export default function Settings({ initialData }: { initialData: UnifiedPortfoli
     initialData.config.appearance.defaultTheme === "light" ? "light" : "dark"
   );
   const activePreviewAccent = previewTheme === "dark" ? accentColor : accentColorLight;
+  const [isPreviewOpen, setIsPreviewOpen] = useState(false);
 
   // Typography font selections
   const [selectedBodyFont, setSelectedBodyFont] = useState(initialData.config.appearance.fontBody);
-  const [newBodyFont, setNewBodyFont] = useState("");
-
   const [selectedMonoFont, setSelectedMonoFont] = useState(initialData.config.appearance.fontMono);
-  const [newMonoFont, setNewMonoFont] = useState("");
-
-  const handleAddCustomBodyFont = () => {
-    const trimmed = newBodyFont.trim();
-    if (!trimmed) return;
-    setSelectedBodyFont(trimmed);
-    setNewBodyFont("");
-  };
-
-  const handleAddCustomMonoFont = () => {
-    const trimmed = newMonoFont.trim();
-    if (!trimmed) return;
-    setSelectedMonoFont(trimmed);
-    setNewMonoFont("");
-  };
 
   // Analytics
   const [ga4MeasurementId, setGa4MeasurementId] = useState(
@@ -223,12 +166,6 @@ export default function Settings({ initialData }: { initialData: UnifiedPortfoli
       description="Theme appearance, section visibility, social links, and SEO metadata."
       onAction={handleSave}
     >
-      {/* ── Google Fonts preview link for typography cards ── */}
-      <link
-        rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=DM+Mono&family=DM+Sans:wght@400;600&family=Fira+Code&family=Inter:wght@400;600&family=JetBrains+Mono&family=Outfit:wght@400;600&family=Plus+Jakarta+Sans:wght@400;600&family=Poppins:wght@400;600&family=Space+Grotesk:wght@400;600&family=Space+Mono&display=swap"
-      />
-
       {/* ── Card 1: Theme & Colors ── */}
       <CMSCard
         title="Theme & Colors"
@@ -352,661 +289,435 @@ export default function Settings({ initialData }: { initialData: UnifiedPortfoli
               </div>
             </div>
 
-            {/* Quick Preset Palette Bar */}
-            <div className="pt-3 border-t border-border-custom space-y-4">
+            {/* Curated Color Preset Swatches */}
+            <div className="pt-3 border-t border-border-custom space-y-2.5">
               <div className="flex items-center justify-between">
                 <span className="font-mono text-[10px] font-semibold tracking-widest uppercase text-text-muted">
-                  Curated Design System Palettes
+                  Color Presets
                 </span>
-                <span className="text-[11px] font-mono text-text-muted/60">
-                  Dual-tone: Dark &amp; Light calibrated pairs
+                <span className="text-[11px] text-text-muted">
+                  {COLOR_PRESETS.find(
+                    (p) =>
+                      p.dark.toLowerCase() === accentColor.toLowerCase() &&
+                      p.light.toLowerCase() === accentColorLight.toLowerCase()
+                  )?.name || "Custom Palette"}
                 </span>
               </div>
 
-              {["Vibrant Tech", "Modern Growth", "Editorial Prestige"].map((groupName) => {
-                const groupPresets = COLOR_PRESETS.filter((p) => p.group === groupName);
-                return (
-                  <div key={groupName} className="space-y-1.5">
-                    <span className="text-[11px] font-medium text-text-muted/80 block">
-                      {groupName}
-                    </span>
-                    <div className="flex flex-wrap gap-2">
-                      {groupPresets.map((preset) => {
-                        const isSelected =
-                          accentColor.toLowerCase() === preset.dark.toLowerCase() &&
-                          accentColorLight.toLowerCase() === preset.light.toLowerCase();
-                        return (
-                          <button
-                            key={preset.name}
-                            type="button"
-                            onClick={() => {
-                              setAccentColor(preset.dark);
-                              setAccentColorLight(preset.light);
-                            }}
-                            className={`flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs font-medium transition-all cursor-pointer ${
-                              isSelected
-                                ? "border-accent bg-accent-soft text-accent font-semibold shadow-xs"
-                                : "border-border-custom bg-surface text-text-muted hover:text-foreground hover:border-border-custom/80"
-                            }`}
-                          >
-                            <span
-                              className="w-3.5 h-3.5 rounded-full border border-black/15 shadow-2xs flex-shrink-0"
-                              style={{
-                                background: `linear-gradient(135deg, ${preset.dark} 50%, ${preset.light} 50%)`,
-                              }}
-                            />
-                            <span>{preset.name}</span>
-                            {isSelected && <Check size={12} className="text-accent" />}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                );
-              })}
+              <div className="flex flex-wrap gap-2 items-center">
+                {COLOR_PRESETS.map((preset) => {
+                  const isSelected =
+                    accentColor.toLowerCase() === preset.dark.toLowerCase() &&
+                    accentColorLight.toLowerCase() === preset.light.toLowerCase();
+                  return (
+                    <button
+                      key={preset.name}
+                      type="button"
+                      title={`${preset.name} (${preset.group}) — Dark: ${preset.dark}, Light: ${preset.light}`}
+                      onClick={() => {
+                        setAccentColor(preset.dark);
+                        setAccentColorLight(preset.light);
+                      }}
+                      className={`relative w-7 h-7 rounded-full transition-all cursor-pointer flex items-center justify-center border ${
+                        isSelected
+                          ? "ring-2 ring-accent ring-offset-2 ring-offset-surface scale-110 border-accent"
+                          : "border-black/15 hover:scale-110 opacity-85 hover:opacity-100"
+                      }`}
+                      style={{
+                        background: `linear-gradient(135deg, ${preset.dark} 50%, ${preset.light} 50%)`,
+                      }}
+                    >
+                      {isSelected && <Check size={11} className="text-white drop-shadow-sm" />}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
-            {/* Live Component Preview Strip */}
-            <div className="pt-5 border-t border-border-custom space-y-3">
-              <div className="flex items-center justify-between flex-wrap gap-2">
-                <div className="flex items-center gap-2">
-                  <Sparkles size={14} style={{ color: activePreviewAccent }} />
-                  <span className="font-mono text-[10px] font-semibold tracking-widest uppercase text-text-muted">
-                    Live Component Ecosystem Preview
-                  </span>
-                </div>
-                {/* Preview Theme Mode Toggle */}
-                <div className="inline-flex items-center p-0.5 rounded-lg bg-surface border border-border-custom gap-1">
-                  <button
-                    type="button"
-                    onClick={() => setPreviewTheme("dark")}
-                    className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-semibold transition-all cursor-pointer ${
-                      previewTheme === "dark"
-                        ? "bg-accent text-text-inverse shadow-xs"
-                        : "text-text-muted hover:text-foreground"
-                    }`}
-                  >
-                    <Moon size={11} /> Dark View
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setPreviewTheme("light")}
-                    className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-semibold transition-all cursor-pointer ${
-                      previewTheme === "light"
-                        ? "bg-accent text-text-inverse shadow-xs"
-                        : "text-text-muted hover:text-foreground"
-                    }`}
-                  >
-                    <Sun size={11} /> Light View
-                  </button>
-                </div>
+            {/* Component Preview Trigger */}
+            <div className="pt-4 border-t border-border-custom flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <span className="font-mono text-[10px] font-semibold tracking-widest uppercase text-text-muted block mb-0.5">
+                  Component Preview
+                </span>
+                <p className="text-xs text-text-muted">
+                  Test your accent colors against portfolio buttons, badges, cards, and interactive focus states.
+                </p>
               </div>
-
-              {/* Dynamic Theme Preview Canvas */}
-              <div
-                className="p-5 sm:p-6 rounded-2xl border transition-colors duration-200 space-y-6 shadow-sm"
-                style={{
-                  backgroundColor: previewTheme === "dark" ? "#09090b" : "#fafaf9",
-                  borderColor: previewTheme === "dark" ? "#27272a" : "#e4e4e7",
-                  color: previewTheme === "dark" ? "#fafafa" : "#09090b",
-                }}
+              <button
+                type="button"
+                onClick={() => setIsPreviewOpen(true)}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-border-custom bg-surface hover:bg-surface-elevated text-xs font-semibold text-foreground transition-colors cursor-pointer shadow-xs shrink-0 self-start sm:self-auto"
               >
-                {/* 1. Real Section Header */}
-                <div
-                  className="pb-4 border-b"
-                  style={{ borderColor: previewTheme === "dark" ? "#27272a" : "#e4e4e7" }}
-                >
-                  <div className="flex items-center gap-2 mb-2">
-                    <span
-                      className="h-px w-6 flex-shrink-0"
-                      style={{ backgroundColor: activePreviewAccent }}
-                    />
-                    <span
-                      className="font-mono text-xs font-semibold tracking-widest uppercase"
-                      style={{ color: activePreviewAccent }}
-                    >
-                      Section Header · Featured Work
-                    </span>
-                  </div>
-                  <h3 className="text-xl sm:text-2xl font-bold tracking-tight">
-                    Crafting Resilient Digital Products
-                  </h3>
-                  <p className="text-xs mt-1 opacity-70">
-                    Demonstrating dynamic adaptation to active accent color in {previewTheme} mode.
-                  </p>
-                </div>
-
-                {/* 2. Hero Component Elements (Status Pill & Bracketed Role) */}
-                <div className="flex flex-wrap items-center gap-4">
-                  <span
-                    className="font-mono inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border"
-                    style={{
-                      backgroundColor: `${activePreviewAccent}18`,
-                      borderColor: `${activePreviewAccent}35`,
-                      color: activePreviewAccent,
-                    }}
-                  >
-                    <span
-                      className="w-1.5 h-1.5 rounded-full animate-pulse"
-                      style={{ backgroundColor: activePreviewAccent }}
-                    />
-                    Available for Work
-                  </span>
-
-                  <div className="flex items-center gap-2 font-mono text-xs">
-                    <span className="text-base font-bold" style={{ color: activePreviewAccent }}>
-                      [
-                    </span>
-                    <span className="font-semibold">Full Stack Engineer</span>
-                    <span className="text-base font-bold" style={{ color: activePreviewAccent }}>
-                      ]
-                    </span>
-                  </div>
-
-                  <span
-                    className="font-mono text-xs font-semibold underline decoration-2 underline-offset-4 cursor-pointer inline-flex items-center gap-1"
-                    style={{ color: activePreviewAccent }}
-                  >
-                    <span>manikantapitla.in</span>
-                    <ExternalLink size={12} />
-                  </span>
-                </div>
-
-                {/* 3. Primary & Secondary CTA Buttons */}
-                <div className="flex flex-wrap items-center gap-3">
-                  <button
-                    type="button"
-                    className="inline-flex items-center gap-2 text-xs font-semibold px-4 py-2.5 text-white shadow-xs transition-transform active:scale-95 cursor-pointer"
-                    style={{
-                      backgroundColor: activePreviewAccent,
-                      boxShadow: `0 4px 14px ${activePreviewAccent}35`,
-                    }}
-                  >
-                    <span>Explore Projects</span>
-                    <ArrowRight size={13} />
-                  </button>
-
-                  <button
-                    type="button"
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold px-4 py-2.5 border transition-colors cursor-pointer"
-                    style={{
-                      borderColor: `${activePreviewAccent}50`,
-                      color: activePreviewAccent,
-                      backgroundColor: `${activePreviewAccent}08`,
-                    }}
-                  >
-                    <Download size={13} />
-                    <span>Download CV</span>
-                  </button>
-                </div>
-
-                {/* 4. Real Experience Timeline Node */}
-                <div
-                  className="p-4 rounded-xl border relative"
-                  style={{
-                    borderColor: previewTheme === "dark" ? "#27272a" : "#e4e4e7",
-                    backgroundColor: previewTheme === "dark" ? "#141416" : "#ffffff",
-                  }}
-                >
-                  <div className="relative pl-6">
-                    {/* Timeline line */}
-                    <div
-                      className="absolute left-[5px] top-2 bottom-0 w-px"
-                      style={{
-                        background: `linear-gradient(to bottom, ${activePreviewAccent}, ${activePreviewAccent}10)`,
-                      }}
-                    />
-                    {/* Glowing Dot */}
-                    <div
-                      className="absolute left-0 top-1.5 w-3 h-3 rounded-full border-2"
-                      style={{
-                        borderColor: activePreviewAccent,
-                        backgroundColor: previewTheme === "dark" ? "#141416" : "#ffffff",
-                        boxShadow: `0 0 10px ${activePreviewAccent}50`,
-                      }}
-                    />
-                    <div className="flex items-center gap-2">
-                      <span
-                        className="font-mono text-xs font-bold uppercase tracking-wider"
-                        style={{ color: activePreviewAccent }}
-                      >
-                        2024 — Present
-                      </span>
-                      <span className="text-xs opacity-40">·</span>
-                      <span className="text-xs font-bold">Senior Software Engineer</span>
-                    </div>
-                    <p
-                      className="text-xs font-medium mt-0.5"
-                      style={{ color: activePreviewAccent }}
-                    >
-                      Product Engineering &amp; Platform Architecture
-                    </p>
-                  </div>
-                </div>
-
-                {/* 5. Real Project Card Teaser & Interactive Input */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {/* Project Card */}
-                  <div
-                    className="p-4 rounded-xl border transition-all"
-                    style={{
-                      borderColor: `${activePreviewAccent}35`,
-                      backgroundColor: previewTheme === "dark" ? "#141416" : "#ffffff",
-                      boxShadow: `0 4px 18px ${activePreviewAccent}10`,
-                    }}
-                  >
-                    <div className="flex items-start justify-between gap-2 mb-1.5">
-                      <span
-                        className="font-mono text-[10px] font-bold tracking-wider"
-                        style={{ color: activePreviewAccent }}
-                      >
-                        #01 · FULL STACK
-                      </span>
-                      <span
-                        className="font-mono text-[10px] font-semibold px-2 py-0.5 rounded border"
-                        style={{
-                          backgroundColor: `${activePreviewAccent}15`,
-                          color: activePreviewAccent,
-                          borderColor: `${activePreviewAccent}30`,
-                        }}
-                      >
-                        2025
-                      </span>
-                    </div>
-                    <h5 className="text-sm font-bold mb-1">Portfolio &amp; Headless CMS</h5>
-                    <p className="text-xs opacity-75 mb-3 line-clamp-2">
-                      Next.js 16 App Router platform with Neon PostgreSQL, Turbopack, and Tailwind.
-                    </p>
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      {["Next.js", "TypeScript", "Drizzle", "Tailwind"].map((tech) => (
-                        <span
-                          key={tech}
-                          className="font-mono text-[10px] px-2 py-0.5 rounded border"
-                          style={{
-                            borderColor: previewTheme === "dark" ? "#27272a" : "#e4e4e7",
-                            backgroundColor: previewTheme === "dark" ? "#18181b" : "#f4f4f5",
-                          }}
-                        >
-                          {tech}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Contact Input Focus Demo */}
-                  <div
-                    className="p-4 rounded-xl border flex flex-col justify-between"
-                    style={{
-                      borderColor: previewTheme === "dark" ? "#27272a" : "#e4e4e7",
-                      backgroundColor: previewTheme === "dark" ? "#141416" : "#ffffff",
-                    }}
-                  >
-                    <div>
-                      <span className="font-mono text-[10px] font-semibold uppercase tracking-wider block mb-1 text-text-muted">
-                        Form Focus State
-                      </span>
-                      <p className="text-xs font-medium mb-3">
-                        Accent outline and submit button interaction
-                      </p>
-                      <div className="relative">
-                        <input
-                          type="text"
-                          readOnly
-                          value="visitor@portfolio.com"
-                          className="w-full text-xs font-mono px-3 py-2 rounded-lg border outline-none"
-                          style={{
-                            borderColor: activePreviewAccent,
-                            backgroundColor: previewTheme === "dark" ? "#18181b" : "#fbfbfa",
-                            boxShadow: `0 0 0 2px ${activePreviewAccent}25`,
-                          }}
-                        />
-                      </div>
-                    </div>
-                    <button
-                      type="button"
-                      className="mt-3 w-full py-2 text-xs font-semibold text-white rounded-lg shadow-xs"
-                      style={{ backgroundColor: activePreviewAccent }}
-                    >
-                      Send Message
-                    </button>
-                  </div>
-                </div>
-              </div>
+                <Eye size={13} className="text-accent" />
+                <span>View Preview</span>
+              </button>
             </div>
           </div>
         </div>
       </CMSCard>
 
-      {/* ── Card 2: Typography ── */}
-      <CMSCard
-        title="Typography"
-        description="Display headings, body typography, and monospace code styling across your public portfolio."
-      >
-        <div className="space-y-6">
-          {/* 1. Curated Font Pairings */}
-          <div>
-            <div className="flex items-center justify-between mb-2">
-              <label className="font-mono text-[10px] font-semibold tracking-widest uppercase text-text-muted">
-                Curated Font Pairings
-              </label>
-              <span className="text-[11px] text-text-muted font-mono">1-Click Combinations</span>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
-              {CURATED_FONT_PAIRINGS.map((pairing) => {
-                const isActive =
-                  selectedBodyFont.toLowerCase() === pairing.body.toLowerCase() &&
-                  selectedMonoFont.toLowerCase() === pairing.mono.toLowerCase();
-                return (
-                  <button
-                    key={pairing.name}
-                    type="button"
-                    onClick={() => {
-                      setSelectedBodyFont(pairing.body);
-                      setSelectedMonoFont(pairing.mono);
-                    }}
-                    className={`text-left p-3 rounded-xl border transition-all cursor-pointer flex flex-col justify-between ${
-                      isActive
-                        ? "border-accent bg-accent/10 shadow-xs ring-1 ring-accent/30"
-                        : "border-border-custom bg-surface hover:border-border-custom/80 hover:bg-surface-elevated"
-                    }`}
-                  >
-                    <div>
-                      <div className="flex items-center justify-between gap-1 mb-1">
-                        <span className="text-xs font-bold text-foreground truncate">
-                          {pairing.name}
-                        </span>
-                        {isActive && <Check size={13} className="text-accent shrink-0" />}
-                      </div>
-                      <div className="flex flex-wrap gap-1 mb-2">
-                        <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-surface border border-border-custom text-foreground">
-                          {pairing.body}
-                        </span>
-                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-surface border border-border-custom text-text-muted">
-                          {pairing.mono}
-                        </span>
-                      </div>
-                    </div>
-                    <span className="text-[10px] text-text-muted line-clamp-2">
-                      {pairing.description}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+      {/* ── Theme Component Preview Modal ── */}
+      <Dialog open={isPreviewOpen} onOpenChange={setIsPreviewOpen}>
+        <DialogContent
+          className="sm:max-w-3xl max-h-[90vh] overflow-y-auto p-5 sm:p-6"
+          aria-describedby={undefined}
+        >
+          <DialogHeader className="pb-3 border-b border-border-custom">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pr-6">
+              <div>
+                <DialogTitle className="text-base font-bold text-foreground">
+                  Theme Component Preview
+                </DialogTitle>
+                <p className="text-xs text-text-muted mt-0.5">
+                  Live simulation of accent colors in {previewTheme} mode.
+                </p>
+              </div>
 
-          {/* 2. Independent Font Customization */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t border-border-custom">
-            {/* Primary Body & Heading Font */}
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <div>
-                  <div className="flex items-center gap-1.5">
-                    <Type size={13} className="text-accent" />
-                    <label className="font-mono text-[10px] font-semibold tracking-widest uppercase text-text-muted">
-                      Display &amp; Body Font
-                    </label>
-                  </div>
-                  <p className="text-xs text-text-muted mt-0.5">
-                    Headings, navigation, buttons, and content
-                  </p>
-                </div>
-                <span className="text-xs font-semibold px-2 py-0.5 rounded bg-surface border border-border-custom text-foreground">
-                  {selectedBodyFont}
+              {/* Preview Theme Mode Toggle */}
+              <div className="inline-flex items-center p-0.5 rounded-lg bg-surface border border-border-custom gap-1 self-start sm:self-auto">
+                <button
+                  type="button"
+                  onClick={() => setPreviewTheme("dark")}
+                  className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-semibold transition-all cursor-pointer ${
+                    previewTheme === "dark"
+                      ? "bg-accent text-text-inverse shadow-xs"
+                      : "text-text-muted hover:text-foreground"
+                  }`}
+                >
+                  <Moon size={11} /> Dark View
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPreviewTheme("light")}
+                  className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-semibold transition-all cursor-pointer ${
+                    previewTheme === "light"
+                      ? "bg-accent text-text-inverse shadow-xs"
+                      : "text-text-muted hover:text-foreground"
+                  }`}
+                >
+                  <Sun size={11} /> Light View
+                </button>
+              </div>
+            </div>
+          </DialogHeader>
+
+          {/* Dynamic Theme Preview Canvas */}
+          <div
+            className="p-5 sm:p-6 rounded-2xl border transition-colors duration-200 space-y-6 shadow-sm mt-3"
+            style={{
+              backgroundColor: previewTheme === "dark" ? "#09090b" : "#fafaf9",
+              borderColor: previewTheme === "dark" ? "#27272a" : "#e4e4e7",
+              color: previewTheme === "dark" ? "#fafafa" : "#09090b",
+            }}
+          >
+            {/* 1. Real Section Header */}
+            <div
+              className="pb-4 border-b"
+              style={{ borderColor: previewTheme === "dark" ? "#27272a" : "#e4e4e7" }}
+            >
+              <div className="flex items-center gap-2 mb-2">
+                <span
+                  className="h-px w-6 flex-shrink-0"
+                  style={{ backgroundColor: activePreviewAccent }}
+                />
+                <span
+                  className="font-mono text-xs font-semibold tracking-widest uppercase"
+                  style={{ color: activePreviewAccent }}
+                >
+                  Section Header · Featured Work
+                </span>
+              </div>
+              <h3 className="text-xl sm:text-2xl font-bold tracking-tight">
+                Crafting Resilient Digital Products
+              </h3>
+              <p className="text-xs mt-1 opacity-70">
+                Demonstrating dynamic adaptation to active accent color in {previewTheme} mode.
+              </p>
+            </div>
+
+            {/* 2. Hero Component Elements (Status Pill & Bracketed Role) */}
+            <div className="flex flex-wrap items-center gap-4">
+              <span
+                className="font-mono inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border"
+                style={{
+                  backgroundColor: `${activePreviewAccent}18`,
+                  borderColor: `${activePreviewAccent}35`,
+                  color: activePreviewAccent,
+                }}
+              >
+                <span
+                  className="w-1.5 h-1.5 rounded-full animate-pulse"
+                  style={{ backgroundColor: activePreviewAccent }}
+                />
+                Available for Work
+              </span>
+
+              <div className="flex items-center gap-2 font-mono text-xs">
+                <span className="text-base font-bold" style={{ color: activePreviewAccent }}>
+                  [
+                </span>
+                <span className="font-semibold">Full Stack Engineer</span>
+                <span className="text-base font-bold" style={{ color: activePreviewAccent }}>
+                  ]
                 </span>
               </div>
 
-              {/* Visual Body Font Cards */}
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                {CURATED_BODY_FONTS.map((font) => {
-                  const isSelected = selectedBodyFont.toLowerCase() === font.name.toLowerCase();
-                  return (
-                    <button
-                      key={font.name}
-                      type="button"
-                      onClick={() => setSelectedBodyFont(font.name)}
-                      className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between ${
-                        isSelected
-                          ? "border-accent bg-accent/10 shadow-xs ring-1 ring-accent/30"
-                          : "border-border-custom bg-surface hover:border-border-custom/80 hover:bg-surface-elevated"
-                      }`}
+              <span
+                className="font-mono text-xs font-semibold underline decoration-2 underline-offset-4 cursor-pointer inline-flex items-center gap-1"
+                style={{ color: activePreviewAccent }}
+              >
+                <span>manikantapitla.in</span>
+                <ExternalLink size={12} />
+              </span>
+            </div>
+
+            {/* 3. Primary & Secondary CTA Buttons */}
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                className="inline-flex items-center gap-2 text-xs font-semibold px-4 py-2.5 text-white shadow-xs transition-transform active:scale-95 cursor-pointer"
+                style={{
+                  backgroundColor: activePreviewAccent,
+                  boxShadow: `0 4px 14px ${activePreviewAccent}35`,
+                }}
+              >
+                <span>Explore Projects</span>
+                <ArrowRight size={13} />
+              </button>
+
+              <button
+                type="button"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold px-4 py-2.5 border transition-colors cursor-pointer"
+                style={{
+                  borderColor: `${activePreviewAccent}50`,
+                  color: activePreviewAccent,
+                  backgroundColor: `${activePreviewAccent}08`,
+                }}
+              >
+                <Download size={13} />
+                <span>Download CV</span>
+              </button>
+            </div>
+
+            {/* 4. Real Experience Timeline Node */}
+            <div
+              className="p-4 rounded-xl border relative"
+              style={{
+                borderColor: previewTheme === "dark" ? "#27272a" : "#e4e4e7",
+                backgroundColor: previewTheme === "dark" ? "#141416" : "#ffffff",
+              }}
+            >
+              <div className="relative pl-6">
+                <div
+                  className="absolute left-[5px] top-2 bottom-0 w-px"
+                  style={{
+                    background: `linear-gradient(to bottom, ${activePreviewAccent}, ${activePreviewAccent}10)`,
+                  }}
+                />
+                <div
+                  className="absolute left-0 top-1.5 w-3 h-3 rounded-full border-2"
+                  style={{
+                    borderColor: activePreviewAccent,
+                    backgroundColor: previewTheme === "dark" ? "#141416" : "#ffffff",
+                    boxShadow: `0 0 10px ${activePreviewAccent}50`,
+                  }}
+                />
+                <div className="flex items-center gap-2">
+                  <span
+                    className="font-mono text-xs font-bold uppercase tracking-wider"
+                    style={{ color: activePreviewAccent }}
+                  >
+                    2024 — Present
+                  </span>
+                  <span className="text-xs opacity-40">·</span>
+                  <span className="text-xs font-bold">Senior Software Engineer</span>
+                </div>
+                <p
+                  className="text-xs font-medium mt-0.5"
+                  style={{ color: activePreviewAccent }}
+                >
+                  Product Engineering &amp; Platform Architecture
+                </p>
+              </div>
+            </div>
+
+            {/* 5. Real Project Card Teaser & Interactive Input */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {/* Project Card */}
+              <div
+                className="p-4 rounded-xl border transition-all"
+                style={{
+                  borderColor: `${activePreviewAccent}35`,
+                  backgroundColor: previewTheme === "dark" ? "#141416" : "#ffffff",
+                  boxShadow: `0 4px 18px ${activePreviewAccent}10`,
+                }}
+              >
+                <div className="flex items-start justify-between gap-2 mb-1.5">
+                  <span
+                    className="font-mono text-[10px] font-bold tracking-wider"
+                    style={{ color: activePreviewAccent }}
+                  >
+                    #01 · FULL STACK
+                  </span>
+                  <span
+                    className="font-mono text-[10px] font-semibold px-2 py-0.5 rounded border"
+                    style={{
+                      backgroundColor: `${activePreviewAccent}15`,
+                      color: activePreviewAccent,
+                      borderColor: `${activePreviewAccent}30`,
+                    }}
+                  >
+                    2025
+                  </span>
+                </div>
+                <h5 className="text-sm font-bold mb-1">Portfolio &amp; Headless CMS</h5>
+                <p className="text-xs opacity-75 mb-3 line-clamp-2">
+                  Next.js 16 App Router platform with Neon PostgreSQL, Turbopack, and Tailwind.
+                </p>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {["Next.js", "TypeScript", "Drizzle", "Tailwind"].map((tech) => (
+                    <span
+                      key={tech}
+                      className="font-mono text-[10px] px-2 py-0.5 rounded border"
+                      style={{
+                        borderColor: previewTheme === "dark" ? "#27272a" : "#e4e4e7",
+                        backgroundColor: previewTheme === "dark" ? "#18181b" : "#f4f4f5",
+                      }}
                     >
-                      <div className="flex items-start justify-between">
-                        <span
-                          className="text-lg font-bold leading-none mb-1 text-foreground"
-                          style={{ fontFamily: font.name }}
-                        >
-                          {font.glyph}
-                        </span>
-                        {isSelected && <Check size={12} className="text-accent shrink-0" />}
-                      </div>
-                      <div>
-                        <span className="text-xs font-semibold block text-foreground truncate">
-                          {font.name}
-                        </span>
-                        <span className="font-mono text-[9px] text-text-muted">
-                          {font.category}
-                        </span>
-                      </div>
-                    </button>
-                  );
-                })}
+                      {tech}
+                    </span>
+                  ))}
+                </div>
               </div>
 
-              {/* Custom Body Font Input */}
-              <div className="flex gap-2 pt-1">
-                <input
-                  type="text"
-                  placeholder="Custom Google Font (e.g. Roboto)..."
-                  value={newBodyFont}
-                  onChange={(e) => setNewBodyFont(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") {
-                      e.preventDefault();
-                      handleAddCustomBodyFont();
-                    }
-                  }}
-                  className="flex-1 bg-surface border border-border-custom rounded-lg px-3 py-1.5 text-xs text-foreground placeholder:text-text-muted/50 focus:outline-none focus:border-accent"
-                />
+              {/* Contact Input Focus Demo */}
+              <div
+                className="p-4 rounded-xl border flex flex-col justify-between"
+                style={{
+                  borderColor: previewTheme === "dark" ? "#27272a" : "#e4e4e7",
+                  backgroundColor: previewTheme === "dark" ? "#141416" : "#ffffff",
+                }}
+              >
+                <div>
+                  <span className="font-mono text-[10px] font-semibold uppercase tracking-wider block mb-1 text-text-muted">
+                    Form Focus State
+                  </span>
+                  <p className="text-xs font-medium mb-3">
+                    Accent outline and submit button interaction
+                  </p>
+                  <div className="relative">
+                    <input
+                      type="text"
+                      readOnly
+                      value="visitor@portfolio.com"
+                      className="w-full text-xs font-mono px-3 py-2 rounded-lg border outline-none"
+                      style={{
+                        borderColor: activePreviewAccent,
+                        backgroundColor: previewTheme === "dark" ? "#18181b" : "#fbfbfa",
+                        boxShadow: `0 0 0 2px ${activePreviewAccent}25`,
+                      }}
+                    />
+                  </div>
+                </div>
                 <button
                   type="button"
-                  onClick={handleAddCustomBodyFont}
-                  disabled={!newBodyFont.trim()}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-accent text-text-inverse text-xs font-semibold hover:bg-accent-hover disabled:opacity-50 transition-colors cursor-pointer"
+                  className="mt-3 w-full py-2 text-xs font-semibold text-white rounded-lg shadow-xs"
+                  style={{ backgroundColor: activePreviewAccent }}
                 >
-                  <Plus size={13} /> Apply
+                  Send Message
                 </button>
+              </div>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* ── Card 2: Typography ── */}
+      <CMSCard
+        title="Typography"
+        description="Select the primary display font and monospace code font for your public portfolio."
+      >
+        <div className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            {/* Display & Body Font */}
+            <div>
+              <label className="font-mono text-[10px] font-semibold tracking-widest uppercase text-text-muted block mb-1.5">
+                Display &amp; Body Font
+              </label>
+              <p className="text-xs text-text-muted mb-2">
+                Headings, body copy, and navigation
+              </p>
+              <div className="relative">
+                <select
+                  value={selectedBodyFont}
+                  onChange={(e) => setSelectedBodyFont(e.target.value)}
+                  className="w-full bg-surface border border-border-custom rounded-lg px-3.5 py-2.5 text-xs text-foreground focus:outline-none focus:border-accent transition-colors cursor-pointer appearance-none pr-8"
+                >
+                  {!BODY_FONT_OPTIONS.includes(selectedBodyFont) && (
+                    <option value={selectedBodyFont}>{selectedBodyFont} (Custom)</option>
+                  )}
+                  {BODY_FONT_OPTIONS.map((font) => (
+                    <option key={font} value={font}>
+                      {font} {font === "Space Grotesk" ? "(Default)" : ""}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown
+                  size={14}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-text-muted pointer-events-none"
+                />
               </div>
             </div>
 
             {/* Monospace Code Font */}
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <div>
-                  <div className="flex items-center gap-1.5">
-                    <Terminal size={13} className="text-accent" />
-                    <label className="font-mono text-[10px] font-semibold tracking-widest uppercase text-text-muted">
-                      Monospace &amp; Code Font
-                    </label>
-                  </div>
-                  <p className="text-xs text-text-muted mt-0.5">
-                    Terminal nodes, badges, metrics, and code
-                  </p>
-                </div>
-                <span className="text-xs font-mono font-semibold px-2 py-0.5 rounded bg-surface border border-border-custom text-foreground">
-                  {selectedMonoFont}
-                </span>
-              </div>
-
-              {/* Visual Mono Font Cards */}
-              <div className="grid grid-cols-2 gap-2">
-                {CURATED_MONO_FONTS.map((font) => {
-                  const isSelected = selectedMonoFont.toLowerCase() === font.name.toLowerCase();
-                  return (
-                    <button
-                      key={font.name}
-                      type="button"
-                      onClick={() => setSelectedMonoFont(font.name)}
-                      className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between ${
-                        isSelected
-                          ? "border-accent bg-accent/10 shadow-xs ring-1 ring-accent/30"
-                          : "border-border-custom bg-surface hover:border-border-custom/80 hover:bg-surface-elevated"
-                      }`}
-                    >
-                      <div className="flex items-start justify-between">
-                        <span
-                          className="text-base font-mono font-bold leading-none mb-1 text-foreground"
-                          style={{ fontFamily: font.name }}
-                        >
-                          {font.glyph}
-                        </span>
-                        {isSelected && <Check size={12} className="text-accent shrink-0" />}
-                      </div>
-                      <div>
-                        <span className="text-xs font-mono font-semibold block text-foreground truncate">
-                          {font.name}
-                        </span>
-                        <span className="font-mono text-[9px] text-text-muted">
-                          {font.category}
-                        </span>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Custom Mono Font Input */}
-              <div className="flex gap-2 pt-1">
-                <input
-                  type="text"
-                  placeholder="Custom mono font (e.g. Source Code Pro)..."
-                  value={newMonoFont}
-                  onChange={(e) => setNewMonoFont(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") {
-                      e.preventDefault();
-                      handleAddCustomMonoFont();
-                    }
-                  }}
-                  className="flex-1 bg-surface border border-border-custom rounded-lg px-3 py-1.5 text-xs font-mono text-foreground placeholder:text-text-muted/50 focus:outline-none focus:border-accent"
-                />
-                <button
-                  type="button"
-                  onClick={handleAddCustomMonoFont}
-                  disabled={!newMonoFont.trim()}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-accent text-text-inverse text-xs font-semibold hover:bg-accent-hover disabled:opacity-50 transition-colors cursor-pointer"
+            <div>
+              <label className="font-mono text-[10px] font-semibold tracking-widest uppercase text-text-muted block mb-1.5">
+                Monospace &amp; Code Font
+              </label>
+              <p className="text-xs text-text-muted mb-2">
+                Code blocks, metric badges, and terminal tags
+              </p>
+              <div className="relative">
+                <select
+                  value={selectedMonoFont}
+                  onChange={(e) => setSelectedMonoFont(e.target.value)}
+                  className="w-full bg-surface border border-border-custom rounded-lg px-3.5 py-2.5 text-xs text-foreground focus:outline-none focus:border-accent transition-colors cursor-pointer appearance-none pr-8 font-mono"
                 >
-                  <Plus size={13} /> Apply
-                </button>
+                  {!MONO_FONT_OPTIONS.includes(selectedMonoFont) && (
+                    <option value={selectedMonoFont}>{selectedMonoFont} (Custom)</option>
+                  )}
+                  {MONO_FONT_OPTIONS.map((font) => (
+                    <option key={font} value={font}>
+                      {font} {font === "DM Mono" ? "(Default)" : ""}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown
+                  size={14}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-text-muted pointer-events-none"
+                />
               </div>
             </div>
           </div>
 
-          {/* 3. Live Public Portfolio Typographic Specimen */}
-          <div className="p-4 sm:p-5 rounded-xl border border-border-custom bg-surface-elevated/40 space-y-4 pt-4 border-t border-border-custom">
-            <div className="flex items-center justify-between pb-3 border-b border-border-custom/60 flex-wrap gap-2">
-              <div className="flex items-center gap-2">
-                <span className="font-mono text-[10px] font-semibold tracking-widest uppercase text-text-muted">
-                  Live Typographic Hierarchy
-                </span>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-accent/10 text-accent font-semibold border border-accent/20">
-                  {selectedBodyFont} + {selectedMonoFont}
-                </span>
-              </div>
-              <span className="text-[11px] text-text-muted hidden sm:inline">
-                Real-time portfolio layout preview
-              </span>
-            </div>
-
-            {/* Public Section Tag & Headline Hierarchy */}
-            <div className="space-y-2">
-              <div className="flex items-center gap-2">
-                <span
-                  className="font-mono text-xs font-semibold px-2 py-0.5 rounded border"
-                  style={{
-                    fontFamily: selectedMonoFont,
-                    color: activePreviewAccent,
-                    backgroundColor: `${activePreviewAccent}15`,
-                    borderColor: `${activePreviewAccent}30`,
-                  }}
-                >
-                  // 01. ARCHITECTURE &amp; SYSTEMS
-                </span>
-                <span className="text-xs text-text-muted">· Public Heading Scale</span>
-              </div>
-              <h3
-                className="text-xl sm:text-2xl font-bold tracking-tight text-foreground"
+          {/* Minimal 1-Line Specimen Preview */}
+          <div className="pt-3 border-t border-border-custom flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="font-mono text-[10px] uppercase text-text-muted shrink-0">Sample:</span>
+              <span
+                className="text-foreground font-semibold truncate"
                 style={{ fontFamily: selectedBodyFont }}
               >
                 Engineering resilient web systems &amp; elegant user interfaces.
-              </h3>
-              <p
-                className="text-xs sm:text-sm text-text-muted leading-relaxed max-w-2xl"
-                style={{ fontFamily: selectedBodyFont }}
-              >
-                Specialized in full-stack architecture, distributed data pipelines, and reactive
-                interfaces. Balancing robust backend infrastructure with pixel-perfect design craft.
-              </p>
+              </span>
             </div>
-
-            {/* Public Code Terminal Showcase */}
-            <div
-              className="p-3.5 rounded-xl border border-border-custom bg-surface font-mono text-xs overflow-x-auto shadow-inner"
+            <span
+              className="font-mono text-[11px] text-accent px-2 py-0.5 rounded bg-accent/10 border border-accent/20 shrink-0 self-start sm:self-auto"
               style={{ fontFamily: selectedMonoFont }}
             >
-              <div className="flex items-center justify-between text-[11px] text-text-muted pb-2 mb-2 border-b border-border-custom/60">
-                <div className="flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-full bg-red-500/80 inline-block" />
-                  <span className="w-2.5 h-2.5 rounded-full bg-yellow-500/80 inline-block" />
-                  <span className="w-2.5 h-2.5 rounded-full bg-green-500/80 inline-block" />
-                  <span className="ml-2 font-mono text-[10px]">portfolio.config.ts</span>
-                </div>
-                <span className="text-[10px] text-accent font-semibold">TypeScript</span>
-              </div>
-              <pre className="text-text-muted leading-relaxed">
-                <span className="text-accent font-semibold">export const</span>{" "}
-                <span className="text-foreground font-bold">engineer</span> = &#123;{"\n"}
-                {"  "}name: <span className="text-emerald-400">&quot;Manikanta Pitla&quot;</span>,
-                {"\n"}
-                {"  "}role:{" "}
-                <span className="text-emerald-400">&quot;Senior Full-Stack Developer&quot;</span>,
-                {"\n"}
-                {"  "}stack: [<span className="text-sky-400">&quot;Next.js&quot;</span>,{" "}
-                <span className="text-sky-400">&quot;TypeScript&quot;</span>,{" "}
-                <span className="text-sky-400">&quot;PostgreSQL&quot;</span>,{" "}
-                <span className="text-sky-400">&quot;Tailwind&quot;</span>],{"\n"}
-                {"  "}status:{" "}
-                <span className="text-accent font-medium">&quot;Active &amp; Available&quot;</span>
-                {"\n"}
-                &#125;;
-              </pre>
-            </div>
-
-            {/* Character Anatomy Scale Ruler */}
-            <div className="pt-3 border-t border-border-custom/60 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] text-text-muted">
-              <div className="flex items-center gap-3">
-                <span className="font-mono text-[10px] uppercase tracking-wider text-text-muted">
-                  Glyphs
-                </span>
-                <span
-                  className="tracking-widest font-medium text-foreground/80"
-                  style={{ fontFamily: selectedBodyFont }}
-                >
-                  Aa Bb Gg Rr 0123456789
-                </span>
-              </div>
-              <div className="flex items-center gap-3">
-                <span className="font-mono text-[10px] uppercase tracking-wider text-text-muted">
-                  Mono Code
-                </span>
-                <span
-                  className="font-mono tracking-widest text-foreground/80"
-                  style={{ fontFamily: selectedMonoFont }}
-                >
-                  &#123;&lt;/&gt;&#125; $ = &gt; 0x1F
-                </span>
-              </div>
-            </div>
+              const stack = [&quot;Next.js&quot;, &quot;TS&quot;];
+            </span>
           </div>
         </div>
       </CMSCard>

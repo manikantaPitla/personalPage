@@ -119,7 +119,13 @@ const settingsSchema = z.object({
     defaultTheme: z.string(),
   }),
   analytics: z.object({
-    ga4MeasurementId: z.string(),
+    ga4MeasurementId: z
+      .string()
+      .trim()
+      .refine(
+        (val) => !val || /^G-[A-Z0-9]+$/i.test(val),
+        "Measurement ID must be in the format G-XXXXXXXXXX or left empty"
+      ),
     analyticsEnabled: z.boolean(),
   }),
 });

@@ -5,6 +5,7 @@ import { motion, useInView, AnimatePresence } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import { SOCIAL_ICON_MAP } from "@/components/ui/SocialIcons";
 import type { UnifiedPortfolioData, SocialLink } from "@/types/portfolio";
+import { trackEvent } from "@/lib/analytics";
 
 const AnimatedCheck = () => (
   <motion.svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52" className="w-12 h-12">
@@ -120,6 +121,7 @@ export default function Contact({ data, socials }: ContactProps) {
       const result = await response.json();
 
       if (response.ok && result.ok) {
+        trackEvent({ name: "contact_form_submit", params: { method: "web3forms" } });
         setStatus({
           type: "success",
           message: "Message sent successfully.\nI'll get back to you soon.",
@@ -178,6 +180,12 @@ export default function Contact({ data, socials }: ContactProps) {
                     href={href}
                     target="_blank"
                     rel="noopener noreferrer"
+                    onClick={() =>
+                      trackEvent({
+                        name: "social_click",
+                        params: { platform: label, url: href, location: "contact" },
+                      })
+                    }
                     className="flex items-center gap-2 text-text-muted hover:text-foreground text-sm font-medium transition-colors duration-200 no-underline group"
                   >
                     <Icon
