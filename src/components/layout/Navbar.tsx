@@ -7,6 +7,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { NAV_ITEMS } from "@/data/navigation";
 import type { SiteSectionsVisibility } from "@/types/portfolio";
 import ThemeToggle from "@/components/ui/ThemeToggle";
+import { trackEvent } from "@/lib/analytics";
 
 interface NavbarProps {
   name: string;
@@ -29,13 +30,17 @@ export default function Navbar({ name, navCtaLabel, sections }: NavbarProps) {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const scrollTo = (href: string) => {
+  const scrollTo = (href: string, label?: string) => {
+    if (label) {
+      trackEvent({ name: "nav_link_click", params: { section: label } });
+    }
     setMenuOpen(false);
     document.querySelector(href)?.scrollIntoView({ behavior: "smooth" });
   };
 
   const handleLetsTalkClick = (e: React.MouseEvent) => {
     e.preventDefault();
+    trackEvent({ name: "nav_cta_click", params: { label: navCtaLabel } });
     setMenuOpen(false);
     const targetElement =
       document.getElementById("contact-form") || document.getElementById("contact");
@@ -98,7 +103,7 @@ export default function Navbar({ name, navCtaLabel, sections }: NavbarProps) {
                 href={item.href}
                 onClick={(e) => {
                   e.preventDefault();
-                  scrollTo(item.href);
+                  scrollTo(item.href, item.label);
                 }}
                 className="text-text-muted hover:text-foreground text-sm font-medium px-3 py-2 hover:bg-foreground/5 transition-colors duration-200 no-underline"
               >
@@ -154,7 +159,7 @@ export default function Navbar({ name, navCtaLabel, sections }: NavbarProps) {
                     href={item.href}
                     onClick={(e) => {
                       e.preventDefault();
-                      scrollTo(item.href);
+                      scrollTo(item.href, item.label);
                     }}
                     className="text-base font-medium text-text-muted hover:text-accent hover:bg-foreground/5 transition-all duration-200 py-3 px-4 flex items-center justify-between group no-underline"
                   >

@@ -1,4 +1,7 @@
+"use client";
+
 import RichText from "@/components/ui/RichText";
+import { trackEvent } from "@/lib/analytics";
 
 export type TimelineEntry = {
   year: string;
@@ -44,6 +47,12 @@ export default function Timeline({ items }: { items: TimelineEntry[] }) {
                     href={link.url}
                     target="_blank"
                     rel="noopener noreferrer"
+                    onClick={() =>
+                      trackEvent({
+                        name: "experience_link_click",
+                        params: { title: item.title, organization: item.subtitle, url: link.url },
+                      })
+                    }
                     className="inline-flex items-center gap-1.5 text-sm font-medium text-accent hover:text-accent-hover transition-colors duration-200 no-underline"
                   >
                     {link.label}

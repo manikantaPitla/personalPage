@@ -8,6 +8,7 @@ import type { UnifiedPortfolioData } from "@/types/portfolio";
 import Typewriter from "@/components/ui/Typewriter";
 import MorphingPortrait from "@/components/ui/MorphingPortrait";
 import RichText from "@/components/ui/RichText";
+import { trackEvent } from "@/lib/analytics";
 
 const SOCIAL_ICONS: Record<string, FC<{ size?: number }>> = {
   GitHub: GithubIcon,
@@ -131,6 +132,7 @@ export default function Hero({ data }: { data: UnifiedPortfolioData }) {
               <a
                 href={primaryCta.url}
                 onClick={(e) => {
+                  trackEvent({ name: "hero_cta_click", params: { target: primaryCta.label } });
                   if (primaryCta.url.startsWith("#")) {
                     e.preventDefault();
                     document.querySelector(primaryCta.url)?.scrollIntoView({ behavior: "smooth" });
@@ -152,6 +154,7 @@ export default function Hero({ data }: { data: UnifiedPortfolioData }) {
                   }
                   rel="noopener noreferrer"
                   onClick={(e) => {
+                    trackEvent({ name: "resume_download", params: { location: "hero" } });
                     const targetUrl = secondaryCta.url?.trim() || resumeUrl;
                     if (targetUrl.startsWith("#")) {
                       e.preventDefault();
@@ -177,6 +180,12 @@ export default function Hero({ data }: { data: UnifiedPortfolioData }) {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={link.label}
+                    onClick={() =>
+                      trackEvent({
+                        name: "social_click",
+                        params: { platform: link.label, url: link.url, location: "hero" },
+                      })
+                    }
                     className="w-8 h-8 flex items-center justify-center border border-border-custom text-text-muted hover:text-accent hover:border-accent/50 hover:bg-accent-soft transition-all duration-200 no-underline"
                   >
                     <Icon size={14} />

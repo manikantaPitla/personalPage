@@ -7,6 +7,7 @@ import { GithubIcon } from "@/components/ui/SocialIcons";
 import { githubService, CONTRIBUTION_LEVEL_CLASS, GITHUB_YEARS } from "@/services/github.service";
 import type { GitHubData } from "@/types/portfolio";
 import SectionHeader from "@/components/ui/SectionHeader";
+import { trackEvent } from "@/lib/analytics";
 
 const days = 7;
 
@@ -89,6 +90,12 @@ export default function GitHubSection({ username = "manikantaPitla" }: { usernam
             href={`https://github.com/${username}`}
             target="_blank"
             rel="noreferrer"
+            onClick={() =>
+              trackEvent({
+                name: "github_profile_click",
+                params: { username: data?.username || username },
+              })
+            }
             className="flex-shrink-0 self-start sm:self-end group inline-flex items-center gap-2.5 border border-border-custom hover:border-accent hover:bg-accent hover:text-white text-foreground px-5 py-2.5 text-sm font-semibold transition-all duration-300"
           >
             <GithubIcon size={15} />@{data?.username || username}
@@ -145,7 +152,10 @@ export default function GitHubSection({ username = "manikantaPitla" }: { usernam
                 {GITHUB_YEARS.map((year) => (
                   <button
                     key={year}
-                    onClick={() => setSelectedYear(year)}
+                    onClick={() => {
+                      setSelectedYear(year);
+                      trackEvent({ name: "github_year_change", params: { year } });
+                    }}
                     className={`text-[11px] px-3 py-1.5 font-semibold transition-all duration-200 whitespace-nowrap ${
                       selectedYear === year
                         ? "bg-accent text-white shadow-sm"
@@ -234,6 +244,12 @@ export default function GitHubSection({ username = "manikantaPitla" }: { usernam
                     href={repo.html_url}
                     target="_blank"
                     rel="noreferrer"
+                    onClick={() =>
+                      trackEvent({
+                        name: "github_repo_click",
+                        params: { repo_name: repo.name, url: repo.html_url },
+                      })
+                    }
                     className="group bg-background border border-border-custom p-4 hover:border-accent/40 hover:-translate-y-0.5 hover:shadow-md transition-all duration-300 flex flex-col gap-3"
                   >
                     {/* Repo name + view icon */}
