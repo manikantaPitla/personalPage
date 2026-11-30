@@ -126,6 +126,7 @@ Open [http://localhost:3000](http://localhost:3000) to view the portfolio, or [h
 | `npm run format:check` | Checks code formatting                               |
 | `npm run db:push`      | Applies schema changes to the database               |
 | `npm run db:seed`      | Seeds database with portfolio content and admin user |
+| `npm run reset-db`     | Wipes all tables and resets database with seed data  |
 | `npm run db:studio`    | Opens the Drizzle database GUI visualizer            |
 
 ---
