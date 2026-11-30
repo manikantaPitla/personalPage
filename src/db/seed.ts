@@ -1,12 +1,15 @@
+import { loadEnvConfig } from "@next/env";
+loadEnvConfig(process.cwd());
+
 import { db } from "./index";
 import {
   adminUsers,
   profile,
   hero,
   heroRoles,
+  heroStats,
   about,
   contact,
-  heroStats,
   socialLinks,
   projects,
   experience,
@@ -16,25 +19,115 @@ import {
   skills,
   siteConfig,
 } from "./schema";
-import { PORTFOLIO_DATA } from "../data/portfolio";
+import { PORTFOLIO_DATA as starterData } from "../data/portfolio";
 import { hashPassword } from "../lib/auth";
+import { envConfig } from "../lib/envConfig";
 import { eq } from "drizzle-orm";
+import * as fs from "node:fs";
+import * as path from "node:path";
+import * as readline from "node:readline";
+
+async function selectDataset() {
+  const localFilePath = path.resolve(__dirname, "../data/portfolio.local.ts");
+  const localExists = fs.existsSync(localFilePath);
+
+  if (!localExists) {
+    console.log("📦 [Dataset] Using starter template (src/data/portfolio.ts)");
+    console.log(
+      "   💡 Note: Update src/data/portfolio.ts with your details, or edit content anytime via /cms"
+    );
+    return starterData;
+  }
+
+  // CLI flag overrides
+  if (process.argv.includes("--starter")) {
+    console.log(
+      "📦 [Dataset] Flag --starter detected: Using starter template (src/data/portfolio.ts)"
+    );
+    console.log(
+      "   💡 Note: Update src/data/portfolio.ts with your details, or edit content anytime via /cms"
+    );
+    return starterData;
+  }
+  if (process.argv.includes("--local") || !process.stdin.isTTY) {
+    console.log("📁 [Dataset] Using local personal dataset (src/data/portfolio.local.ts)");
+    const localModule = await import("../data/portfolio.local");
+    return localModule.PORTFOLIO_DATA;
+  }
+
+  // Interactive prompt
+  const rl = readline.createInterface({
+    input: process.stdin,
+    output: process.stdout,
+  });
+
+  return new Promise((resolve) => {
+    console.log("Found local personal dataset (portfolio.local.ts):");
+    console.log("  [1] Personal dataset (portfolio.local.ts) [Default]");
+    console.log("  [2] Open-source starter template (portfolio.ts)");
+
+    rl.question("\nSelect dataset to seed (1/2, default 1): ", async (answer) => {
+      rl.close();
+      const choice = answer.trim();
+      if (choice === "2") {
+        console.log("📦 [Dataset] Selected starter template (src/data/portfolio.ts)\n");
+        resolve(starterData);
+      } else {
+        console.log("📁 [Dataset] Selected local personal dataset (src/data/portfolio.local.ts)\n");
+        const localModule = await import("../data/portfolio.local");
+        resolve(localModule.PORTFOLIO_DATA);
+      }
+    });
+  });
+}
 
 async function seed() {
-  console.log("🌱 Executing complete database seed into Neon PostgreSQL...");
+  console.log("🌱 [Database Seeder] Initializing Neon PostgreSQL seed...");
+  console.log("────────────────────────────────────────────────────────────");
 
-  // 1. Admin user
-  const adminEmail = "admin@manikantapitla.in";
-  const existingAdmins = await db.select().from(adminUsers).limit(1);
-  if (existingAdmins.length === 0) {
-    const passwordHash = await hashPassword("admin123");
-    await db.insert(adminUsers).values({
-      email: adminEmail,
-      passwordHash,
-    });
-    console.log(`✅ Admin user seeded (${adminEmail})`);
+  // Validate DATABASE_URL before running any queries
+  const dbUrl = envConfig.database.url.trim();
+  if (!dbUrl) {
+    console.error("❌ [Database Seeder] Missing DATABASE_URL in environment.");
+    console.error("   Please ensure DATABASE_URL is defined in your .env file.");
+    console.error(
+      '   Example: DATABASE_URL="postgresql://user:password@endpoint.neon.tech/neondb?sslmode=require"'
+    );
+    process.exit(1);
+  }
+
+  // Select dataset first (Interactive or automated fallback)
+  const PORTFOLIO_DATA = (await selectDataset()) as typeof starterData;
+  console.log("────────────────────────────────────────────────────────────");
+
+  // 1. Admin user from environment configuration
+  const adminEmail = envConfig.auth.adminEmail.trim().toLowerCase();
+  const adminPassword = envConfig.auth.adminPassword.trim();
+
+  if (!adminEmail || !adminPassword) {
+    console.warn(
+      "[1/11]  Admin Account    : ⚠️ Skipped (ADMIN_EMAIL or ADMIN_PASSWORD missing in .env)"
+    );
   } else {
-    console.log(`ℹ️ Admin user already exists (${adminEmail})`);
+    const existingAdmins = await db
+      .select()
+      .from(adminUsers)
+      .where(eq(adminUsers.email, adminEmail))
+      .limit(1);
+
+    const passwordHash = await hashPassword(adminPassword);
+    if (existingAdmins.length === 0) {
+      await db.insert(adminUsers).values({
+        email: adminEmail,
+        passwordHash,
+      });
+    } else {
+      await db
+        .update(adminUsers)
+        .set({ passwordHash })
+        .where(eq(adminUsers.id, existingAdmins[0].id));
+    }
+    console.log(`[1/11]  Admin Account    : ✅ Seeded admin account (${adminEmail})`);
   }
 
   // 2. Profile
@@ -50,8 +143,8 @@ async function seed() {
       avatarUrl: PORTFOLIO_DATA.avatarUrl || "",
       resumeUrl: PORTFOLIO_DATA.resumeUrl,
       githubUsername: PORTFOLIO_DATA.githubUsername,
+      logoText: PORTFOLIO_DATA.logoText || "",
     });
-    console.log("✅ Profile inserted");
   } else {
     await db
       .update(profile)
@@ -65,13 +158,16 @@ async function seed() {
         avatarUrl: PORTFOLIO_DATA.avatarUrl || "",
         resumeUrl: PORTFOLIO_DATA.resumeUrl,
         githubUsername: PORTFOLIO_DATA.githubUsername,
+        logoText: PORTFOLIO_DATA.logoText || "",
         updatedAt: new Date(),
       })
       .where(eq(profile.id, existingProfile[0].id));
-    console.log("✅ Profile updated");
   }
+  console.log(
+    `[2/11]  Profile          : ✅ Seeded profile (${PORTFOLIO_DATA.name} · ${PORTFOLIO_DATA.role})`
+  );
 
-  // 3. Hero & Hero Roles
+  // 3. Hero Section (Headline, CTAs, Roles, Metric Stats)
   const existingHero = await db.select().from(hero).limit(1);
   if (existingHero.length === 0) {
     await db.insert(hero).values({
@@ -83,7 +179,6 @@ async function seed() {
       secondaryCtaLabel: PORTFOLIO_DATA.hero.secondaryCta.label,
       secondaryCtaUrl: PORTFOLIO_DATA.hero.secondaryCta.url,
     });
-    console.log("✅ Hero inserted");
   } else {
     await db
       .update(hero)
@@ -97,7 +192,6 @@ async function seed() {
         secondaryCtaUrl: PORTFOLIO_DATA.hero.secondaryCta.url,
       })
       .where(eq(hero.id, existingHero[0].id));
-    console.log("✅ Hero updated");
   }
 
   await db.delete(heroRoles);
@@ -108,19 +202,34 @@ async function seed() {
         sortOrder: i,
       });
     }
-    console.log(`✅ Hero roles seeded (${PORTFOLIO_DATA.hero.roles.length} roles)`);
   }
 
-  // 4. About
+  await db.delete(heroStats);
+  if (PORTFOLIO_DATA.hero.stats) {
+    for (let i = 0; i < PORTFOLIO_DATA.hero.stats.length; i++) {
+      const s = PORTFOLIO_DATA.hero.stats[i];
+      await db.insert(heroStats).values({
+        value: s.value,
+        label: s.label,
+        sortOrder: i,
+      });
+    }
+  }
+  const roleCount = PORTFOLIO_DATA.hero.roles?.length || 0;
+  const statCount = PORTFOLIO_DATA.hero.stats?.length || 0;
+  console.log(
+    `[3/11]  Hero Section     : ✅ Seeded headline, ${roleCount} roles, ${statCount} stats`
+  );
+
+  // 4. About Section
   const existingAbout = await db.select().from(about).limit(1);
   if (existingAbout.length === 0) {
     await db.insert(about).values({
       lead: PORTFOLIO_DATA.about.lead,
       content: PORTFOLIO_DATA.about.content,
       contentSecondary: PORTFOLIO_DATA.about.contentSecondary || "",
-      photoUrl: PORTFOLIO_DATA.about.photoUrl || "/mani-dev.png",
+      photoUrl: PORTFOLIO_DATA.about.photoUrl || "",
     });
-    console.log("✅ About inserted");
   } else {
     await db
       .update(about)
@@ -128,13 +237,13 @@ async function seed() {
         lead: PORTFOLIO_DATA.about.lead,
         content: PORTFOLIO_DATA.about.content,
         contentSecondary: PORTFOLIO_DATA.about.contentSecondary || "",
-        photoUrl: PORTFOLIO_DATA.about.photoUrl || "/mani-dev.png",
+        photoUrl: PORTFOLIO_DATA.about.photoUrl || "",
       })
       .where(eq(about.id, existingAbout[0].id));
-    console.log("✅ About updated");
   }
+  console.log("[4/11]  About Section    : ✅ Seeded bio content and photo");
 
-  // 5. Contact
+  // 5. Contact Section
   const existingContact = await db.select().from(contact).limit(1);
   if (existingContact.length === 0) {
     await db.insert(contact).values({
@@ -144,7 +253,6 @@ async function seed() {
       ctaLabel: PORTFOLIO_DATA.contact.ctaLabel,
       footerNote: PORTFOLIO_DATA.contact.footerNote,
     });
-    console.log("✅ Contact inserted");
   } else {
     await db
       .update(contact)
@@ -156,24 +264,10 @@ async function seed() {
         footerNote: PORTFOLIO_DATA.contact.footerNote,
       })
       .where(eq(contact.id, existingContact[0].id));
-    console.log("✅ Contact updated");
   }
+  console.log("[5/11]  Contact Section  : ✅ Seeded heading, description, and footer note");
 
-  // 6. Hero Stats
-  await db.delete(heroStats);
-  if (PORTFOLIO_DATA.hero.stats) {
-    for (let i = 0; i < PORTFOLIO_DATA.hero.stats.length; i++) {
-      const s = PORTFOLIO_DATA.hero.stats[i];
-      await db.insert(heroStats).values({
-        value: s.value,
-        label: s.label,
-        sortOrder: i,
-      });
-    }
-    console.log(`✅ Hero stats seeded (${PORTFOLIO_DATA.hero.stats.length} stats)`);
-  }
-
-  // 7. Social Links
+  // 6. Social Links
   await db.delete(socialLinks);
   if (PORTFOLIO_DATA.socials) {
     for (let i = 0; i < PORTFOLIO_DATA.socials.length; i++) {
@@ -184,10 +278,12 @@ async function seed() {
         sortOrder: i,
       });
     }
-    console.log(`✅ Social links seeded (${PORTFOLIO_DATA.socials.length} links)`);
   }
+  console.log(
+    `[6/11]  Social Links     : ✅ Seeded ${PORTFOLIO_DATA.socials.length} social profiles`
+  );
 
-  // 8. Projects
+  // 7. Projects
   await db.delete(projects);
   for (let i = 0; i < PORTFOLIO_DATA.projects.length; i++) {
     const p = PORTFOLIO_DATA.projects[i];
@@ -204,10 +300,13 @@ async function seed() {
       sortOrder: i,
     });
   }
-  console.log(`✅ Projects seeded (${PORTFOLIO_DATA.projects.length} projects)`);
+  console.log(
+    `[7/11]  Projects         : ✅ Seeded ${PORTFOLIO_DATA.projects.length} project items`
+  );
 
-  // 9. Work Experience & Links
-  await db.delete(experience); // CASCADE deletes experience_links
+  // 8. Work Experience & Links
+  await db.delete(experience);
+  let totalExperienceLinks = 0;
   for (let i = 0; i < PORTFOLIO_DATA.experience.length; i++) {
     const exp = PORTFOLIO_DATA.experience[i];
     const [insertedExp] = await db
@@ -223,6 +322,7 @@ async function seed() {
       .returning();
 
     if (exp.links && exp.links.length > 0) {
+      totalExperienceLinks += exp.links.length;
       for (let j = 0; j < exp.links.length; j++) {
         await db.insert(experienceLinks).values({
           experienceId: insertedExp.id,
@@ -233,9 +333,11 @@ async function seed() {
       }
     }
   }
-  console.log(`✅ Experience seeded (${PORTFOLIO_DATA.experience.length} positions)`);
+  console.log(
+    `[8/11]  Work Experience  : ✅ Seeded ${PORTFOLIO_DATA.experience.length} career positions (${totalExperienceLinks} links)`
+  );
 
-  // 10. Education
+  // 9. Education
   await db.delete(education);
   for (let i = 0; i < PORTFOLIO_DATA.education.length; i++) {
     const edu = PORTFOLIO_DATA.education[i];
@@ -248,10 +350,13 @@ async function seed() {
       sortOrder: i,
     });
   }
-  console.log(`✅ Education seeded (${PORTFOLIO_DATA.education.length} entries)`);
+  console.log(
+    `[9/11]  Education        : ✅ Seeded ${PORTFOLIO_DATA.education.length} academic qualifications`
+  );
 
-  // 11. Skill Groups & Skills
-  await db.delete(skillGroups); // CASCADE deletes skills
+  // 10. Skill Groups & Skills
+  await db.delete(skillGroups);
+  let totalSkillsCount = 0;
   for (let i = 0; i < PORTFOLIO_DATA.skills.length; i++) {
     const g = PORTFOLIO_DATA.skills[i];
     const [insertedGroup] = await db
@@ -262,6 +367,7 @@ async function seed() {
       })
       .returning();
 
+    totalSkillsCount += g.skills.length;
     for (let j = 0; j < g.skills.length; j++) {
       await db.insert(skills).values({
         skillGroupId: insertedGroup.id,
@@ -270,9 +376,11 @@ async function seed() {
       });
     }
   }
-  console.log(`✅ Skill groups & skills seeded (${PORTFOLIO_DATA.skills.length} groups)`);
+  console.log(
+    `[10/11] Skills & Toolkit : ✅ Seeded ${PORTFOLIO_DATA.skills.length} categories (${totalSkillsCount} total skills)`
+  );
 
-  // 12. Site Configuration
+  // 11. Site Configuration
   const existingConfig = await db.select().from(siteConfig).limit(1);
   const configValues = {
     navCtaLabel: PORTFOLIO_DATA.config.navCtaLabel,
@@ -298,7 +406,6 @@ async function seed() {
 
   if (existingConfig.length === 0) {
     await db.insert(siteConfig).values(configValues);
-    console.log("✅ Site configuration inserted");
   } else {
     await db
       .update(siteConfig)
@@ -307,13 +414,45 @@ async function seed() {
         updatedAt: new Date(),
       })
       .where(eq(siteConfig.id, existingConfig[0].id));
-    console.log("✅ Site configuration updated");
   }
+  console.log("[11/11] Site Config      : ✅ Seeded theme, accent colors, and section visibility");
 
-  console.log("🎉 Database seeding complete!");
+  console.log("────────────────────────────────────────────────────────────");
+  console.log("✨ [Database Seeder] Database seeding completed successfully!");
 }
 
-seed().catch((err) => {
-  console.error("❌ Seeding failed:", err);
+seed().catch((err: unknown) => {
+  console.log("────────────────────────────────────────────────────────────");
+  const errorObj = err as {
+    message?: string;
+    code?: string;
+    cause?: { message?: string; code?: string };
+  };
+  const message = errorObj?.message || String(err);
+  const causeMessage = errorObj?.cause?.message || "";
+  const combined = `${message} ${causeMessage}`.toLowerCase();
+
+  if (
+    (combined.includes("relation") && combined.includes("does not exist")) ||
+    errorObj?.code === "42P01"
+  ) {
+    console.error("❌ [Database Seeder] Database tables not found.");
+    console.error("   The required database schema has not been pushed yet.");
+    console.error("   👉 Please run: npx drizzle-kit push\n");
+  } else if (combined.includes("not a valid url") || combined.includes("connection string")) {
+    console.error("❌ [Database Seeder] Invalid DATABASE_URL connection string.");
+    console.error("   Please verify your DATABASE_URL in the .env file.\n");
+  } else if (
+    combined.includes("password authentication failed") ||
+    combined.includes("tenant") ||
+    combined.includes("enotfound")
+  ) {
+    console.error("❌ [Database Seeder] Database connection failed.");
+    console.error("   Could not authenticate or connect to Neon PostgreSQL.");
+    console.error("   Please check your network and database credentials in .env.\n");
+  } else {
+    console.error("❌ [Database Seeder] Seeding failed with error:");
+    console.error(`   ${message}\n`);
+  }
   process.exit(1);
 });

@@ -22,6 +22,7 @@ export const profile = pgTable("profile", {
   avatarUrl: text("avatar_url").default("").notNull(),
   resumeUrl: text("resume_url").default("").notNull(),
   githubUsername: varchar("github_username", { length: 120 }).notNull(),
+  logoText: varchar("logo_text", { length: 20 }).default("").notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
@@ -36,9 +37,7 @@ export const hero = pgTable("hero", {
   primaryCtaLabel: varchar("primary_cta_label", { length: 80 }).default("View Projects").notNull(),
   primaryCtaUrl: varchar("primary_cta_url", { length: 255 }).default("#projects").notNull(),
   secondaryCtaLabel: varchar("secondary_cta_label", { length: 80 }).default("Resume").notNull(),
-  secondaryCtaUrl: varchar("secondary_cta_url", { length: 255 })
-    .default("/Manikanta-Pitla-Resume.pdf")
-    .notNull(),
+  secondaryCtaUrl: varchar("secondary_cta_url", { length: 255 }).default("").notNull(),
 });
 
 // ── Hero Cycling Roles ──

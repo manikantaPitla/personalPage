@@ -18,9 +18,12 @@ export default function Typewriter({
   const [currentWordIndex, setCurrentWordIndex] = useState(0);
   const [currentText, setCurrentText] = useState("");
   const [isDeleting, setIsDeleting] = useState(false);
+  const hasWords = Array.isArray(words) && words.length > 0;
 
   useEffect(() => {
-    const activeWord = words[currentWordIndex];
+    if (!hasWords) return;
+
+    const activeWord = words[currentWordIndex] || "";
 
     const timeout = setTimeout(
       () => {
@@ -53,7 +56,10 @@ export default function Typewriter({
     typingSpeed,
     deletingSpeed,
     delayBetweenWords,
+    hasWords,
   ]);
+
+  if (!hasWords) return null;
 
   return (
     <span className="inline-flex items-center font-bold text-foreground">

@@ -24,7 +24,14 @@ export const CONTRIBUTION_LEVEL_CLASS = [
   "bg-accent", // 4
 ];
 
-export const GITHUB_YEARS = ["Last Year", "2026", "2025", "2024", "2023"];
+const currentYear = new Date().getFullYear();
+export const GITHUB_YEARS = [
+  "Last Year",
+  String(currentYear),
+  String(currentYear - 1),
+  String(currentYear - 2),
+  String(currentYear - 3),
+];
 
 const getContributionsUrl = (username: string, year: string) => {
   const y = year === "Last Year" ? "last" : year;
@@ -32,8 +39,11 @@ const getContributionsUrl = (username: string, year: string) => {
 };
 
 export const githubService = {
-  async getPortfolioData(year: string, username?: string): Promise<GitHubData> {
-    const githubUsername = username || process.env.NEXT_PUBLIC_GITHUB_USERNAME || "manikantaPitla";
+  async getPortfolioData(year: string, username = ""): Promise<GitHubData> {
+    const githubUsername = username.trim();
+    if (!githubUsername) {
+      throw new Error("GitHub username is required.");
+    }
 
     // Fetch profile and repos from GitHub API
     const [profileRes, reposRes] = await Promise.all([

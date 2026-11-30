@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import Image from "next/image";
+import Logo from "@/components/ui/Logo";
 import { Menu, X } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { NAV_ITEMS } from "@/data/navigation";
@@ -11,11 +11,12 @@ import { trackEvent } from "@/lib/analytics";
 
 interface NavbarProps {
   name: string;
+  logoText?: string;
   navCtaLabel: string;
   sections: SiteSectionsVisibility;
 }
 
-export default function Navbar({ name, navCtaLabel, sections }: NavbarProps) {
+export default function Navbar({ name, logoText, navCtaLabel, sections }: NavbarProps) {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -75,24 +76,7 @@ export default function Navbar({ name, navCtaLabel, sections }: NavbarProps) {
             }}
             className="flex items-center gap-2 no-underline"
           >
-            <Image
-              src="/logo-white.svg"
-              alt={name}
-              width={120}
-              height={40}
-              priority
-              style={{ width: "auto" }}
-              className="h-10 hidden dark:block"
-            />
-            <Image
-              src="/logo-dark.svg"
-              alt={name}
-              width={120}
-              height={40}
-              priority
-              style={{ width: "auto" }}
-              className="h-10 block dark:hidden"
-            />
+            <Logo logoText={logoText} name={name} size="md" />
           </a>
 
           {/* Desktop nav */}

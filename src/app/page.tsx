@@ -25,7 +25,6 @@ export default async function HomePage() {
     contact,
     socials,
     githubUsername,
-    resumeUrl,
   } = data;
 
   const sections = config.sections;
@@ -34,7 +33,12 @@ export default async function HomePage() {
 
   return (
     <SmoothScroll>
-      <Navbar name={name} navCtaLabel={config.navCtaLabel} sections={sections} />
+      <Navbar
+        name={name}
+        logoText={data.logoText}
+        navCtaLabel={config.navCtaLabel}
+        sections={sections}
+      />
       <main>
         <Hero data={data} />
         {sections.about !== false && (
@@ -49,7 +53,7 @@ export default async function HomePage() {
           <Contact data={contact} socials={socials} githubUsername={githubUsername} />
         )}
       </main>
-      <Footer name={name} footerNote={contact.footerNote} />
+      <Footer name={name} logoText={data.logoText} footerNote={contact.footerNote} />
     </SmoothScroll>
   );
 }

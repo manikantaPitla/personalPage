@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
-import { serverConfig } from "@/lib/config";
+import { envConfig } from "@/lib/envConfig";
 import dns from "node:dns";
 import { v2 as cloudinary } from "cloudinary";
 
@@ -9,9 +9,9 @@ dns.setDefaultResultOrder("ipv4first");
 
 // Initialize Cloudinary with server configuration
 cloudinary.config({
-  cloud_name: serverConfig.cloudinary.cloudName,
-  api_key: serverConfig.cloudinary.apiKey,
-  api_secret: serverConfig.cloudinary.apiSecret,
+  cloud_name: envConfig.cloudinary.cloudName,
+  api_key: envConfig.cloudinary.apiKey,
+  api_secret: envConfig.cloudinary.apiSecret,
   secure: true,
 });
 
@@ -31,6 +31,17 @@ export interface MediaAsset {
   isPdf: boolean;
 }
 
+interface CloudinaryResource {
+  public_id: string;
+  secure_url: string;
+  format?: string;
+  resource_type?: "image" | "raw" | "video";
+  bytes?: number;
+  width?: number | null;
+  height?: number | null;
+  created_at: string;
+}
+
 export async function GET(req: Request) {
   try {
     const session = await getSession();
@@ -41,7 +52,7 @@ export async function GET(req: Request) {
       );
     }
 
-    const { apiKey, apiSecret, cloudName, rootFolder } = serverConfig.cloudinary;
+    const { apiKey, apiSecret, cloudName, rootFolder } = envConfig.cloudinary;
     if (!apiKey || !apiSecret || !cloudName) {
       return NextResponse.json(
         { error: "Cloudinary configuration is missing in the server environment." },
@@ -86,16 +97,16 @@ export async function GET(req: Request) {
       }),
     ]);
 
-    let allResources: any[] = [];
+    let allResources: CloudinaryResource[] = [];
     if (imagesRes.status === "fulfilled" && imagesRes.value?.resources) {
-      allResources = allResources.concat(imagesRes.value.resources);
+      allResources = allResources.concat(imagesRes.value.resources as CloudinaryResource[]);
     }
     if (rawRes.status === "fulfilled" && rawRes.value?.resources) {
-      allResources = allResources.concat(rawRes.value.resources);
+      allResources = allResources.concat(rawRes.value.resources as CloudinaryResource[]);
     }
 
     // 4. Transform and map assets with accurate PDF vs Image classification
-    let allAssets: MediaAsset[] = allResources.map((item) => {
+    const allAssets: MediaAsset[] = allResources.map((item) => {
       const publicId = item.public_id;
       const parts = publicId.split("/");
       const filename = parts.pop() || publicId;
@@ -160,12 +171,11 @@ export async function GET(req: Request) {
       totalCount: filteredAssets.length,
       stats,
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("[CMS Media API] Error listing assets:", error);
-    return NextResponse.json(
-      { error: error.message || "Failed to fetch assets from Cloudinary." },
-      { status: 500 }
-    );
+    const message =
+      error instanceof Error ? error.message : "Failed to fetch assets from Cloudinary.";
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }
 
@@ -197,7 +207,7 @@ export async function POST(req: Request) {
         );
       }
 
-      const { rootFolder } = serverConfig.cloudinary;
+      const { rootFolder } = envConfig.cloudinary;
       const targetPath = `${rootFolder}/${sanitized}`;
       const res = await cloudinary.api.create_folder(targetPath);
 
@@ -209,12 +219,11 @@ export async function POST(req: Request) {
     }
 
     return NextResponse.json({ error: "Unsupported action." }, { status: 400 });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("[CMS Media API] Error creating folder:", error);
-    return NextResponse.json(
-      { error: error.message || "Failed to create folder in Cloudinary." },
-      { status: 500 }
-    );
+    const message =
+      error instanceof Error ? error.message : "Failed to create folder in Cloudinary.";
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }
 
@@ -247,7 +256,7 @@ export async function DELETE(req: Request) {
         );
       }
 
-      const { rootFolder } = serverConfig.cloudinary;
+      const { rootFolder } = envConfig.cloudinary;
       const targetPath = `${rootFolder}/${targetFolder}`;
 
       try {
@@ -257,9 +266,14 @@ export async function DELETE(req: Request) {
           folder: targetFolder,
           result: res,
         });
-      } catch (err: any) {
-        const errMsg = err?.message || err?.error?.message || "";
-        if (errMsg.toLowerCase().includes("not empty") || err?.http_code === 400) {
+      } catch (err: unknown) {
+        const errObj = err as {
+          message?: string;
+          error?: { message?: string };
+          http_code?: number;
+        };
+        const errMsg = errObj?.message || errObj?.error?.message || "";
+        if (errMsg.toLowerCase().includes("not empty") || errObj?.http_code === 400) {
           return NextResponse.json(
             {
               error: `Folder '${targetFolder}' is not empty. Please delete all assets inside it first before deleting the folder.`,
@@ -286,11 +300,9 @@ export async function DELETE(req: Request) {
       result,
       deletedId: public_id,
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("[CMS Media API] Error deleting asset or folder:", error);
-    return NextResponse.json(
-      { error: error.message || "Failed to delete from Cloudinary." },
-      { status: 500 }
-    );
+    const message = error instanceof Error ? error.message : "Failed to delete from Cloudinary.";
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }

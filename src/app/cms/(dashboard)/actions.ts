@@ -65,6 +65,7 @@ const profileSchema = z.object({
   location: z.string().min(1, "Location is required"),
   workStatus: z.string().min(1, "Work status is required"),
   githubUsername: z.string().min(1, "GitHub username is required"),
+  logoText: z.string().max(20).optional().default(""),
   resumeUrl: safeUrlSchema,
   avatarUrl: safeUrlSchema,
 });
@@ -196,6 +197,7 @@ export async function saveProfile(rawData: {
   location: string;
   workStatus: string;
   githubUsername: string;
+  logoText?: string;
   resumeUrl: string;
   avatarUrl: string;
 }) {

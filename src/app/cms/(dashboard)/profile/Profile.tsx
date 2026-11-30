@@ -9,7 +9,6 @@ import type { UnifiedPortfolioData } from "@/types/portfolio";
 import {
   FileText,
   UploadCloud,
-  Check,
   ExternalLink,
   Loader2,
   X,
@@ -45,6 +44,7 @@ export default function Profile({ initialData }: { initialData: UnifiedPortfolio
     location: initialData.location,
     workStatus: initialData.workStatus,
     githubUsername: initialData.githubUsername,
+    logoText: initialData.logoText || "",
     resumeUrl: initialData.resumeUrl,
     avatarUrl: initialData.avatarUrl,
   });
@@ -256,6 +256,12 @@ export default function Profile({ initialData }: { initialData: UnifiedPortfolio
             value={data.githubUsername}
             icon={<GithubIcon size={14} />}
             onChange={(e) => handleChange("githubUsername", e.target.value)}
+          />
+          <FormField
+            label="Logo Text / Monogram"
+            value={data.logoText || ""}
+            placeholder="e.g. MP (Defaults to name initials if empty)"
+            onChange={(e) => handleChange("logoText", e.target.value)}
           />
         </div>
       </CMSCard>

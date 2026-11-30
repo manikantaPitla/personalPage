@@ -5,6 +5,7 @@
  */
 
 import type { DeviceTelemetry } from "@/lib/telemetry";
+import { envConfig } from "@/lib/envConfig";
 
 export interface ContactMessagePayload {
   name: string;
@@ -113,7 +114,7 @@ ADMIN RECOVERY & MITIGATION:
 • If this was you: Wait for the 15-minute window to expire or restart your local server to reset limits.
 • If this was an attack: Consider blocking this IP at your DNS / CDN firewall level.
 ────────────────────────────────────────────────────────────────
-Generated automatically by Manikanta Pitla Portfolio CMS Security System.
+Generated automatically by Portfolio CMS Security Sentinel.
 `.trim();
 
   return { subject, message };
@@ -121,7 +122,7 @@ Generated automatically by Manikanta Pitla Portfolio CMS Security System.
 
 class EmailService {
   private get accessKey(): string {
-    return process.env.WEB3FORMS_ACCESS_KEY || process.env.NEXT_PUBLIC_WEB3FORMS_KEY || "";
+    return envConfig.email.web3FormsKey;
   }
 
   /**
@@ -204,7 +205,7 @@ class EmailService {
           subject,
           from_name: "Portfolio Security Sentinel",
           name: "Security Sentinel",
-          email: "security@manikantapitla.in",
+          email: envConfig.auth.adminEmail || "security-alerts@portfolio-cms.local",
           message,
         }),
       });
@@ -268,7 +269,7 @@ export async function dispatchBrowserSecurityAlert(
   payload: SecurityAlertPayload,
   accessKey?: string
 ): Promise<EmailServiceResult> {
-  const key = accessKey || process.env.NEXT_PUBLIC_WEB3FORMS_KEY || "";
+  const key = accessKey || envConfig.email.web3FormsKey;
   if (!key) {
     return { success: false, message: "Access key missing." };
   }
@@ -287,7 +288,7 @@ export async function dispatchBrowserSecurityAlert(
         subject,
         from_name: "Portfolio Security Sentinel",
         name: "Security Sentinel",
-        email: "security@manikantapitla.in",
+        email: envConfig.auth.adminEmail || "security-alerts@portfolio-cms.local",
         message,
       }),
     });

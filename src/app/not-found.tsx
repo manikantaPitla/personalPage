@@ -1,9 +1,11 @@
 import Link from "next/link";
-import Image from "next/image";
+import Logo from "@/components/ui/Logo";
 import { ArrowLeft } from "lucide-react";
 import ThemeToggle from "@/components/ui/ThemeToggle";
+import { getPortfolioData } from "@/lib/portfolio";
 
-export default function NotFound() {
+export default async function NotFound() {
+  const data = await getPortfolioData();
   return (
     <div className="min-h-screen flex flex-col bg-background text-foreground transition-colors duration-200 relative overflow-hidden">
       {/* Background glow */}
@@ -19,22 +21,7 @@ export default function NotFound() {
       {/* Header with logo and theme toggle */}
       <header className="w-full max-w-6xl mx-auto px-6 py-6 flex items-center justify-between z-10">
         <Link href="/" className="flex items-center gap-2 no-underline">
-          <Image
-            src="/logo-white.svg"
-            alt="Manikanta Pitla Logo"
-            width={120}
-            height={40}
-            style={{ width: "auto" }}
-            className="h-10 hidden dark:block"
-          />
-          <Image
-            src="/logo-dark.svg"
-            alt="Manikanta Pitla Logo"
-            width={120}
-            height={40}
-            style={{ width: "auto" }}
-            className="h-10 block dark:hidden"
-          />
+          <Logo logoText={data.logoText} name={data.name} size="md" />
         </Link>
         <ThemeToggle />
       </header>

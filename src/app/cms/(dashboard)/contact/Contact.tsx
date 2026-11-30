@@ -97,8 +97,8 @@ export default function Contact({ initialData }: { initialData: UnifiedPortfolio
               Footer Line Output:
             </span>
             <span className="text-foreground">
-              © {currentYear} {initialData.name || "Manikanta Pitla"}{" "}
-              <span className="text-accent">{data.footerNote || "— All rights reserved"}</span>
+              © {currentYear} {initialData.name}{" "}
+              <span className="text-accent">{data.footerNote}</span>
             </span>
           </div>
         </div>

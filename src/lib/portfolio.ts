@@ -1,6 +1,6 @@
 import { unstable_cache } from "next/cache";
 import { db } from "@/db";
-import { serverConfig } from "@/lib/config";
+import { envConfig } from "@/lib/envConfig";
 import {
   profile,
   hero,
@@ -28,12 +28,11 @@ import { asc } from "drizzle-orm";
 
 /**
  * Fetch portfolio data directly from Neon PostgreSQL with zero-waterfall batching.
- * Cached via unstable_cache and instantly purged via revalidateTag('portfolio').
- * Strict Zero-Fallback Architecture: All content is database-driven.
+ * Cached via unstable_cache and revalidated on demand via revalidateTag('portfolio').
  */
 export const getPortfolioData = unstable_cache(
   async (): Promise<UnifiedPortfolioData> => {
-    if (!serverConfig.databaseUrl || serverConfig.databaseUrl.includes("dummy")) {
+    if (!envConfig.database.url || envConfig.database.url.includes("dummy")) {
       throw new Error(
         "[Portfolio Data] DATABASE_URL is not configured. Please define DATABASE_URL in your environment variables."
       );
@@ -137,6 +136,7 @@ export const getPortfolioData = unstable_cache(
         githubUsername: p.githubUsername,
         resumeUrl: p.resumeUrl,
         avatarUrl: p.avatarUrl,
+        logoText: p.logoText || "",
         socials: socialsRows.map((s) => ({ label: s.label, url: s.url })),
         hero: {
           eyebrow: h.eyebrow,

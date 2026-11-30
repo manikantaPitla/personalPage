@@ -7,6 +7,7 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Analytics } from "@vercel/analytics/next";
 import SplashWrapper from "@/components/layout/SplashWrapper";
 import { getPortfolioData } from "@/lib/portfolio";
+import { envConfig } from "@/lib/envConfig";
 
 const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
@@ -22,7 +23,7 @@ const dmMono = DM_Mono({
   display: "swap",
 });
 
-const BASE_URL = "https://manikantapitla.in";
+const siteUrl = envConfig.site.url || "https://manikantapitla.in";
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -36,38 +37,38 @@ export async function generateMetadata(): Promise<Metadata> {
   const { name, email, githubUsername, socials } = data;
 
   const sameAs = socials.map((s) => s.url).filter(Boolean);
+  const skillsList = data.skills.flatMap((group) => group.skills);
 
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Person",
     name,
-    url: BASE_URL,
+    url: siteUrl,
     jobTitle: data.role,
     description: seoDescription,
     address: {
       "@type": "PostalAddress",
       addressLocality: data.location,
-      addressCountry: "IN",
     },
     email,
     sameAs: sameAs.length ? sameAs : [`https://github.com/${githubUsername}`],
-    knowsAbout: ["React", "Next.js", "Node.js", "NestJS", "TypeScript", "PostgreSQL"],
+    knowsAbout: skillsList.length ? skillsList : ["Software Engineering", "Full-Stack Development"],
   };
 
   return {
-    metadataBase: new URL(BASE_URL),
+    metadataBase: new URL(siteUrl),
     title: {
       default: seoTitle,
       template: `%s | ${name}`,
     },
     description: seoDescription,
-    authors: [{ name, url: BASE_URL }],
+    authors: [{ name, url: siteUrl }],
     creator: name,
     publisher: name,
     category: "Technology",
     openGraph: {
       type: "website",
-      url: BASE_URL,
+      url: siteUrl,
       siteName: name,
       title: seoTitle,
       description: seoDescription,
@@ -80,7 +81,7 @@ export async function generateMetadata(): Promise<Metadata> {
           type: "image/png",
         },
       ],
-      locale: "en_IN",
+      locale: "en_US",
     },
     twitter: {
       card: "summary_large_image",
@@ -100,7 +101,7 @@ export async function generateMetadata(): Promise<Metadata> {
       },
     },
     alternates: {
-      canonical: BASE_URL,
+      canonical: siteUrl,
     },
     other: {
       "application/ld+json": JSON.stringify(jsonLd),
@@ -175,26 +176,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
         {/* DB-sourced appearance — overrides globals.css CSS vars */}
         <style id="db-appearance" dangerouslySetInnerHTML={{ __html: appearanceCss }} />
-
-        {/* JSON-LD structured data */}
-        {data && (
-          <script
-            type="application/ld+json"
-            dangerouslySetInnerHTML={{
-              __html: JSON.stringify({
-                "@context": "https://schema.org",
-                "@type": "Person",
-                name: data.name,
-                url: BASE_URL,
-                jobTitle: data.role,
-                description: data.config.seoDescription,
-                email: data.email,
-                sameAs: data.socials.map((s) => s.url).filter(Boolean),
-              }),
-            }}
-            suppressHydrationWarning
-          />
-        )}
       </head>
 
       <body className={`${spaceGrotesk.variable} ${dmMono.variable}`}>
