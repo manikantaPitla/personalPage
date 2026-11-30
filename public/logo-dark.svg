@@ -1,7 +1,0 @@
-<svg width="360" height="140" viewBox="0 0 360 140" xmlns="http://www.w3.org/2000/svg">
-  <text x="180" y="70" text-anchor="middle" dominant-baseline="central"
-        font-family="'JetBrains Mono', 'Fira Code', 'Space Mono', 'Courier New', monospace"
-        font-weight="700" font-size="64">
-    <tspan fill="#c2410c">&lt;</tspan><tspan fill="#000000">MP</tspan><tspan fill="#c2410c">/&gt;</tspan>
-  </text>
-</svg>
