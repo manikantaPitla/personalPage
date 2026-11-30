@@ -52,8 +52,8 @@ A personal portfolio website with a headless CMS built with Next.js, React, Neon
 ### 1. Clone & Install
 
 ```bash
-git clone https://github.com/manikantaPitla/personal-page.git
-cd personal-page
+git clone https://github.com/manikantaPitla/personalPage.git
+cd personalPage
 npm install
 ```
 

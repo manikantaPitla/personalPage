@@ -35,8 +35,9 @@ yarn-error.log*
 !.env.example
 
 # local personal overrides
-src/data/portfolio.local.ts
-*.local.ts
+src/data/portfolio.local.*
+*.local.*
+*.temp
 
 # vercel
 .vercel

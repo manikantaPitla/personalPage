@@ -27,6 +27,13 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import * as readline from "node:readline";
 
+async function loadLocalDataset(): Promise<typeof starterData> {
+  const localSpecifier = "../data/portfolio.local";
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const localModule: any = await import(localSpecifier);
+  return localModule.PORTFOLIO_DATA;
+}
+
 async function selectDataset() {
   const localFilePath = path.resolve(__dirname, "../data/portfolio.local.ts");
   const localExists = fs.existsSync(localFilePath);
@@ -51,8 +58,7 @@ async function selectDataset() {
   }
   if (process.argv.includes("--local") || !process.stdin.isTTY) {
     console.log("📁 [Dataset] Using local personal dataset (src/data/portfolio.local.ts)");
-    const localModule = await import("../data/portfolio.local");
-    return localModule.PORTFOLIO_DATA;
+    return loadLocalDataset();
   }
 
   // Interactive prompt
@@ -74,8 +80,8 @@ async function selectDataset() {
         resolve(starterData);
       } else {
         console.log("📁 [Dataset] Selected local personal dataset (src/data/portfolio.local.ts)\n");
-        const localModule = await import("../data/portfolio.local");
-        resolve(localModule.PORTFOLIO_DATA);
+        const data = await loadLocalDataset();
+        resolve(data);
       }
     });
   });
