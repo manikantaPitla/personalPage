@@ -19,6 +19,7 @@ import {
   X,
   Filter,
   ImageIcon,
+  CloudOff,
 } from "lucide-react";
 import type { MediaAsset } from "@/app/api/media/route";
 
@@ -64,6 +65,7 @@ export default function MediaPickerModal({
   const [selectedType, setSelectedType] = useState<"all" | "image" | "pdf">(accept);
   const [searchQuery, setSearchQuery] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [isConfigured, setIsConfigured] = useState(true);
   const [selectedAsset, setSelectedAsset] = useState<MediaAsset | null>(null);
 
   // Sync props when dialog opens
@@ -87,6 +89,13 @@ export default function MediaPickerModal({
       const res = await fetch(`/api/media?${params.toString()}`);
       if (res.ok) {
         const data = await res.json();
+        if (data.configured === false) {
+          setIsConfigured(false);
+          setAssets([]);
+          setFolders([]);
+          return;
+        }
+        setIsConfigured(true);
         setAssets(data.assets || []);
         if (data.folders) setFolders(data.folders);
       }
@@ -191,6 +200,14 @@ export default function MediaPickerModal({
             <div className="h-56 flex flex-col items-center justify-center text-center">
               <RefreshCw size={22} className="animate-spin text-accent mb-2" />
               <p className="text-xs text-text-muted">Loading assets...</p>
+            </div>
+          ) : !isConfigured ? (
+            <div className="h-56 flex flex-col items-center justify-center text-center border border-dashed border-border-custom rounded-xl p-6">
+              <CloudOff size={32} className="text-amber-500 mb-2" />
+              <p className="text-xs font-semibold text-foreground">Cloudinary Not Configured</p>
+              <p className="text-[11px] text-text-muted mt-1 max-w-sm">
+                Add <code className="text-accent font-mono">NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME</code>, <code className="text-accent font-mono">CLOUDINARY_API_KEY</code>, and <code className="text-accent font-mono">CLOUDINARY_API_SECRET</code> to your .env file to enable media asset selection.
+              </p>
             </div>
           ) : assets.length === 0 ? (
             <div className="h-56 flex flex-col items-center justify-center text-center border border-dashed border-border-custom rounded-xl p-6">

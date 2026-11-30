@@ -55,8 +55,15 @@ export async function GET(req: Request) {
     const { apiKey, apiSecret, cloudName, rootFolder } = envConfig.cloudinary;
     if (!apiKey || !apiSecret || !cloudName) {
       return NextResponse.json(
-        { error: "Cloudinary configuration is missing in the server environment." },
-        { status: 500 }
+        {
+          configured: false,
+          error: "Cloudinary configuration is missing in the server environment.",
+          folders: [],
+          assets: [],
+          totalCount: 0,
+          stats: {},
+        },
+        { status: 200 }
       );
     }
 
@@ -165,6 +172,7 @@ export async function GET(req: Request) {
     }
 
     return NextResponse.json({
+      configured: true,
       folders: ["all", ...subfolders],
       rootFolder,
       assets: filteredAssets,

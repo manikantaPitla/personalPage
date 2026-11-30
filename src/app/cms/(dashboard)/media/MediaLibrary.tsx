@@ -26,6 +26,8 @@ import {
   X,
   UploadCloud,
   FolderPlus,
+  CloudOff,
+  Key,
 } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -185,6 +187,7 @@ export default function MediaLibrary() {
   // Folder delete state
   const [folderToDelete, setFolderToDelete] = useState<string | null>(null);
   const [isDeletingFolder, setIsDeletingFolder] = useState(false);
+  const [isConfigured, setIsConfigured] = useState(true);
 
   const fetchAssets = useCallback(async () => {
     setIsLoading(true);
@@ -199,6 +202,13 @@ export default function MediaLibrary() {
         throw new Error("Failed to load assets.");
       }
       const data = await res.json();
+      if (data.configured === false) {
+        setIsConfigured(false);
+        setAssets([]);
+        setFolders([]);
+        return;
+      }
+      setIsConfigured(true);
       setAssets(data.assets || []);
       if (data.folders) {
         setFolders(data.folders);
@@ -405,22 +415,66 @@ export default function MediaLibrary() {
             <RefreshCw size={13} className={isLoading ? "animate-spin text-accent" : ""} />
             <span className="hidden sm:inline">Refresh</span>
           </button>
-          <button
-            type="button"
-            onClick={() => {
-              setUploadFolder(selectedFolder !== "all" ? selectedFolder : "about");
-              setIsUploadOpen(true);
-            }}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-accent text-text-inverse text-xs font-semibold hover:bg-accent-hover transition-colors shadow-xs cursor-pointer"
-          >
-            <Upload size={13} />
-            <span>Upload File</span>
-          </button>
+          {isConfigured && (
+            <button
+              type="button"
+              onClick={() => {
+                setUploadFolder(selectedFolder !== "all" ? selectedFolder : "about");
+                setIsUploadOpen(true);
+              }}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-accent text-text-inverse text-xs font-semibold hover:bg-accent-hover transition-colors shadow-xs cursor-pointer"
+            >
+              <Upload size={13} />
+              <span>Upload File</span>
+            </button>
+          )}
         </div>
       }
     >
-      {/* ── Stats Summary Strip ── */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-6">
+      {!isLoading && !isConfigured ? (
+        <div className="rounded-2xl border border-border-custom bg-surface p-8 sm:p-12 text-center max-w-2xl mx-auto my-8 shadow-xs">
+          <div className="w-16 h-16 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-500 flex items-center justify-center mx-auto mb-5 shadow-xs">
+            <CloudOff size={32} />
+          </div>
+          <h2 className="text-xl font-bold text-foreground mb-2">Cloudinary Not Configured</h2>
+          <p className="text-sm text-text-muted leading-relaxed mb-6 max-w-lg mx-auto">
+            The Media Library uses Cloudinary for storing showcase images, avatars, and resume documents. To enable uploads and media management, configure the following credentials in your <code className="px-1.5 py-0.5 rounded bg-surface-elevated font-mono text-xs text-foreground">.env</code> file:
+          </p>
+
+          <div className="bg-surface-elevated/70 border border-border-custom rounded-xl p-4 text-left font-mono text-xs space-y-2 mb-6">
+            <div className="text-text-muted text-[11px] font-sans font-medium uppercase tracking-wider mb-2 flex items-center gap-1.5">
+              <Key size={12} className="text-accent" /> Required Environment Variables:
+            </div>
+            <div className="text-foreground/90 font-mono">NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME=<span className="text-text-muted">&lt;your-cloud-name&gt;</span></div>
+            <div className="text-foreground/90 font-mono">CLOUDINARY_API_KEY=<span className="text-text-muted">&lt;your-api-key&gt;</span></div>
+            <div className="text-foreground/90 font-mono">CLOUDINARY_API_SECRET=<span className="text-text-muted">&lt;your-api-secret&gt;</span></div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <a
+              href="https://cloudinary.com/console"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-accent text-text-inverse text-xs font-semibold hover:bg-accent-hover transition-colors shadow-xs"
+            >
+              <span>Open Cloudinary Console</span>
+              <ExternalLink size={13} />
+            </a>
+            <button
+              type="button"
+              onClick={fetchAssets}
+              disabled={isLoading}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-border-custom bg-surface hover:bg-surface-elevated text-xs font-semibold text-foreground transition-colors cursor-pointer"
+            >
+              <RefreshCw size={13} className={isLoading ? "animate-spin" : ""} />
+              <span>Retry Connection</span>
+            </button>
+          </div>
+        </div>
+      ) : (
+        <>
+          {/* ── Stats Summary Strip ── */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-6">
         <div className="p-3.5 rounded-xl border border-border-custom bg-surface">
           <div className="flex items-center justify-between text-text-muted mb-1">
             <span className="text-[10px] font-mono uppercase tracking-wider">Total Assets</span>
@@ -773,6 +827,8 @@ export default function MediaLibrary() {
             </table>
           </div>
         </div>
+      )}
+        </>
       )}
 
       {/* ── Asset Lightbox / Inspector Dialog ── */}

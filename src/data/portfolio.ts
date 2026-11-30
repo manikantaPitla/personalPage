@@ -6,10 +6,10 @@ export const PORTFOLIO_DATA: UnifiedPortfolioData = {
   role: "Full-Stack Software Engineer",
   email: "mani.dev@example.com",
   location: "Hyderabad, India",
-  workStatus: "Looking for opportunities",
+  workStatus: "Software Engineer",
   githubUsername: "manikantaPitla",
   resumeUrl: "",
-  avatarUrl: "/mani-dev.png",
+  avatarUrl: "https://res.cloudinary.com/jvmkdwil/image/upload/v1796041342/hero-image.png",
   logoText: "MP",
   socials: [
     { label: "GitHub", url: "https://github.com/manikantaPitla" },
@@ -36,7 +36,7 @@ export const PORTFOLIO_DATA: UnifiedPortfolioData = {
       "Passionate about end-to-end full-stack development, distributed databases, and performant web architecture. Experienced across frontend engineering, REST/GraphQL APIs, and modern cloud deployment pipelines.",
     contentSecondary:
       "Actively exploring distributed system patterns, open-source software, and modern web application frameworks.",
-    photoUrl: "https://....",
+    photoUrl: "https://res.cloudinary.com/jvmkdwil/image/upload/v1796041434/about-image.png",
   },
   education: [
     {
