@@ -8,6 +8,8 @@ import { GithubIcon, LinkedinIcon } from "@/components/ui/SocialIcons";
 import type { UnifiedPortfolioData } from "@/types/portfolio";
 import Typewriter from "@/components/ui/Typewriter";
 import MorphingPortrait from "@/components/ui/MorphingPortrait";
+import HeroScene from "@/components/hero/HeroScene";
+import { isHeroSceneArtwork } from "@/config/hero-scene";
 import RichText from "@/components/ui/RichText";
 import { trackEvent } from "@/lib/analytics";
 
@@ -47,7 +49,7 @@ export default function Hero({ data }: { data: UnifiedPortfolioData }) {
       className="relative min-h-screen flex flex-col justify-center pt-28 pb-0 overflow-hidden text-foreground transition-colors duration-200"
     >
       <div className="max-w-6xl mx-auto px-6 w-full flex-1 flex flex-col justify-center py-16">
-        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.3fr)_360px] gap-12 lg:gap-20 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] gap-8 lg:gap-16 items-center">
           {/* ── Left content ── */}
           <motion.div
             variants={stagger}
@@ -191,9 +193,13 @@ export default function Hero({ data }: { data: UnifiedPortfolioData }) {
             initial={{ opacity: 0, scale: 0.97 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.5, delay: 0.2, ease: [0.16, 1, 0.3, 1] as const }}
-            className="order-1 lg:order-2 flex justify-center lg:justify-end"
+            className="order-1 lg:order-2 flex w-full justify-center lg:justify-end"
           >
-            <MorphingPortrait name={name} src={avatarUrl} size="lg" />
+            {isHeroSceneArtwork(avatarUrl) ? (
+              <HeroScene name={name} />
+            ) : (
+              <MorphingPortrait name={name} src={avatarUrl} size="lg" />
+            )}
           </motion.div>
         </div>
 
