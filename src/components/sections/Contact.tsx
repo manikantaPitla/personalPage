@@ -145,10 +145,7 @@ export default function Contact({ data, socials }: ContactProps) {
 
   return (
     <>
-      <section
-        id="contact"
-        className="py-24 bg-background text-foreground transition-colors duration-200"
-      >
+      <section id="contact" className="py-24 text-foreground transition-colors duration-200">
         <div className="max-w-6xl mx-auto px-6">
           <div ref={ref} className="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-24">
             {/* ── Left: headline + socials ── */}
@@ -157,9 +154,8 @@ export default function Contact({ data, socials }: ContactProps) {
               animate={inView ? { opacity: 1, y: 0 } : {}}
               transition={{ duration: 0.6 }}
             >
-              <div className="flex items-center gap-2 mb-4">
-                <span className="h-px w-6 bg-accent flex-shrink-0" />
-                <span className="font-mono text-accent text-xs font-semibold tracking-widest uppercase">
+              <div className="flex items-center gap-2 mb-5">
+                <span className="pill px-3.5 py-1.5 font-mono text-accent text-xs font-semibold tracking-widest uppercase">
                   {eyebrow}
                 </span>
               </div>
@@ -207,7 +203,7 @@ export default function Contact({ data, socials }: ContactProps) {
               <form
                 id="contact-form"
                 onSubmit={handleSubmit}
-                className="flex flex-col gap-5 scroll-mt-24"
+                className="glass rounded-2xl p-6 sm:p-8 flex flex-col gap-5 scroll-mt-24"
               >
                 {/* Honeypot Spam Protection */}
                 <input
@@ -236,7 +232,7 @@ export default function Contact({ data, socials }: ContactProps) {
                     placeholder="Your name"
                     required
                     autoComplete="name"
-                    className="w-full bg-transparent border-b border-border-custom py-2 text-foreground placeholder:text-text-muted/50 focus:outline-none focus:border-accent transition-colors duration-200 text-sm"
+                    className="field"
                   />
                 </div>
 
@@ -257,7 +253,7 @@ export default function Contact({ data, socials }: ContactProps) {
                     placeholder="you@company.com"
                     required
                     autoComplete="email"
-                    className="w-full bg-transparent border-b border-border-custom py-2 text-foreground placeholder:text-text-muted/50 focus:outline-none focus:border-accent transition-colors duration-200 text-sm"
+                    className="field"
                   />
                 </div>
 
@@ -277,7 +273,7 @@ export default function Contact({ data, socials }: ContactProps) {
                     placeholder="A few words about the project..."
                     rows={3}
                     required
-                    className="w-full bg-transparent border-b border-border-custom py-2 text-foreground placeholder:text-text-muted/50 focus:outline-none focus:border-accent transition-colors duration-200 text-sm resize-none"
+                    className="field resize-none"
                   />
                 </div>
 
@@ -286,7 +282,7 @@ export default function Contact({ data, socials }: ContactProps) {
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="inline-flex items-center gap-2 bg-accent hover:bg-accent-hover disabled:bg-accent/50 disabled:cursor-not-allowed text-text-inverse font-semibold text-sm px-6 py-3 transition-colors duration-200 cursor-pointer"
+                    className="btn-primary text-sm px-7 py-3.5 cursor-pointer"
                   >
                     {isSubmitting ? "Sending..." : ctaLabel}
                     {!isSubmitting && <ArrowUpRight size={15} />}
@@ -313,7 +309,7 @@ export default function Contact({ data, socials }: ContactProps) {
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.9, opacity: 0, y: 20 }}
               onClick={(e) => e.stopPropagation()}
-              className="bg-background border border-black/5 dark:border-white/5 shadow-2xl rounded-[2rem] py-6 px-8 max-w-sm w-full text-center relative"
+              className="glass-solid rounded-2xl py-6 px-8 max-w-sm w-full text-center relative"
             >
               <div className="flex justify-center mb-4">
                 {status.type === "success" ? (

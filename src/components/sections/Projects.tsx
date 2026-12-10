@@ -19,10 +19,7 @@ export default function Projects({ data, githubUrl }: ProjectsProps) {
   const visibleProjects = data.filter((project) => project.isHidden !== true);
 
   return (
-    <section
-      id="projects"
-      className="py-24 bg-background text-foreground transition-colors duration-200"
-    >
+    <section id="projects" className="py-24 text-foreground transition-colors duration-200">
       <div className="max-w-6xl mx-auto px-6">
         {/* Header row */}
         <div
@@ -44,7 +41,7 @@ export default function Projects({ data, githubUrl }: ProjectsProps) {
             rel="noopener noreferrer"
             onClick={() => trackEvent({ name: "projects_github_click" })}
             id="projects-github-cta"
-            className="flex-shrink-0 self-start sm:self-end flex items-center gap-2 border border-border-custom hover:border-accent hover:text-accent text-text-muted text-sm font-semibold px-4 py-2.5 transition-colors duration-200 no-underline bg-surface/50"
+            className="btn-ghost flex-shrink-0 self-start sm:self-end text-sm px-5 py-2.5"
           >
             <GithubIcon size={14} />
             GitHub

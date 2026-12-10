@@ -17,13 +17,13 @@ export default function MorphingPortrait({ name, src, size = "lg" }: MorphingPor
   if (!src) return null;
 
   return (
-    <div className={`relative ${sizes[size]}`}>
-      {/* Soft pulsing glow behind */}
-      <div className="absolute inset-0 bg-accent opacity-10 dark:opacity-20 blur-md rounded-full animate-pulse" />
-      {/* Morphing outer frame */}
-      <div className="absolute inset-0 bg-accent-soft border border-accent/25 overflow-hidden animate-morph flex items-center justify-center shadow-2xl">
+    <div className={`relative animate-float ${sizes[size]}`}>
+      {/* Soft pulsing halo */}
+      <div className="absolute -inset-6 bg-accent opacity-20 dark:opacity-25 blur-3xl rounded-full animate-pulse" />
+      {/* Morphing glass frame */}
+      <div className="absolute inset-0 glass overflow-hidden animate-morph flex items-center justify-center p-2">
         {/* Morphing inner frame */}
-        <div className="relative w-[96%] h-[96%] overflow-hidden bg-background animate-morph">
+        <div className="relative w-full h-full overflow-hidden bg-background animate-morph">
           <Image
             src={src}
             alt={`Portrait of ${name}`}

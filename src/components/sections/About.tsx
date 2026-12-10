@@ -28,10 +28,7 @@ export default function About({ data, name, preferredName }: AboutProps) {
   const inView = useInView(ref, { once: true, margin: "-60px" });
 
   return (
-    <section
-      id="about"
-      className="py-20 bg-background text-foreground transition-colors duration-200"
-    >
+    <section id="about" className="py-20 text-foreground transition-colors duration-200">
       <div className="max-w-6xl mx-auto px-6">
         <div
           ref={ref}
@@ -84,13 +81,17 @@ export default function About({ data, name, preferredName }: AboutProps) {
             animate={inView ? "show" : "hidden"}
             className="flex justify-center lg:justify-end mt-8 lg:mt-0"
           >
-            <div className="relative w-full max-w-[500px] aspect-square">
+            <div className="relative w-full max-w-[460px] aspect-square glass rounded-2xl overflow-hidden">
+              <div
+                aria-hidden
+                className="absolute inset-0 bg-gradient-to-t from-accent/25 via-transparent to-transparent"
+              />
               <Image
                 src={photoUrl}
                 alt={`${name} - About Photo`}
                 fill
                 unoptimized
-                className="object-contain object-bottom drop-shadow-2xl"
+                className="object-contain object-bottom"
                 sizes="(max-width: 768px) 100vw, 500px"
               />
             </div>

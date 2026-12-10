@@ -1,10 +1,14 @@
 "use client";
 
+import { cn } from "@/lib/utils";
+
 interface ToggleSwitchProps {
   checked: boolean;
   onChange: (checked: boolean) => void;
   label?: string;
   description?: string;
+  /** Accessible name when no visible label is shown. */
+  ariaLabel?: string;
   size?: "sm" | "md";
   disabled?: boolean;
   className?: string;
@@ -16,64 +20,59 @@ export default function ToggleSwitch({
   onChange,
   label,
   description,
+  ariaLabel,
   size = "md",
   disabled = false,
-  className = "",
+  className,
   id,
 }: ToggleSwitchProps) {
-  const isSm = size === "sm";
+  const small = size === "sm";
+
+  const control = (
+    <button
+      id={id}
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      aria-label={label ? undefined : ariaLabel}
+      disabled={disabled}
+      onClick={() => onChange(!checked)}
+      className={cn(
+        "relative inline-flex flex-shrink-0 cursor-pointer items-center rounded-full p-0.5 transition-colors duration-150",
+        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+        "disabled:cursor-not-allowed disabled:opacity-50",
+        small ? "h-[18px] w-8" : "h-5 w-9",
+        checked ? "bg-accent" : "bg-foreground/20"
+      )}
+    >
+      <span
+        aria-hidden="true"
+        className={cn(
+          "pointer-events-none inline-block rounded-full bg-white shadow-[0_1px_2px_rgba(0,0,0,0.3)] transition-transform duration-150",
+          small ? "h-3.5 w-3.5" : "h-4 w-4",
+          checked && (small ? "translate-x-3.5" : "translate-x-4")
+        )}
+      />
+    </button>
+  );
+
+  if (!label && !description) return <span className={className}>{control}</span>;
 
   return (
-    <div
-      className={`inline-flex items-center gap-2.5 select-none ${
-        disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"
-      } ${className}`}
-      onClick={(e) => {
-        if (!disabled && (e.target as HTMLElement).tagName !== "BUTTON") {
-          onChange(!checked);
-        }
-      }}
-    >
-      <button
-        id={id}
-        type="button"
-        role="switch"
-        aria-checked={checked}
-        disabled={disabled}
-        onClick={(e) => {
-          e.stopPropagation();
-          if (!disabled) onChange(!checked);
-        }}
-        className={`relative inline-flex items-center flex-shrink-0 cursor-pointer rounded-full p-0.5 transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-accent/40 ${
-          isSm ? "h-4 w-7" : "h-5 w-9"
-        } ${checked ? "bg-accent" : "bg-border-custom dark:bg-zinc-700 hover:opacity-90"}`}
-      >
-        <span
-          aria-hidden="true"
-          className={`pointer-events-none inline-block rounded-full bg-white shadow transition-transform duration-200 ease-in-out ${
-            isSm ? "h-3 w-3" : "h-4 w-4"
-          } ${
-            isSm
-              ? checked
-                ? "translate-x-3"
-                : "translate-x-0"
-              : checked
-                ? "translate-x-4"
-                : "translate-x-0"
-          }`}
-        />
-      </button>
-
-      {(label || description) && (
-        <div className="flex flex-col">
-          {label && (
-            <span className="text-xs font-semibold text-foreground leading-tight">{label}</span>
-          )}
-          {description && (
-            <span className="text-[11px] text-text-muted leading-tight mt-0.5">{description}</span>
-          )}
-        </div>
+    <label
+      className={cn(
+        "flex items-start gap-3",
+        disabled ? "opacity-60" : "cursor-pointer",
+        className
       )}
-    </div>
+    >
+      {control}
+      <span className="flex flex-col">
+        {label && (
+          <span className="text-[13px] font-medium leading-5 text-foreground">{label}</span>
+        )}
+        {description && <span className="text-xs leading-snug text-text-muted">{description}</span>}
+      </span>
+    </label>
   );
 }

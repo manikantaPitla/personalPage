@@ -1,105 +1,86 @@
 "use client";
 
 import { useState } from "react";
-import CMSPageLayout from "@/components/cms/CMSPageLayout";
 import CMSCard from "@/components/cms/CMSCard";
+import CMSPageLayout from "@/components/cms/CMSPageLayout";
 import FormField from "@/components/cms/FormField";
 import type { UnifiedPortfolioData } from "@/types/portfolio";
 import { saveContact } from "../actions";
 
 export default function Contact({ initialData }: { initialData: UnifiedPortfolioData }) {
+  const { contact } = initialData;
   const [data, setData] = useState({
-    eyebrow: initialData.contact.eyebrow,
-    heading: initialData.contact.heading,
-    description: initialData.contact.description,
-    ctaLabel: initialData.contact.ctaLabel,
-    footerNote: initialData.contact.footerNote,
+    eyebrow: contact.eyebrow,
+    heading: contact.heading,
+    description: contact.description,
+    ctaLabel: contact.ctaLabel,
+    footerNote: contact.footerNote,
   });
 
-  const handleChange = (field: string, val: string) => {
-    setData((prev) => ({ ...prev, [field]: val }));
-  };
-
-  const handleSave = async () => {
-    await saveContact(data);
-  };
-
-  const currentYear = new Date().getFullYear();
+  const set = (field: keyof typeof data) => (value: string) =>
+    setData((prev) => ({ ...prev, [field]: value }));
 
   return (
     <CMSPageLayout
-      eyebrow="Contact"
-      title="Contact & Footer"
-      description="Contact form copy and footer signature."
-      onAction={handleSave}
+      title="Contact"
+      description="Copy for the contact section and the footer."
+      onAction={async () => {
+        await saveContact(data);
+      }}
     >
-      {/* ── 1. Contact Form Copy ── */}
       <CMSCard
-        title="Contact Section Content"
-        description="The headline, description, and action button displayed on your public contact section."
+        title="Contact section"
+        description="The headline, text and button of the contact form."
       >
-        <div className="space-y-5">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+        <div className="space-y-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <FormField
-              label="Section Eyebrow"
+              label="Tagline"
               value={data.eyebrow}
-              placeholder="e.g. GET IN TOUCH"
-              onChange={(e) => handleChange("eyebrow", e.target.value)}
+              placeholder="e.g. Get in touch"
+              onChange={(e) => set("eyebrow")(e.target.value)}
             />
             <FormField
-              label="Submit Button Label"
+              label="Submit button label"
               value={data.ctaLabel}
-              placeholder="e.g. Send Message"
-              onChange={(e) => handleChange("ctaLabel", e.target.value)}
+              placeholder="e.g. Send message"
+              onChange={(e) => set("ctaLabel")(e.target.value)}
             />
           </div>
-
-          <div>
-            <FormField
-              as="textarea"
-              label="Main Headline"
-              rows={2}
-              value={data.heading}
-              placeholder="e.g. Let's work together.&#10;Have a project in mind?"
-              onChange={(e) => handleChange("heading", e.target.value)}
-            />
-            <p className="text-[11px] text-text-muted/70 mt-1 font-mono">
-              Supports multi-line headlines (press Enter to create a new line).
-            </p>
-          </div>
-
           <FormField
             as="textarea"
-            label="Supporting Description"
+            label="Headline"
+            hint="Press Enter for a line break."
+            rows={2}
+            value={data.heading}
+            placeholder="Let's work together."
+            onChange={(e) => set("heading")(e.target.value)}
+          />
+          <FormField
+            as="textarea"
+            label="Description"
             rows={3}
             value={data.description}
-            placeholder="e.g. Have a project or role in mind? Drop me a line and I'll get back to you shortly."
-            onChange={(e) => handleChange("description", e.target.value)}
+            placeholder="Have a project or role in mind? Drop me a line."
+            onChange={(e) => set("description")(e.target.value)}
           />
         </div>
       </CMSCard>
 
-      {/* ── 2. Footer Signature ── */}
-      <CMSCard
-        title="Footer Signature"
-        description="Custom text displayed beside your name and copyright year in the footer."
-      >
+      <CMSCard title="Footer" description="Text shown beside your name and the year in the footer.">
         <div className="space-y-4">
           <FormField
-            label="Footer Note / Byline"
+            label="Footer note"
             value={data.footerNote}
-            placeholder="e.g. — Designed & Built with Next.js"
-            onChange={(e) => handleChange("footerNote", e.target.value)}
+            placeholder="e.g. Designed and built with Next.js"
+            onChange={(e) => set("footerNote")(e.target.value)}
           />
-
-          <div className="p-3.5 rounded-lg bg-surface border border-border-custom text-xs font-mono text-text-muted">
-            <span className="text-[10px] uppercase font-semibold text-text-muted/60 block mb-1">
-              Footer Line Output:
-            </span>
-            <span className="text-foreground">
-              © {currentYear} {initialData.name || "Manikanta Pitla"}{" "}
-              <span className="text-accent">{data.footerNote || "— All rights reserved"}</span>
-            </span>
+          <div className="rounded-lg border border-border-custom bg-surface-elevated/50 px-4 py-3 text-[13px]">
+            <p className="mb-1 text-xs text-text-muted">Preview</p>
+            <p className="text-foreground">
+              © {new Date().getFullYear()} {initialData.name}{" "}
+              <span className="text-accent">{data.footerNote || "All rights reserved"}</span>
+            </p>
           </div>
         </div>
       </CMSCard>

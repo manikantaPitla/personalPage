@@ -19,10 +19,7 @@ export default function Education({ data }: { data: EducationItem[] }) {
   }));
 
   return (
-    <section
-      id="education"
-      className="py-24 bg-background text-foreground transition-colors duration-200"
-    >
+    <section id="education" className="py-24 text-foreground transition-colors duration-200">
       <div className="max-w-4xl mx-auto px-6">
         <motion.div
           ref={ref}

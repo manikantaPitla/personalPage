@@ -20,10 +20,7 @@ export default function Experience({ data }: { data: ExperienceItem[] }) {
   }));
 
   return (
-    <section
-      id="experience"
-      className="py-24 bg-surface/30 text-foreground transition-colors duration-200"
-    >
+    <section id="experience" className="py-24 band text-foreground transition-colors duration-200">
       <div className="max-w-4xl mx-auto px-6">
         <motion.div
           ref={ref}

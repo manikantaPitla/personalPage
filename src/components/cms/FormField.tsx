@@ -9,6 +9,8 @@ interface BaseProps {
   label: string;
   id?: string;
   error?: string;
+  /** Helper text shown under the control. */
+  hint?: string;
   className?: string;
 }
 
@@ -37,30 +39,35 @@ type SelectProps = BaseProps &
 
 export type FormFieldProps = InputProps | TextareaProps | SelectProps;
 
-export default function FormField(props: FormFieldProps) {
-  const { label, id, error, className = "", as, ...rest } = props;
-  const inputId = id || label.toLowerCase().replace(/\s+/g, "-");
+const FIELD_STYLES = "field px-3 py-2 text-[13px] rounded-lg";
+const LABEL_STYLES = "text-xs font-medium text-foreground/80";
 
-  const baseInputStyles =
-    "w-full bg-surface border border-border-custom rounded-lg px-3.5 py-2.5 text-foreground placeholder:text-text-muted/50 focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-all duration-200 text-sm";
+function Footer({ error, hint }: { error?: string; hint?: string }) {
+  if (error) return <span className="text-xs font-medium text-red-500">{error}</span>;
+  if (hint) return <span className="text-xs text-text-muted">{hint}</span>;
+  return null;
+}
+
+export default function FormField(props: FormFieldProps) {
+  const { label, id, error, hint, className = "", as, ...rest } = props;
+  const inputId = id || label.toLowerCase().replace(/\s+/g, "-");
+  const invalid = Boolean(error);
 
   if (as === "textarea") {
     const { rows = 3, ...textareaProps } = rest as TextareaHTMLAttributes<HTMLTextAreaElement>;
     return (
       <div className={`flex flex-col gap-1.5 ${className}`}>
-        <label
-          htmlFor={inputId}
-          className="font-mono text-[10px] font-semibold tracking-widest uppercase text-text-muted"
-        >
+        <label htmlFor={inputId} className={LABEL_STYLES}>
           {label}
         </label>
         <textarea
           id={inputId}
           rows={rows}
-          className={`${baseInputStyles} resize-y min-h-[80px]`}
+          aria-invalid={invalid}
+          className={`${FIELD_STYLES} resize-y min-h-[80px]`}
           {...textareaProps}
         />
-        {error && <span className="text-xs text-red-500 font-medium">{error}</span>}
+        <Footer error={error} hint={hint} />
       </div>
     );
   }
@@ -71,25 +78,26 @@ export default function FormField(props: FormFieldProps) {
     };
     return (
       <div className={`flex flex-col gap-1.5 ${className}`}>
-        <label
-          htmlFor={inputId}
-          className="font-mono text-[10px] font-semibold tracking-widest uppercase text-text-muted"
-        >
+        <label htmlFor={inputId} className={LABEL_STYLES}>
           {label}
         </label>
-        <select id={inputId} className={`${baseInputStyles} cursor-pointer`} {...selectProps}>
+        <select
+          id={inputId}
+          aria-invalid={invalid}
+          className={`${FIELD_STYLES} cursor-pointer`}
+          {...selectProps}
+        >
           {options.map((opt) => (
             <option key={opt.value} value={opt.value} className="bg-surface text-foreground">
               {opt.label}
             </option>
           ))}
         </select>
-        {error && <span className="text-xs text-red-500 font-medium">{error}</span>}
+        <Footer error={error} hint={hint} />
       </div>
     );
   }
 
-  // Input
   const { icon, rightAction, ...inputProps } = rest as InputHTMLAttributes<HTMLInputElement> & {
     icon?: ReactNode;
     rightAction?: ReactNode;
@@ -97,24 +105,22 @@ export default function FormField(props: FormFieldProps) {
 
   return (
     <div className={`flex flex-col gap-1.5 ${className}`}>
-      <label
-        htmlFor={inputId}
-        className="font-mono text-[10px] font-semibold tracking-widest uppercase text-text-muted"
-      >
+      <label htmlFor={inputId} className={LABEL_STYLES}>
         {label}
       </label>
       <div className="relative flex items-center">
         {icon && (
-          <span className="absolute left-3 text-text-muted pointer-events-none">{icon}</span>
+          <span className="pointer-events-none absolute left-3 text-text-muted">{icon}</span>
         )}
         <input
           id={inputId}
-          className={`${baseInputStyles} ${icon ? "pl-9" : ""} ${rightAction ? "pr-10" : ""}`}
+          aria-invalid={invalid}
+          className={`${FIELD_STYLES} ${icon ? "pl-9" : ""} ${rightAction ? "pr-10" : ""}`}
           {...inputProps}
         />
         {rightAction && <div className="absolute right-2.5 flex items-center">{rightAction}</div>}
       </div>
-      {error && <span className="text-xs text-red-500 font-medium">{error}</span>}
+      <Footer error={error} hint={hint} />
     </div>
   );
 }

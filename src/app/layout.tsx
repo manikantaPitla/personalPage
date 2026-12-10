@@ -7,6 +7,7 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Analytics } from "@vercel/analytics/next";
 import SplashWrapper from "@/components/layout/SplashWrapper";
 import { getPortfolioData } from "@/lib/portfolio";
+import { designCss } from "@/config/design";
 
 const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
@@ -128,6 +129,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       --accent-soft: color-mix(in srgb, ${appearance.accentColor} 10%, transparent);
       --accent-glow: color-mix(in srgb, ${appearance.accentColor} 15%, transparent);
     }
+    ${designCss()}
     body, h1, h2, h3, h4, h5 {
       font-family: '${appearance.fontBody}', ui-sans-serif, system-ui, sans-serif;
     }
@@ -151,8 +153,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <head>
         <link rel="icon" href="/favicon.ico" sizes="any" />
         <link rel="icon" href="/favicon.ico" type="image/x-icon" />
-        <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#09090b" />
-        <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fafaf9" />
+        <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a0c18" />
+        <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f3ee" />
 
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />

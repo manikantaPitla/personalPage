@@ -1,44 +1,30 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { motion, type Variants } from "framer-motion";
 import CMSHeader, { type CMSHeaderProps } from "./CMSHeader";
+import { CMS_CONTAINER } from "./PageHeader";
 
 export interface CMSPageLayoutProps extends CMSHeaderProps {
   children: ReactNode;
   containerClassName?: string;
 }
 
-const pageVariants: Variants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      duration: 0.35,
-      ease: "easeOut",
-    },
-  },
-};
-
 /**
- * Unified, reusable page wrapper for CMS dashboard sections.
- * Guarantees consistent typography, max container widths, action headers,
- * and smooth, fluid fade transitions across the dashboard.
+ * Standard page shell for CMS sections: sticky header with actions, then a
+ * centred content column. Every editor page uses this so layouts stay consistent.
  */
 export default function CMSPageLayout({
   children,
   containerClassName = "",
+  width = "narrow",
   ...headerProps
 }: CMSPageLayoutProps) {
   return (
-    <motion.div
-      variants={pageVariants}
-      initial="hidden"
-      animate="visible"
-      className={`max-w-5xl mx-auto space-y-8 pb-12 ${containerClassName}`}
-    >
-      <CMSHeader {...headerProps} />
-      <div className="space-y-8">{children}</div>
-    </motion.div>
+    <>
+      <CMSHeader width={width} {...headerProps} />
+      <div className={`${CMS_CONTAINER[width]} space-y-5 py-6 pb-16 ${containerClassName}`}>
+        {children}
+      </div>
+    </>
   );
 }

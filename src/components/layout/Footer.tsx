@@ -11,8 +11,8 @@ export default function Footer({ name, footerNote }: FooterProps) {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="border-t border-border-custom py-8 transition-colors duration-200">
-      <div className="max-w-6xl mx-auto px-6 flex flex-col items-center justify-center gap-4">
+    <footer className="py-10 px-4 transition-colors duration-200">
+      <div className="max-w-3xl mx-auto glass rounded-2xl px-6 py-6 flex flex-col items-center justify-center gap-4">
         {/* Logo */}
         <Image
           src="/logo-white.svg"

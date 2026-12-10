@@ -62,6 +62,37 @@ All portfolio information (roles, experience, projects, skills, and links) is co
 src/data/portfolio-fallback.ts
 ```
 
+## CMS structure
+
+The CMS is a flat, dashboard-style app (solid `.card` surfaces, compact shadows) separate from the glass public site.
+
+- `src/components/cms/nav.ts`: single source for the sidebar, breadcrumbs and command palette.
+- `src/components/cms/ui/`: `Button`, `IconButton`, `Badge`, `EmptyState`, `SegmentedControl`.
+- `src/components/cms/`: page shell (`CMSPageLayout`, `PageHeader`, `SaveAction`), form pieces (`FormField`, `CMSCard`, `ToggleSwitch`, `ListItemCard`) and the sidebar/topbar.
+- `src/components/cms/list/` and `src/hooks/useListEditor.ts`: shared add, move, duplicate and delete logic for list pages.
+- `src/components/cms/asset/`: one upload field (`AssetField`) used for images and PDFs.
+- One folder per feature (`dashboard`, `settings`, `media`, `projects`, ...) keeps each page file a thin composition.
+
+## Smooth theme and 3D world
+
+The UI uses a soft, frosted-glass look. Functionality, data flow and the CMS are unchanged.
+
+**Primary colour.** Set it in the CMS under Settings → Appearance, as before. It updates the whole site (buttons, glows, timeline, 3D world accents) with no code change.
+
+**Look and feel.** Edit `src/config/design.ts`:
+
+| Setting          | What it does                                                 |
+| ---------------- | ------------------------------------------------------------ |
+| `radiusScale`    | Multiplies every corner radius (0 = sharp, 1.4 = very round) |
+| `glassBlur`      | Frosted-glass blur in px (0 turns it off)                    |
+| `auroraStrength` | Strength of the soft coloured glow behind the page           |
+
+Colours, shadows and the shared classes (`glass`, `glass-solid`, `glass-lift`, `btn-primary`, `btn-ghost`, `pill`, `field`, `band`) live in `src/app/globals.css`.
+
+**3D world.** The `/world` route is an interactive island with a building for each section. It reads the same database content as the main site and respects the section-visibility toggles. Code is in `src/components/world/` (`scene.ts` is the three.js scene, `World.tsx` is the UI). It pins `three@0.128.0` so the lighting matches the approved design.
+
+After pulling these changes, run `npm install` once so `package-lock.json` picks up `three` and `@types/three`.
+
 ## Deployment
 
 The application is deployed on **Vercel**. Any push to the `main` branch triggers an automated preview or production build.

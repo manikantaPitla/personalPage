@@ -53,7 +53,12 @@ export default function SplashScreen({ onComplete }: { onComplete: () => void })
                 "radial-gradient(ellipse at top right, var(--accent-glow) 0%, transparent 70%)",
             }}
           />
-          <div className="max-w-4xl w-full mx-auto flex flex-col gap-3 text-sm sm:text-base text-accent md:mt-20 relative z-10">
+          <div className="max-w-2xl w-full mx-auto glass-solid rounded-2xl p-6 sm:p-8 flex flex-col gap-3 text-sm sm:text-base text-accent md:mt-24 relative z-10">
+            <div className="flex gap-1.5 mb-2" aria-hidden>
+              <span className="w-2.5 h-2.5 rounded-full bg-red-400/80" />
+              <span className="w-2.5 h-2.5 rounded-full bg-amber-400/80" />
+              <span className="w-2.5 h-2.5 rounded-full bg-emerald-400/80" />
+            </div>
             {lines.map((line, idx) => (
               <motion.div
                 key={idx}

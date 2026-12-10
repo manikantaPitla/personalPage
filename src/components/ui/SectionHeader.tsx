@@ -15,9 +15,9 @@ export default function SectionHeader({
 }: SectionHeaderProps) {
   return (
     <div className={`${className} ${centered ? "text-center" : ""}`}>
-      <div className={`flex items-center gap-2 mb-4 ${centered ? "justify-center" : ""}`}>
-        <span className="h-px w-6 bg-accent flex-shrink-0" />
-        <span className="font-mono text-accent text-xs font-semibold tracking-widest uppercase">
+      <div className={`flex items-center gap-2 mb-5 ${centered ? "justify-center" : ""}`}>
+        <span className="pill px-3.5 py-1.5 font-mono text-accent text-[11px] font-semibold tracking-widest uppercase">
+          <span className="w-1.5 h-1.5 rounded-full bg-accent shadow-[0_0_10px_var(--accent)]" />
           {eyebrow}
         </span>
       </div>

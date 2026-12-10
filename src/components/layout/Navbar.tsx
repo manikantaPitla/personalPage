@@ -2,7 +2,8 @@
 
 import { useState, useEffect } from "react";
 import Image from "next/image";
-import { Menu, X } from "lucide-react";
+import Link from "next/link";
+import { Box, Menu, X } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { NAV_ITEMS } from "@/data/navigation";
 import type { SiteSectionsVisibility } from "@/types/portfolio";
@@ -60,12 +61,12 @@ export default function Navbar({ name, navCtaLabel, sections }: NavbarProps) {
 
   return (
     <>
-      <header
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-          scrolled ? "py-3 bg-background/80 backdrop-blur-md" : "py-5 bg-transparent"
-        }`}
-      >
-        <div className="max-w-6xl mx-auto px-6 flex items-center justify-between">
+      <header className="fixed top-0 left-0 right-0 z-50 px-3 sm:px-6 pt-3 sm:pt-4 pointer-events-none">
+        <div
+          className={`pointer-events-auto max-w-5xl mx-auto px-4 sm:px-5 flex items-center justify-between rounded-full transition-all duration-300 ${
+            scrolled ? "glass py-2" : "py-3 border border-transparent"
+          }`}
+        >
           {/* Logo */}
           <a
             href="#"
@@ -105,11 +106,21 @@ export default function Navbar({ name, navCtaLabel, sections }: NavbarProps) {
                   e.preventDefault();
                   scrollTo(item.href, item.label);
                 }}
-                className="text-text-muted hover:text-foreground text-sm font-medium px-3 py-2 hover:bg-foreground/5 transition-colors duration-200 no-underline"
+                className="text-text-muted hover:text-foreground text-sm font-medium px-3.5 py-2 rounded-full hover:bg-foreground/5 transition-colors duration-200 no-underline"
               >
                 {item.label}
               </a>
             ))}
+            <Link
+              href="/world"
+              onClick={() =>
+                trackEvent({ name: "nav_link_click", params: { section: "3D World" } })
+              }
+              className="flex items-center gap-1.5 text-accent text-sm font-medium px-3.5 py-2 rounded-full hover:bg-accent-soft transition-colors duration-200 no-underline"
+            >
+              <Box size={14} />
+              3D World
+            </Link>
           </nav>
 
           {/* Right */}
@@ -119,14 +130,14 @@ export default function Navbar({ name, navCtaLabel, sections }: NavbarProps) {
               href="#contact-form"
               onClick={handleLetsTalkClick}
               id="nav-hire-btn"
-              className="hidden sm:flex items-center gap-1.5 bg-accent hover:bg-accent-hover text-text-inverse text-sm font-semibold px-4 py-2 transition-colors duration-200 no-underline cursor-pointer"
+              className="btn-primary hidden sm:flex text-sm px-5 py-2 cursor-pointer"
             >
               {navCtaLabel}
             </a>
             <button
               aria-label={menuOpen ? "Close menu" : "Open menu"}
               onClick={() => setMenuOpen((v) => !v)}
-              className="md:hidden flex items-center justify-center w-9 h-9 border border-border-custom bg-surface text-foreground cursor-pointer"
+              className="md:hidden flex items-center justify-center w-9 h-9 rounded-full border border-border-custom bg-surface text-foreground cursor-pointer"
             >
               {menuOpen ? <X size={16} /> : <Menu size={16} />}
             </button>
@@ -150,7 +161,7 @@ export default function Navbar({ name, navCtaLabel, sections }: NavbarProps) {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.15, ease: "easeOut" }}
-              className="fixed top-[72px] inset-x-4 z-50 bg-surface border border-border-custom p-5 flex flex-col gap-4 shadow-2xl md:hidden"
+              className="fixed top-[76px] inset-x-4 z-50 glass-solid rounded-2xl p-5 flex flex-col gap-4 md:hidden"
             >
               <div className="flex flex-col gap-1">
                 {visibleNavItems.map((item) => (
@@ -161,7 +172,7 @@ export default function Navbar({ name, navCtaLabel, sections }: NavbarProps) {
                       e.preventDefault();
                       scrollTo(item.href, item.label);
                     }}
-                    className="text-base font-medium text-text-muted hover:text-accent hover:bg-foreground/5 transition-all duration-200 py-3 px-4 flex items-center justify-between group no-underline"
+                    className="text-base font-medium text-text-muted hover:text-accent hover:bg-foreground/5 rounded-2xl transition-all duration-200 py-3 px-4 flex items-center justify-between group no-underline"
                   >
                     {item.label}
                     <span className="text-accent opacity-0 group-hover:opacity-100 transition-all -translate-x-2 group-hover:translate-x-0">
@@ -169,11 +180,22 @@ export default function Navbar({ name, navCtaLabel, sections }: NavbarProps) {
                     </span>
                   </a>
                 ))}
+                <Link
+                  href="/world"
+                  onClick={() => {
+                    trackEvent({ name: "nav_link_click", params: { section: "3D World" } });
+                    setMenuOpen(false);
+                  }}
+                  className="text-base font-medium text-accent hover:bg-accent-soft rounded-2xl transition-all duration-200 py-3 px-4 flex items-center gap-2 no-underline"
+                >
+                  <Box size={16} />
+                  3D World
+                </Link>
               </div>
               <a
                 href="#contact-form"
                 onClick={handleLetsTalkClick}
-                className="w-full text-center bg-accent hover:bg-accent-hover text-text-inverse font-semibold text-sm py-3.5 transition-colors duration-200 no-underline shadow-md shadow-accent/15 cursor-pointer"
+                className="btn-primary w-full text-sm py-3.5 cursor-pointer"
               >
                 {navCtaLabel}
               </a>

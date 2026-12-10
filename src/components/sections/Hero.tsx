@@ -2,7 +2,8 @@
 
 import type { FC } from "react";
 import { motion } from "framer-motion";
-import { ArrowRight, MapPin, Download } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, Box, MapPin, Download } from "lucide-react";
 import { GithubIcon, LinkedinIcon } from "@/components/ui/SocialIcons";
 import type { UnifiedPortfolioData } from "@/types/portfolio";
 import Typewriter from "@/components/ui/Typewriter";
@@ -43,28 +44,8 @@ export default function Hero({ data }: { data: UnifiedPortfolioData }) {
   return (
     <section
       id="hero"
-      className="relative min-h-screen flex flex-col justify-center pt-24 pb-0 overflow-hidden bg-background text-foreground transition-colors duration-200"
+      className="relative min-h-screen flex flex-col justify-center pt-28 pb-0 overflow-hidden text-foreground transition-colors duration-200"
     >
-      {/* Background glow */}
-      <div
-        aria-hidden
-        className="absolute top-0 right-0 w-[600px] h-[600px] pointer-events-none"
-        style={{
-          background:
-            "radial-gradient(ellipse at top right, var(--accent-glow) 0%, transparent 65%)",
-        }}
-      />
-      {/* Subtle grid */}
-      <div
-        aria-hidden
-        className="absolute inset-0 pointer-events-none opacity-[0.012] dark:opacity-[0.025]"
-        style={{
-          backgroundImage:
-            "linear-gradient(var(--foreground) 1px, transparent 1px), linear-gradient(90deg, var(--foreground) 1px, transparent 1px)",
-          backgroundSize: "72px 72px",
-        }}
-      />
-
       <div className="max-w-6xl mx-auto px-6 w-full flex-1 flex flex-col justify-center py-16">
         <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.3fr)_360px] gap-12 lg:gap-20 items-center">
           {/* ── Left content ── */}
@@ -80,11 +61,11 @@ export default function Hero({ data }: { data: UnifiedPortfolioData }) {
                 <span className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" />
                 {workStatus}
               </span>
-              <span className="font-mono flex items-center gap-1.5 text-text-muted text-xs border border-border-custom bg-surface px-3 py-1.5 rounded-full">
+              <span className="pill font-mono text-text-muted text-xs px-3.5 py-1.5">
                 <MapPin size={10} />
                 {location}
               </span>
-              <span className="font-mono text-text-muted text-xs border border-border-custom bg-surface px-3 py-1.5 rounded-full">
+              <span className="pill font-mono text-text-muted text-xs px-3.5 py-1.5">
                 {experienceBadge}
               </span>
             </motion.div>
@@ -139,7 +120,7 @@ export default function Hero({ data }: { data: UnifiedPortfolioData }) {
                   }
                 }}
                 id="hero-view-projects"
-                className="inline-flex items-center gap-2 bg-accent hover:bg-accent-hover text-text-inverse font-semibold text-sm px-5 py-2.5 transition-all duration-200 no-underline hover:-translate-y-0.5 shadow-md shadow-accent/15 hover:shadow-lg hover:shadow-accent/25"
+                className="btn-primary text-sm px-6 py-3"
               >
                 {primaryCta.label} <ArrowRight size={14} />
               </a>
@@ -162,11 +143,21 @@ export default function Hero({ data }: { data: UnifiedPortfolioData }) {
                     }
                   }}
                   id="hero-download-cv"
-                  className="inline-flex items-center gap-2 border border-border-custom hover:border-accent hover:text-accent text-text-muted font-semibold text-sm px-5 py-2.5 transition-all duration-200 no-underline hover:-translate-y-0.5 bg-surface/40"
+                  className="btn-ghost text-sm px-6 py-3"
                 >
                   <Download size={13} /> {secondaryCta.label}
                 </a>
               )}
+              <Link
+                href="/world"
+                id="hero-explore-world"
+                onClick={() =>
+                  trackEvent({ name: "hero_cta_click", params: { target: "3D World" } })
+                }
+                className="btn-ghost text-sm px-6 py-3"
+              >
+                <Box size={14} /> Explore my 3D world
+              </Link>
             </motion.div>
 
             {/* Social links */}
@@ -186,7 +177,7 @@ export default function Hero({ data }: { data: UnifiedPortfolioData }) {
                         params: { platform: link.label, url: link.url, location: "hero" },
                       })
                     }
-                    className="w-8 h-8 flex items-center justify-center border border-border-custom text-text-muted hover:text-accent hover:border-accent/50 hover:bg-accent-soft transition-all duration-200 no-underline"
+                    className="pill w-10 h-10 justify-center text-text-muted hover:text-accent hover:border-accent/50 transition-all duration-200 no-underline"
                   >
                     <Icon size={14} />
                   </a>
@@ -211,12 +202,12 @@ export default function Hero({ data }: { data: UnifiedPortfolioData }) {
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.8, duration: 0.35 }}
-          className="mt-16 lg:mt-20 grid grid-cols-2 sm:grid-cols-4 border-t border-border-custom"
+          className="mt-16 lg:mt-20 grid grid-cols-2 sm:grid-cols-4 gap-3"
         >
-          {heroStats.map((stat, i) => (
+          {heroStats.map((stat) => (
             <div
               key={stat.label}
-              className={`py-5 px-4 flex flex-col items-center text-center border-border-custom ${i < heroStats.length - 1 ? "border-r" : ""} ${i >= 2 ? "border-t sm:border-t-0" : ""}`}
+              className="glass rounded-2xl py-5 px-4 flex flex-col items-center text-center"
             >
               <span className="text-2xl font-bold text-accent leading-none mb-1">{stat.value}</span>
               <span className="font-mono text-text-muted text-xs uppercase tracking-wider font-medium">

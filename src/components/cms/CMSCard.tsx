@@ -1,11 +1,14 @@
 import type { ReactNode } from "react";
+import { cn } from "@/lib/utils";
 
 interface CMSCardProps {
   title?: ReactNode;
   description?: ReactNode;
   action?: ReactNode;
-  children: ReactNode;
+  children?: ReactNode;
   footer?: ReactNode;
+  /** Remove body padding, e.g. for tables and lists that run edge to edge. */
+  flush?: boolean;
   className?: string;
 }
 
@@ -15,45 +18,42 @@ export default function CMSCard({
   action,
   children,
   footer,
-  className = "",
+  flush = false,
+  className,
 }: CMSCardProps) {
   const hasHeader = Boolean(title || action);
 
   return (
-    <div
-      className={`bg-surface border border-border-custom/80 rounded-xl transition-all duration-200 shadow-xs ${className}`}
-    >
+    <section className={cn("card", className)}>
       {hasHeader && (
-        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 px-5 pt-5 sm:px-6 sm:pt-6">
-          <div className="min-w-0 flex-1">
+        <header className="flex flex-col gap-3 border-b border-border-custom px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="min-w-0">
             {title && (
-              <h3 className="text-sm sm:text-base font-bold text-foreground leading-snug break-words">
+              <h2 className="text-sm font-semibold leading-snug text-foreground break-words">
                 {title}
-              </h3>
+              </h2>
             )}
             {description && (
-              <p className="text-xs text-text-muted mt-1 leading-relaxed break-words">
+              <p className="mt-0.5 text-[13px] leading-snug text-text-muted break-words">
                 {description}
               </p>
             )}
           </div>
           {action && (
-            <div className="flex items-center gap-1.5 flex-wrap self-start sm:self-start flex-shrink-0 pt-0.5">
-              {action}
-            </div>
+            <div className="flex flex-shrink-0 flex-wrap items-center gap-2">{action}</div>
           )}
-        </div>
+        </header>
       )}
 
-      <div className={`px-5 pb-5 sm:px-6 sm:pb-6 ${hasHeader ? "pt-4" : "pt-5 sm:pt-6"}`}>
-        {children}
-      </div>
+      {children !== undefined && children !== null && (
+        <div className={flush ? "" : "p-5"}>{children}</div>
+      )}
 
       {footer && (
-        <div className="px-5 pb-5 sm:px-6 sm:pb-6 flex flex-wrap items-center justify-between gap-2">
+        <footer className="flex flex-wrap items-center justify-between gap-2 rounded-b-xl border-t border-border-custom bg-surface-elevated/60 px-5 py-3">
           {footer}
-        </div>
+        </footer>
       )}
-    </div>
+    </section>
   );
 }

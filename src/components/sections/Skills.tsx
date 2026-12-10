@@ -10,10 +10,7 @@ export default function Skills({ data }: { data: SkillGroup[] }) {
   const inView = useInView(ref, { once: true, margin: "-80px" });
 
   return (
-    <section
-      id="skills"
-      className="py-24 bg-surface/30 text-foreground transition-colors duration-200"
-    >
+    <section id="skills" className="py-24 band text-foreground transition-colors duration-200">
       <div className="max-w-6xl mx-auto px-6">
         <motion.div
           ref={ref}
@@ -24,26 +21,29 @@ export default function Skills({ data }: { data: SkillGroup[] }) {
           <SectionHeader eyebrow="Skills" title="Toolkit" />
         </motion.div>
 
-        <div className="flex flex-col mt-12">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mt-12">
           {data.map((group, gi) => (
             <motion.div
               key={group.title}
               initial={{ opacity: 0, y: 16 }}
               animate={inView ? { opacity: 1, y: 0 } : {}}
               transition={{ duration: 0.5, delay: gi * 0.1 }}
-              className="flex flex-col md:flex-row md:items-center gap-4 md:gap-16 py-8 border-b border-border-custom first:border-t transition-colors duration-300 hover:bg-surface/50"
+              className="glass glass-lift rounded-2xl p-6 md:p-7 flex flex-col gap-4"
             >
               {/* Category Title */}
-              <div className="md:w-1/4 flex-shrink-0">
-                <h3 className="text-xl font-medium text-foreground">{group.title}</h3>
-              </div>
+              <h3 className="text-lg font-semibold text-foreground">{group.title}</h3>
 
               {/* Skills List */}
-              <div className="flex-1">
-                <p className="font-mono text-[13px] leading-relaxed text-text-muted/80">
-                  {group.skills.join(" · ")}
-                </p>
-              </div>
+              <ul className="flex flex-wrap gap-2 list-none p-0 m-0">
+                {group.skills.map((skill) => (
+                  <li
+                    key={skill}
+                    className="font-mono text-[12px] text-text-muted px-3 py-1.5 rounded-full border border-border-custom bg-foreground/[0.03] hover:text-accent hover:border-accent/50 transition-colors duration-200"
+                  >
+                    {skill}
+                  </li>
+                ))}
+              </ul>
             </motion.div>
           ))}
         </div>

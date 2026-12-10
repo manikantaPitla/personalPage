@@ -23,7 +23,7 @@ export default function ThemeToggle() {
         trackEvent({ name: "theme_toggle", params: { theme: nextTheme } });
       }}
       aria-label="Toggle theme"
-      className="flex items-center justify-center w-9 h-9 rounded-full border border-border-custom bg-surface text-text-muted hover:border-accent hover:text-accent transition-colors duration-200 cursor-pointer"
+      className="flex items-center justify-center w-9 h-9 rounded-full border border-border-custom bg-surface text-text-muted hover:border-accent hover:text-accent transition-all duration-200 cursor-pointer hover:scale-105"
     >
       {!mounted ? (
         <span className="w-[15px] h-[15px] inline-block" />

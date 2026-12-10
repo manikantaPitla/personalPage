@@ -1,316 +1,100 @@
 "use client";
 
-import { useState } from "react";
-import CMSCard from "@/components/cms/CMSCard";
+import { Wrench } from "lucide-react";
 import CMSPageLayout from "@/components/cms/CMSPageLayout";
 import FormField from "@/components/cms/FormField";
+import ListItemCard from "@/components/cms/ListItemCard";
+import AddEntryButton from "@/components/cms/list/AddEntryButton";
+import DeleteEntryDialog from "@/components/cms/list/DeleteEntryDialog";
+import { useEntryList } from "@/components/cms/list/useEntryList";
+import SkillChipsEditor from "@/components/cms/skills/SkillChipsEditor";
+import EmptyState from "@/components/cms/ui/EmptyState";
 import type { SkillGroup } from "@/types/portfolio";
-import {
-  Plus,
-  Trash2,
-  MoveUp,
-  MoveDown,
-  MoreVertical,
-  Copy,
-  Edit2,
-  ChevronUp,
-  X,
-} from "lucide-react";
-import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
-import {
-  DropdownMenu,
-  DropdownMenuTrigger,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-} from "@/components/ui/DropdownMenu";
-import { toast } from "sonner";
 import { saveSkillsList } from "../actions";
 
+const newGroup = (): SkillGroup => ({ title: "New category", skills: [] });
+
+const skillCount = (group: SkillGroup): string =>
+  `${group.skills.length} ${group.skills.length === 1 ? "skill" : "skills"}`;
+
 export default function Skills({ initialGroups }: { initialGroups: SkillGroup[] }) {
-  const [skillGroups, setSkillGroups] = useState<SkillGroup[]>(initialGroups);
-  const [editingIndex, setEditingIndex] = useState<number | null>(null);
-  const [deleteIndex, setDeleteIndex] = useState<number | null>(null);
-  const [newSkillInputs, setNewSkillInputs] = useState<Record<number, string>>({});
+  const list = useEntryList<SkillGroup>(initialGroups, { getTitle: (group) => group.title });
+  const { items } = list;
 
-  const handleSave = async () => {
-    await saveSkillsList(skillGroups);
-  };
-
-  const addCategory = () => {
-    const newGroup: SkillGroup = {
-      title: "New Category",
-      skills: [],
-    };
-    const newIndex = skillGroups.length;
-    setSkillGroups([...skillGroups, newGroup]);
-    setEditingIndex(newIndex);
-  };
-
-  const removeCategory = (idx: number) => {
-    setSkillGroups(skillGroups.filter((_, i) => i !== idx));
-    if (editingIndex === idx) setEditingIndex(null);
-    else if (editingIndex !== null && editingIndex > idx) setEditingIndex(editingIndex - 1);
-  };
-
-  const moveGroup = (from: number, to: number) => {
-    if (to < 0 || to >= skillGroups.length) return;
-    const copy = [...skillGroups];
-    const [moved] = copy.splice(from, 1);
-    copy.splice(to, 0, moved);
-    setSkillGroups(copy);
-    if (editingIndex === from) setEditingIndex(to);
-  };
-
-  const duplicateGroup = (idx: number) => {
-    const orig = skillGroups[idx];
-    const dupe: SkillGroup = {
-      title: `${orig.title} (Copy)`,
-      skills: [...orig.skills],
-    };
-    const copy = [...skillGroups];
-    copy.splice(idx + 1, 0, dupe);
-    setSkillGroups(copy);
-    setEditingIndex(idx + 1);
-  };
-
-  const handleTitleChange = (idx: number, val: string) => {
-    setSkillGroups((prev) => {
-      const copy = [...prev];
-      copy[idx] = { ...copy[idx], title: val };
-      return copy;
-    });
-  };
-
-  const removeSkill = (groupIndex: number, skillIndex: number) => {
-    setSkillGroups((prev) => {
-      const copy = [...prev];
-      copy[groupIndex] = {
-        ...copy[groupIndex],
-        skills: copy[groupIndex].skills.filter((_, i) => i !== skillIndex),
-      };
-      return copy;
-    });
-  };
-
-  const addSkill = (groupIndex: number, textToAdd?: string) => {
-    const raw = (textToAdd !== undefined ? textToAdd : newSkillInputs[groupIndex] || "").trim();
-    if (!raw) return;
-
-    const parts = raw
-      .split(",")
-      .map((s) => s.trim())
-      .filter(Boolean);
-
-    if (parts.length === 0) return;
-
-    setSkillGroups((prev) => {
-      const copy = [...prev];
-      const existing = new Set(copy[groupIndex].skills);
-      const toAdd: string[] = [];
-
-      for (const item of parts) {
-        if (!existing.has(item)) {
-          existing.add(item);
-          toAdd.push(item);
-        }
-      }
-
-      if (toAdd.length === 0) return prev;
-
-      copy[groupIndex] = {
-        ...copy[groupIndex],
-        skills: [...copy[groupIndex].skills, ...toAdd],
-      };
-
-      return copy;
-    });
-
-    setNewSkillInputs((prev) => ({ ...prev, [groupIndex]: "" }));
-  };
+  const addEntry = () => list.addEntry(newGroup(), { position: "end" });
 
   return (
     <CMSPageLayout
-      eyebrow="Skills"
-      title="Skills & Stack"
-      description="Technical proficiencies and skill groups."
-      onAction={handleSave}
-      actions={
-        <button
-          type="button"
-          onClick={addCategory}
-          className="inline-flex items-center gap-1.5 border border-border-custom bg-surface hover:bg-surface/80 text-foreground font-semibold text-xs sm:text-sm px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-lg transition-all cursor-pointer"
-        >
-          <Plus size={15} /> Add Category
-        </button>
-      }
+      title="Skills"
+      description="Group your technical skills by category."
+      onAction={async () => {
+        await saveSkillsList(items);
+      }}
+      actions={<AddEntryButton label="Add category" onClick={addEntry} />}
     >
-      <div className="space-y-6">
-        {skillGroups.map((group, idx) => {
-          const isExpanded = editingIndex === idx;
-
-          return (
-            <CMSCard
-              key={idx}
+      {items.length === 0 ? (
+        <EmptyState
+          icon={<Wrench size={20} />}
+          title="No skill categories yet"
+          description="Create a category such as Front-end, then add your skills to it."
+          action={<AddEntryButton label="Add category" onClick={addEntry} />}
+        />
+      ) : (
+        <div className="space-y-3">
+          {items.map((group, index) => (
+            <ListItemCard
+              key={index}
               title={group.title}
-              description={`${group.skills.length} skills`}
-              action={
-                <div className="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => setEditingIndex(isExpanded ? null : idx)}
-                    className="px-3 py-1 text-xs font-semibold rounded border border-border-custom hover:border-accent hover:text-accent transition-colors cursor-pointer"
-                  >
-                    {isExpanded ? "Collapse" : "Edit"}
-                  </button>
-
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <button
-                        type="button"
-                        className="p-1.5 text-text-muted hover:text-foreground rounded transition-colors cursor-pointer"
-                        title="More options"
+              subtitle={skillCount(group)}
+              expanded={list.expandedIndex === index}
+              onExpandedChange={(open) => list.setExpanded(index, open)}
+              canMoveUp={index > 0}
+              canMoveDown={index < items.length - 1}
+              onMoveUp={() => list.moveEntry(index, index - 1)}
+              onMoveDown={() => list.moveEntry(index, index + 1)}
+              onDuplicate={() =>
+                list.duplicateEntry(index, (source) => ({
+                  title: `${source.title} (copy)`,
+                  skills: [...source.skills],
+                }))
+              }
+              onDelete={() => list.requestDelete(index)}
+              summary={
+                group.skills.length > 0 ? (
+                  <div className="flex flex-wrap gap-1.5">
+                    {group.skills.map((skill) => (
+                      <span
+                        key={skill}
+                        className="rounded-md border border-border-custom bg-background px-2 py-0.5 text-xs text-foreground"
                       >
-                        <MoreVertical size={16} />
-                      </button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end" className="w-44">
-                      <DropdownMenuItem onClick={() => setEditingIndex(isExpanded ? null : idx)}>
-                        {isExpanded ? <ChevronUp size={14} /> : <Edit2 size={14} />}
-                        <span>{isExpanded ? "Collapse" : "Edit"}</span>
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        onClick={() => moveGroup(idx, idx - 1)}
-                        disabled={idx === 0}
-                      >
-                        <MoveUp size={14} />
-                        <span>Move Up</span>
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        onClick={() => moveGroup(idx, idx + 1)}
-                        disabled={idx === skillGroups.length - 1}
-                      >
-                        <MoveDown size={14} />
-                        <span>Move Down</span>
-                      </DropdownMenuItem>
-                      <DropdownMenuItem onClick={() => duplicateGroup(idx)}>
-                        <Copy size={14} />
-                        <span>Duplicate</span>
-                      </DropdownMenuItem>
-                      <DropdownMenuSeparator />
-                      <DropdownMenuItem
-                        onClick={() => setDeleteIndex(idx)}
-                        className="text-red-500 focus:bg-red-500/10 focus:text-red-500"
-                      >
-                        <Trash2 size={14} />
-                        <span>Delete</span>
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                </div>
+                        {skill}
+                      </span>
+                    ))}
+                  </div>
+                ) : undefined
               }
             >
-              {isExpanded ? (
-                <div className="space-y-4 pt-2">
-                  <FormField
-                    label="Category Name"
-                    value={group.title}
-                    placeholder="e.g. Front-end, Back-end"
-                    onChange={(e) => handleTitleChange(idx, e.target.value)}
-                  />
+              <FormField
+                label="Category name"
+                value={group.title}
+                placeholder="e.g. Front-end"
+                onChange={(e) => list.update(index, "title", e.target.value)}
+              />
+              <SkillChipsEditor
+                skills={group.skills}
+                onChange={(skills) => list.update(index, "skills", skills)}
+              />
+            </ListItemCard>
+          ))}
+        </div>
+      )}
 
-                  <div className="space-y-2">
-                    <label className="text-xs font-semibold text-foreground font-mono">
-                      Skills
-                    </label>
-
-                    <div className="flex flex-wrap gap-2 p-3 bg-background border border-border-custom rounded-lg min-h-[44px] content-start">
-                      {group.skills.map((skill, sIdx) => (
-                        <span
-                          key={sIdx}
-                          className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-surface border border-border-custom hover:border-accent/40 text-foreground text-xs font-mono font-medium transition-colors"
-                        >
-                          <span>{skill}</span>
-                          <button
-                            type="button"
-                            onClick={() => removeSkill(idx, sIdx)}
-                            className="text-text-muted hover:text-red-500 transition-colors p-0.5 rounded cursor-pointer"
-                          >
-                            <X size={12} />
-                          </button>
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-2 max-w-md pt-2">
-                    <input
-                      type="text"
-                      placeholder="Add skill..."
-                      value={newSkillInputs[idx] || ""}
-                      onChange={(e) =>
-                        setNewSkillInputs((prev) => ({ ...prev, [idx]: e.target.value }))
-                      }
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === ",") {
-                          e.preventDefault();
-                          addSkill(idx);
-                        } else if (
-                          e.key === "Backspace" &&
-                          !newSkillInputs[idx] &&
-                          group.skills.length > 0
-                        ) {
-                          removeSkill(idx, group.skills.length - 1);
-                        }
-                      }}
-                      onPaste={(e) => {
-                        const pasteData = e.clipboardData.getData("text");
-                        if (pasteData.includes(",")) {
-                          e.preventDefault();
-                          addSkill(idx, pasteData);
-                        }
-                      }}
-                      className="flex-1 bg-background border border-border-custom rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-text-muted/50 focus:outline-none focus:border-accent"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => addSkill(idx)}
-                      className="inline-flex items-center gap-1 bg-accent hover:bg-accent-hover text-text-inverse text-xs font-semibold px-3.5 py-2.5 rounded-lg transition-colors cursor-pointer flex-shrink-0"
-                    >
-                      <Plus size={14} /> Add
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                <div className="flex flex-wrap gap-2">
-                  {group.skills.map((skill, sIdx) => (
-                    <span
-                      key={sIdx}
-                      className="inline-flex items-center px-2.5 py-1 rounded-md bg-background border border-border-custom text-foreground text-xs font-mono"
-                    >
-                      {skill}
-                    </span>
-                  ))}
-                </div>
-              )}
-            </CMSCard>
-          );
-        })}
-      </div>
-
-      <ConfirmDialog
-        isOpen={deleteIndex !== null}
-        onOpenChange={(open) => {
-          if (!open) setDeleteIndex(null);
-        }}
-        title={deleteIndex !== null ? `Delete "${skillGroups[deleteIndex]?.title}"?` : "Delete?"}
-        description="This will remove this skill category. Remember to click Save Changes to persist."
-        onConfirm={() => {
-          if (deleteIndex !== null) {
-            removeCategory(deleteIndex);
-            setDeleteIndex(null);
-          }
-        }}
+      <DeleteEntryDialog
+        title={list.pendingDeleteTitle}
+        noun="category"
+        description="This removes the category and its skills. Click Save changes afterwards to publish."
+        onConfirm={list.confirmDelete}
+        onCancel={list.cancelDelete}
       />
     </CMSPageLayout>
   );

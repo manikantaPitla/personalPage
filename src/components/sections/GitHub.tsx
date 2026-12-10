@@ -72,10 +72,7 @@ export default function GitHubSection({ username = "manikantaPitla" }: { usernam
   ];
 
   return (
-    <section
-      id="github"
-      className="py-24 bg-surface/30 text-foreground transition-colors duration-200"
-    >
+    <section id="github" className="py-24 band text-foreground transition-colors duration-200">
       <div className="max-w-6xl mx-auto px-6">
         <motion.div
           initial={{ opacity: 0, y: 24 }}
@@ -96,7 +93,7 @@ export default function GitHubSection({ username = "manikantaPitla" }: { usernam
                 params: { username: data?.username || username },
               })
             }
-            className="flex-shrink-0 self-start sm:self-end group inline-flex items-center gap-2.5 border border-border-custom hover:border-accent hover:bg-accent hover:text-white text-foreground px-5 py-2.5 text-sm font-semibold transition-all duration-300"
+            className="btn-ghost flex-shrink-0 self-start sm:self-end group gap-2.5 text-foreground hover:bg-accent hover:text-white px-5 py-2.5 text-sm"
           >
             <GithubIcon size={15} />@{data?.username || username}
           </a>
@@ -113,7 +110,7 @@ export default function GitHubSection({ username = "manikantaPitla" }: { usernam
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.5, delay: 0.1 + i * 0.08 }}
-                className="bg-surface border border-border-custom p-6 flex items-center justify-between gap-4 shadow-sm hover:border-accent/30 transition-colors duration-300"
+                className="glass glass-lift rounded-2xl p-6 flex items-center justify-between gap-4"
               >
                 <div>
                   <div className="text-4xl font-black tracking-tight text-foreground tabular-nums">
@@ -123,7 +120,7 @@ export default function GitHubSection({ username = "manikantaPitla" }: { usernam
                     {stat.label}
                   </div>
                 </div>
-                <div className="w-11 h-11 rounded-xl bg-accent/10 flex items-center justify-center flex-shrink-0">
+                <div className="w-12 h-12 rounded-2xl bg-accent/10 flex items-center justify-center flex-shrink-0">
                   <Icon className="h-5 w-5 text-accent" strokeWidth={1.75} />
                 </div>
               </motion.div>
@@ -137,7 +134,7 @@ export default function GitHubSection({ username = "manikantaPitla" }: { usernam
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.7 }}
-          className="bg-surface border border-border-custom shadow-sm overflow-hidden"
+          className="glass rounded-2xl overflow-hidden"
         >
           {/* Graph header */}
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-6 md:p-8 border-b border-border-custom">
@@ -148,7 +145,7 @@ export default function GitHubSection({ username = "manikantaPitla" }: { usernam
 
             <div className="flex flex-col items-start sm:items-end gap-2">
               {/* Year tabs */}
-              <div className="flex bg-background border border-border-custom p-1 gap-0.5">
+              <div className="flex bg-foreground/[0.04] border border-border-custom p-1 gap-0.5 rounded-full">
                 {GITHUB_YEARS.map((year) => (
                   <button
                     key={year}
@@ -156,7 +153,7 @@ export default function GitHubSection({ username = "manikantaPitla" }: { usernam
                       setSelectedYear(year);
                       trackEvent({ name: "github_year_change", params: { year } });
                     }}
-                    className={`text-[11px] px-3 py-1.5 font-semibold transition-all duration-200 whitespace-nowrap ${
+                    className={`text-[11px] px-3 py-1.5 rounded-full font-semibold transition-all duration-200 whitespace-nowrap ${
                       selectedYear === year
                         ? "bg-accent text-white shadow-sm"
                         : "text-text-muted hover:text-foreground"
@@ -250,7 +247,7 @@ export default function GitHubSection({ username = "manikantaPitla" }: { usernam
                         params: { repo_name: repo.name, url: repo.html_url },
                       })
                     }
-                    className="group bg-background border border-border-custom p-4 hover:border-accent/40 hover:-translate-y-0.5 hover:shadow-md transition-all duration-300 flex flex-col gap-3"
+                    className="group bg-foreground/[0.03] border border-border-custom rounded-2xl p-4 hover:border-accent/40 hover:-translate-y-0.5 hover:shadow-md transition-all duration-300 flex flex-col gap-3"
                   >
                     {/* Repo name + view icon */}
                     <div className="flex items-start justify-between gap-2">

@@ -57,7 +57,7 @@ export default function NotFound() {
 
           <Link
             href="/"
-            className="inline-flex items-center gap-2 bg-accent hover:bg-accent-hover text-text-inverse font-semibold text-sm px-6 py-3 transition-all duration-200 no-underline shadow-md shadow-accent/15 hover:shadow-lg hover:shadow-accent/25 hover:-translate-y-0.5"
+            className="inline-flex items-center gap-2 bg-accent hover:bg-accent-hover text-text-inverse font-semibold text-sm px-6 py-3 transition-all duration-200 no-underline"
           >
             <ArrowLeft size={16} /> Back to Home
           </Link>

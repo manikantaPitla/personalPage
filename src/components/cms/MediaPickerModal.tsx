@@ -1,54 +1,40 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
-import Image from "next/image";
+import { useCallback, useEffect, useState } from "react";
+import { Check, ImageIcon, RefreshCw, Search } from "lucide-react";
+import type { MediaAsset } from "@/app/api/media/route";
+import AssetThumbnail from "@/components/cms/media/AssetThumbnail";
+import { formatBytes, type AssetTypeFilter } from "@/components/cms/media/asset-utils";
+import Button from "@/components/cms/ui/Button";
+import IconButton from "@/components/cms/ui/IconButton";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
-  DialogDescription,
 } from "@/components/ui/Dialog";
-import {
-  Search,
-  Folder,
-  FolderOpen,
-  FileText,
-  Check,
-  RefreshCw,
-  X,
-  Filter,
-  ImageIcon,
-} from "lucide-react";
-import type { MediaAsset } from "@/app/api/media/route";
+import { cn } from "@/lib/utils";
 
 interface MediaPickerModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSelect: (url: string, asset?: MediaAsset) => void;
-  accept?: "image" | "pdf" | "all";
+  accept?: AssetTypeFilter;
   defaultFolder?: string;
   title?: string;
 }
 
-function formatBytes(bytes: number, decimals = 1): string {
-  if (bytes === 0) return "0 B";
-  const k = 1024;
-  const dm = decimals < 0 ? 0 : decimals;
-  const sizes = ["B", "KB", "MB", "GB"];
-  const i = Math.floor(Math.log(bytes) / Math.log(k));
-  return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + " " + sizes[i];
+interface MediaListResponse {
+  assets?: MediaAsset[];
+  folders?: string[];
 }
 
-function getThumbnail(asset: MediaAsset): string | null {
-  if (asset.isPdf) {
-    if (asset.url.includes("/image/upload/")) {
-      return asset.url.replace(/\.pdf$/i, ".jpg");
-    }
-    return null;
-  }
-  return asset.url;
-}
+const emptyMessage = (accept: AssetTypeFilter, query: string): string => {
+  if (query) return `No files match "${query}".`;
+  const noun = accept === "pdf" ? "PDF documents" : accept === "image" ? "images" : "files";
+  return `There are no ${noun} in this folder.`;
+};
 
 export default function MediaPickerModal({
   isOpen,
@@ -56,37 +42,34 @@ export default function MediaPickerModal({
   onSelect,
   accept = "all",
   defaultFolder = "all",
-  title = "Choose from Media Library",
+  title = "Choose from library",
 }: MediaPickerModalProps) {
   const [assets, setAssets] = useState<MediaAsset[]>([]);
   const [folders, setFolders] = useState<string[]>(["all"]);
-  const [selectedFolder, setSelectedFolder] = useState<string>(defaultFolder);
-  const [selectedType, setSelectedType] = useState<"all" | "image" | "pdf">(accept);
-  const [searchQuery, setSearchQuery] = useState("");
+  const [folder, setFolder] = useState(defaultFolder);
+  const [query, setQuery] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const [selectedAsset, setSelectedAsset] = useState<MediaAsset | null>(null);
+  const [selected, setSelected] = useState<MediaAsset | null>(null);
 
-  // Sync props when dialog opens
+  // Start from the caller's folder each time the dialog opens.
   useEffect(() => {
-    if (isOpen) {
-      setSelectedFolder(defaultFolder);
-      setSelectedType(accept);
-      setSelectedAsset(null);
-      setSearchQuery("");
-    }
-  }, [isOpen, defaultFolder, accept]);
+    if (!isOpen) return;
+    setFolder(defaultFolder);
+    setSelected(null);
+    setQuery("");
+  }, [isOpen, defaultFolder]);
 
-  const loadAssets = useCallback(async () => {
+  const load = useCallback(async () => {
     setIsLoading(true);
     try {
       const params = new URLSearchParams();
-      if (selectedFolder !== "all") params.set("folder", selectedFolder);
-      if (selectedType !== "all") params.set("type", selectedType);
-      if (searchQuery) params.set("search", searchQuery);
+      if (folder !== "all") params.set("folder", folder);
+      if (accept !== "all") params.set("type", accept);
+      if (query) params.set("search", query);
 
       const res = await fetch(`/api/media?${params.toString()}`);
       if (res.ok) {
-        const data = await res.json();
+        const data: MediaListResponse = await res.json();
         setAssets(data.assets || []);
         if (data.folders) setFolders(data.folders);
       }
@@ -95,226 +78,138 @@ export default function MediaPickerModal({
     } finally {
       setIsLoading(false);
     }
-  }, [selectedFolder, selectedType, searchQuery]);
+  }, [folder, accept, query]);
 
   useEffect(() => {
-    if (isOpen) {
-      loadAssets();
-    }
-  }, [isOpen, loadAssets]);
+    if (isOpen) void load();
+  }, [isOpen, load]);
 
-  const handleConfirm = () => {
-    if (!selectedAsset) return;
-    onSelect(selectedAsset.url, selectedAsset);
+  const confirm = () => {
+    if (!selected) return;
+    onSelect(selected.url, selected);
     onClose();
   };
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-3xl bg-surface border-border-custom p-6 max-h-[85vh] flex flex-col">
-        <DialogHeader className="mb-3 shrink-0">
-          <DialogTitle className="text-base font-semibold text-foreground">{title}</DialogTitle>
+      <DialogContent className="flex max-h-[85vh] max-w-3xl flex-col p-6">
+        <DialogHeader className="shrink-0">
+          <DialogTitle className="text-base font-semibold">{title}</DialogTitle>
           <DialogDescription className="text-xs text-text-muted">
-            Select an existing Cloudinary asset to use. Click to select, then click &quot;Use
-            Selected Asset&quot;.
+            Select a file, then choose Use file.
           </DialogDescription>
         </DialogHeader>
 
-        {/* ── Toolbar: Search & Folder Filter ── */}
-        <div className="space-y-2.5 pb-3 border-b border-border-custom shrink-0">
+        <div className="shrink-0 space-y-3 border-b border-border-custom pb-3">
           <div className="flex items-center gap-2">
-            {/* Search Input */}
             <div className="relative flex-1">
               <Search
                 size={14}
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted"
+                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-muted"
               />
               <input
-                type="text"
-                placeholder="Search filename or format..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full bg-surface-elevated/60 border border-border-custom rounded-lg pl-9 pr-7 py-1.5 text-xs text-foreground placeholder:text-text-muted/50 focus:outline-none focus:border-accent"
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search files"
+                aria-label="Search files"
+                className="field h-9 w-full pl-9 pr-3 text-[13px]"
               />
-              {searchQuery && (
-                <button
-                  type="button"
-                  onClick={() => setSearchQuery("")}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-muted hover:text-foreground cursor-pointer"
-                >
-                  <X size={12} />
-                </button>
-              )}
             </div>
-
-            {/* Refresh Button */}
-            <button
-              type="button"
-              onClick={loadAssets}
+            <IconButton
+              label="Refresh"
+              icon={<RefreshCw size={14} className={isLoading ? "animate-spin" : ""} />}
+              onClick={() => void load()}
               disabled={isLoading}
-              className="p-2 rounded-lg border border-border-custom bg-surface hover:bg-surface-elevated text-text-muted hover:text-foreground transition-colors cursor-pointer shrink-0"
-              title="Refresh"
-            >
-              <RefreshCw size={13} className={isLoading ? "animate-spin text-accent" : ""} />
-            </button>
+            />
           </div>
-
-          {/* Folder Tabs */}
-          <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none pb-0.5">
-            <span className="text-[10px] font-mono uppercase text-text-muted mr-1 flex items-center gap-1 shrink-0">
-              <Filter size={11} /> Folders:
-            </span>
-            {folders.map((f) => {
-              const isSelected = selectedFolder === f;
-              return (
-                <button
-                  key={f}
-                  type="button"
-                  onClick={() => setSelectedFolder(f)}
-                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md border text-[11px] font-medium shrink-0 transition-all cursor-pointer capitalize ${
-                    isSelected
-                      ? "bg-accent text-text-inverse border-accent font-semibold shadow-xs"
-                      : "bg-surface border-border-custom text-text-muted hover:text-foreground hover:bg-surface-elevated"
-                  }`}
-                >
-                  {isSelected ? <FolderOpen size={11} /> : <Folder size={11} />}
-                  <span>{f}</span>
-                </button>
-              );
-            })}
+          <div className="flex gap-1.5 overflow-x-auto">
+            {folders.map((name) => (
+              <button
+                key={name}
+                type="button"
+                onClick={() => setFolder(name)}
+                aria-pressed={name === folder}
+                className={cn(
+                  "h-7 flex-shrink-0 rounded-md px-2.5 text-xs font-medium cursor-pointer transition-colors",
+                  name === folder
+                    ? "bg-accent-soft text-accent"
+                    : "text-text-muted hover:bg-foreground/5 hover:text-foreground"
+                )}
+              >
+                {name === "all" ? "All files" : name}
+              </button>
+            ))}
           </div>
         </div>
 
-        {/* ── Assets Grid (Scrollable) ── */}
-        <div className="flex-1 overflow-y-auto min-h-[260px] py-3 pr-1">
+        <div className="min-h-[260px] flex-1 overflow-y-auto py-3">
           {isLoading ? (
-            <div className="h-56 flex flex-col items-center justify-center text-center">
-              <RefreshCw size={22} className="animate-spin text-accent mb-2" />
-              <p className="text-xs text-text-muted">Loading assets...</p>
-            </div>
+            <p className="py-20 text-center text-[13px] text-text-muted">Loading files…</p>
           ) : assets.length === 0 ? (
-            <div className="h-56 flex flex-col items-center justify-center text-center border border-dashed border-border-custom rounded-xl p-6">
-              <ImageIcon size={32} className="text-text-muted/40 mb-2" />
-              <p className="text-xs font-semibold text-foreground">No assets found</p>
-              <p className="text-[11px] text-text-muted mt-1 max-w-xs">
-                {searchQuery
-                  ? `No files matching "${searchQuery}".`
-                  : `No ${accept === "pdf" ? "PDF documents" : accept === "image" ? "images" : "files"} in this folder.`}
-              </p>
+            <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed border-border-custom px-6 py-14 text-center">
+              <ImageIcon size={24} className="text-text-muted" />
+              <p className="text-[13px] font-medium text-foreground">No files found</p>
+              <p className="max-w-xs text-xs text-text-muted">{emptyMessage(accept, query)}</p>
             </div>
           ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
               {assets.map((asset) => {
-                const isSelected = selectedAsset?.id === asset.id;
-                const thumbUrl = getThumbnail(asset);
-
+                const isSelected = selected?.id === asset.id;
                 return (
-                  <div
+                  <button
                     key={asset.id}
-                    onClick={() => setSelectedAsset(asset)}
-                    className={`group relative rounded-lg border overflow-hidden cursor-pointer transition-all duration-150 flex flex-col bg-surface ${
+                    type="button"
+                    onClick={() => setSelected(asset)}
+                    aria-pressed={isSelected}
+                    className={cn(
+                      "overflow-hidden rounded-lg border bg-surface text-left cursor-pointer transition-colors",
                       isSelected
-                        ? "border-accent ring-2 ring-accent shadow-sm"
-                        : "border-border-custom hover:border-accent/50 hover:bg-surface-elevated/40"
-                    }`}
+                        ? "border-accent ring-2 ring-accent"
+                        : "border-border-custom hover:border-accent/50"
+                    )}
                   >
-                    {/* Thumbnail Viewport */}
-                    <div className="relative aspect-square bg-surface-elevated/50 flex items-center justify-center overflow-hidden">
-                      {thumbUrl ? (
-                        <Image
-                          src={thumbUrl}
-                          alt={asset.filename}
-                          fill
-                          sizes="160px"
-                          unoptimized={asset.isPdf}
-                          className={asset.isPdf ? "object-contain p-2 bg-white/5" : "object-cover"}
-                        />
-                      ) : (
-                        <div className="flex flex-col items-center justify-center p-2 text-center">
-                          <FileText
-                            size={28}
-                            className={
-                              asset.isPdf ? "text-red-500 mb-0.5" : "text-text-muted mb-0.5"
-                            }
-                          />
-                          <span className="text-[9px] font-mono text-text-muted uppercase font-bold">
-                            {asset.format}
-                          </span>
-                        </div>
-                      )}
-
-                      {/* Format Badge */}
-                      <span
-                        className={`absolute top-1.5 left-1.5 px-1 py-0.2 rounded text-[8px] font-mono font-bold uppercase backdrop-blur-xs ${
-                          asset.isPdf ? "bg-red-500/90 text-white" : "bg-black/70 text-white"
-                        }`}
-                      >
-                        {asset.format}
-                      </span>
-
-                      {/* Selected Overlay Checkmark */}
+                    <span className="relative flex aspect-square items-center justify-center bg-surface-elevated">
+                      <AssetThumbnail asset={asset} />
                       {isSelected && (
-                        <div className="absolute inset-0 bg-accent/20 flex items-center justify-center backdrop-blur-[1px]">
-                          <div className="w-7 h-7 rounded-full bg-accent text-text-inverse flex items-center justify-center shadow-md">
-                            <Check size={16} strokeWidth={3} />
-                          </div>
-                        </div>
+                        <span className="absolute right-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-accent text-text-inverse">
+                          <Check size={12} strokeWidth={3} />
+                        </span>
                       )}
-                    </div>
-
-                    {/* Metadata Footer */}
-                    <div className="p-2 border-t border-border-custom flex flex-col justify-between flex-1 gap-0.5">
-                      <span
-                        className={`text-[11px] font-medium truncate ${
-                          isSelected ? "text-accent font-semibold" : "text-foreground"
-                        }`}
-                        title={asset.filename}
-                      >
+                    </span>
+                    <span className="block border-t border-border-custom px-2 py-1.5">
+                      <span className="block truncate text-xs font-medium text-foreground">
                         {asset.filename}
                       </span>
-                      <span className="text-[9px] font-mono text-text-muted">
+                      <span className="text-[11px] text-text-muted">
                         {formatBytes(asset.bytes)}
                       </span>
-                    </div>
-                  </div>
+                    </span>
+                  </button>
                 );
               })}
             </div>
           )}
         </div>
 
-        {/* ── Dialog Footer ── */}
-        <div className="pt-3 border-t border-border-custom flex items-center justify-between shrink-0">
-          <div className="text-xs truncate max-w-xs text-text-muted">
-            {selectedAsset ? (
-              <span className="flex items-center gap-1.5">
-                <span className="text-foreground font-semibold truncate">
-                  {selectedAsset.filename}
-                </span>
-                <span className="font-mono text-[10px]">({formatBytes(selectedAsset.bytes)})</span>
-              </span>
+        <div className="flex shrink-0 items-center justify-between gap-3 border-t border-border-custom pt-3">
+          <p className="min-w-0 truncate text-xs text-text-muted">
+            {selected ? (
+              <span className="font-medium text-foreground">{selected.filename}</span>
             ) : (
-              <span>No asset selected</span>
+              "No file selected"
             )}
-          </div>
-
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-3.5 py-1.5 rounded-lg border border-border-custom text-xs font-semibold text-text-muted hover:text-foreground transition-colors cursor-pointer"
+          </p>
+          <div className="flex gap-2">
+            <Button onClick={onClose}>Cancel</Button>
+            <Button
+              variant="primary"
+              icon={<Check size={13} />}
+              disabled={!selected}
+              onClick={confirm}
             >
-              Cancel
-            </button>
-            <button
-              type="button"
-              disabled={!selectedAsset}
-              onClick={handleConfirm}
-              className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-accent text-text-inverse text-xs font-semibold hover:bg-accent-hover disabled:opacity-50 disabled:cursor-not-allowed transition-colors shadow-xs cursor-pointer"
-            >
-              <Check size={13} />
-              <span>Use Selected Asset</span>
-            </button>
+              Use file
+            </Button>
           </div>
         </div>
       </DialogContent>

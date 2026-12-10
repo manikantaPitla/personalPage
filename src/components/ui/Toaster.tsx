@@ -13,7 +13,7 @@ export function Toaster() {
       toastOptions={{
         classNames: {
           toast:
-            "group toast group-[.toaster]:bg-surface group-[.toaster]:text-foreground group-[.toaster]:border-border-custom group-[.toaster]:shadow-2xl group-[.toaster]:rounded-xl font-sans",
+            "group toast group-[.toaster]:bg-surface group-[.toaster]:text-foreground group-[.toaster]:border-border-custom group-[.toaster]:shadow-md group-[.toaster]:rounded-lg font-sans",
           description: "group-[.toast]:text-text-muted text-xs",
           actionButton:
             "group-[.toast]:bg-accent group-[.toast]:text-text-inverse font-semibold text-xs",
