@@ -12,7 +12,7 @@ import { saveHero } from "../actions";
 export default function Hero({ initialData }: { initialData: UnifiedPortfolioData }) {
   const [form, setForm] = useState({
     eyebrow: initialData.hero.eyebrow,
-    experienceBadge: initialData.hero.experienceBadge || "1+ Years Experience",
+    experienceBadge: initialData.hero.experienceBadge || "",
     intro: initialData.hero.intro,
     primaryCtaLabel: initialData.hero.primaryCta.label,
     primaryCtaUrl: initialData.hero.primaryCta.url,

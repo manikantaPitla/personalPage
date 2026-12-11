@@ -17,6 +17,7 @@ import {
   skillGroups,
   skills,
   siteConfig,
+  resumeTemplates,
 } from "@/db/schema";
 import { getSession } from "@/lib/auth";
 import { eq } from "drizzle-orm";
@@ -65,6 +66,7 @@ const profileSchema = z.object({
   location: z.string().min(1, "Location is required"),
   workStatus: z.string().min(1, "Work status is required"),
   githubUsername: z.string().min(1, "GitHub username is required"),
+  logoText: z.string().max(20).optional().default(""),
   resumeUrl: safeUrlSchema,
   avatarUrl: safeUrlSchema,
 });
@@ -196,6 +198,7 @@ export async function saveProfile(rawData: {
   location: string;
   workStatus: string;
   githubUsername: string;
+  logoText?: string;
   resumeUrl: string;
   avatarUrl: string;
 }) {
@@ -504,5 +507,52 @@ export async function saveSettings(rawData: {
   }
 
   revalidatePortfolio("/cms/settings");
+  return { success: true };
+}
+
+// ── Resume Templates ──
+
+export async function getResumeTemplates() {
+  await getSession();
+  return db.select().from(resumeTemplates).orderBy(resumeTemplates.sortOrder);
+}
+
+const resumeTemplateSchema = z.object({
+  name: z.string().min(1).max(120),
+  slug: z.string().min(1).max(80).regex(/^[a-z0-9-]+$/, "Slug must be lowercase letters, numbers and hyphens only"),
+  description: z.string().max(500).default(""),
+  layout: z.enum(["single-column", "two-column"]),
+  fontHeading: z.string().max(60).default("Inter"),
+  fontBody: z.string().max(60).default("Inter"),
+  primaryColor: z.string().max(20).default("#111827"),
+  accentColor: z.string().max(20).default("#2563eb"),
+  isDefault: z.boolean().default(false),
+  isPublished: z.boolean().default(true),
+  sortOrder: z.number().int().default(0),
+});
+
+export async function createResumeTemplate(raw: unknown) {
+  await getSession();
+  const data = resumeTemplateSchema.parse(raw);
+  const [created] = await db.insert(resumeTemplates).values(data).returning();
+  revalidatePath("/cms/templates");
+  revalidatePath("/resume-builder");
+  return { success: true, id: created.id };
+}
+
+export async function updateResumeTemplate(id: number, raw: unknown) {
+  await getSession();
+  const data = resumeTemplateSchema.parse(raw);
+  await db.update(resumeTemplates).set({ ...data, updatedAt: new Date() }).where(eq(resumeTemplates.id, id));
+  revalidatePath("/cms/templates");
+  revalidatePath("/resume-builder");
+  return { success: true };
+}
+
+export async function deleteResumeTemplate(id: number) {
+  await getSession();
+  await db.delete(resumeTemplates).where(eq(resumeTemplates.id, id));
+  revalidatePath("/cms/templates");
+  revalidatePath("/resume-builder");
   return { success: true };
 }

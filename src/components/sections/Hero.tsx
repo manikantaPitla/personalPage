@@ -1,19 +1,13 @@
 "use client";
 
-import type { FC } from "react";
 import { motion } from "framer-motion";
 import { ArrowRight, MapPin, Download } from "lucide-react";
-import { GithubIcon, LinkedinIcon } from "@/components/ui/SocialIcons";
+import { SOCIAL_ICON_MAP, GithubIcon } from "@/components/ui/SocialIcons";
 import type { UnifiedPortfolioData } from "@/types/portfolio";
 import Typewriter from "@/components/ui/Typewriter";
 import MorphingPortrait from "@/components/ui/MorphingPortrait";
 import RichText from "@/components/ui/RichText";
 import { trackEvent } from "@/lib/analytics";
-
-const SOCIAL_ICONS: Record<string, FC<{ size?: number }>> = {
-  GitHub: GithubIcon,
-  LinkedIn: LinkedinIcon,
-};
 
 const stagger = {
   hidden: {},
@@ -37,8 +31,9 @@ export default function Hero({ data }: { data: UnifiedPortfolioData }) {
     hero: { eyebrow, experienceBadge, roles, intro, primaryCta, secondaryCta, stats: heroStats },
   } = data;
 
-  const showResume = config.showResumeButton;
-  const filteredSocials = socials.filter((s) => ["GitHub", "LinkedIn"].includes(s.label));
+  const resumeTarget = secondaryCta.url?.trim() || resumeUrl?.trim() || "";
+  const showResume = config.showResumeButton && Boolean(resumeTarget);
+  const activeSocials = socials.filter((s) => Boolean(s.url));
 
   return (
     <section
@@ -102,9 +97,19 @@ export default function Hero({ data }: { data: UnifiedPortfolioData }) {
               variants={fadeUp}
               className="text-6xl sm:text-7xl lg:text-[5.5rem] font-bold leading-[0.93] tracking-tighter mb-5"
             >
-              {name.split(" ")[0]}
-              <br />
-              <span className="text-accent">{name.split(" ")[1]}</span>
+              {(() => {
+                const parts = name.trim().split(" ");
+                if (parts.length <= 1) return name;
+                const first = parts[0];
+                const rest = parts.slice(1).join(" ");
+                return (
+                  <>
+                    {first}
+                    <br />
+                    <span className="text-accent">{rest}</span>
+                  </>
+                );
+              })()}
             </motion.h1>
 
             {/* Role with brackets in display font */}
@@ -145,20 +150,18 @@ export default function Hero({ data }: { data: UnifiedPortfolioData }) {
               </a>
               {showResume && (
                 <a
-                  href={secondaryCta.url?.trim() || resumeUrl}
+                  href={resumeTarget}
                   target={
-                    (secondaryCta.url?.trim() || resumeUrl).startsWith("http") ||
-                    (secondaryCta.url?.trim() || resumeUrl).endsWith(".pdf")
+                    resumeTarget.startsWith("http") || resumeTarget.endsWith(".pdf")
                       ? "_blank"
                       : undefined
                   }
                   rel="noopener noreferrer"
                   onClick={(e) => {
                     trackEvent({ name: "resume_download", params: { location: "hero" } });
-                    const targetUrl = secondaryCta.url?.trim() || resumeUrl;
-                    if (targetUrl.startsWith("#")) {
+                    if (resumeTarget.startsWith("#")) {
                       e.preventDefault();
-                      document.querySelector(targetUrl)?.scrollIntoView({ behavior: "smooth" });
+                      document.querySelector(resumeTarget)?.scrollIntoView({ behavior: "smooth" });
                     }
                   }}
                   id="hero-download-cv"
@@ -171,8 +174,8 @@ export default function Hero({ data }: { data: UnifiedPortfolioData }) {
 
             {/* Social links */}
             <motion.div variants={fadeUp} className="flex items-center gap-2">
-              {filteredSocials.map((link) => {
-                const Icon = SOCIAL_ICONS[link.label] ?? GithubIcon;
+              {activeSocials.map((link) => {
+                const Icon = SOCIAL_ICON_MAP[link.label] ?? GithubIcon;
                 return (
                   <a
                     key={link.label}

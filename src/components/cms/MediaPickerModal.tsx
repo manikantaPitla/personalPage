@@ -19,6 +19,9 @@ import {
   X,
   Filter,
   ImageIcon,
+  CloudOff,
+  ChevronDown,
+  ChevronUp,
 } from "lucide-react";
 import type { MediaAsset } from "@/app/api/media/route";
 
@@ -64,6 +67,8 @@ export default function MediaPickerModal({
   const [selectedType, setSelectedType] = useState<"all" | "image" | "pdf">(accept);
   const [searchQuery, setSearchQuery] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [isConfigured, setIsConfigured] = useState(true);
+  const [showMissingConfig, setShowMissingConfig] = useState(false);
   const [selectedAsset, setSelectedAsset] = useState<MediaAsset | null>(null);
 
   // Sync props when dialog opens
@@ -87,6 +92,13 @@ export default function MediaPickerModal({
       const res = await fetch(`/api/media?${params.toString()}`);
       if (res.ok) {
         const data = await res.json();
+        if (data.configured === false) {
+          setIsConfigured(false);
+          setAssets([]);
+          setFolders([]);
+          return;
+        }
+        setIsConfigured(true);
         setAssets(data.assets || []);
         if (data.folders) setFolders(data.folders);
       }
@@ -191,6 +203,29 @@ export default function MediaPickerModal({
             <div className="h-56 flex flex-col items-center justify-center text-center">
               <RefreshCw size={22} className="animate-spin text-accent mb-2" />
               <p className="text-xs text-text-muted">Loading assets...</p>
+            </div>
+          ) : !isConfigured ? (
+            <div className="h-56 flex flex-col items-center justify-center text-center border border-dashed border-border-custom rounded-xl p-5">
+              <CloudOff size={22} className="text-amber-500 mb-2" />
+              <p className="text-xs font-semibold text-foreground">Cloudinary Not Configured</p>
+              <p className="text-[11px] text-text-muted mt-0.5 mb-2.5 max-w-xs">
+                Media credentials are not configured in your .env file.
+              </p>
+              <button
+                type="button"
+                onClick={() => setShowMissingConfig((prev) => !prev)}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-border-custom bg-surface hover:bg-surface-elevated text-[11px] text-text-muted hover:text-foreground transition-colors cursor-pointer"
+              >
+                <span>{showMissingConfig ? "Hide missing config" : "Show missing config"}</span>
+                {showMissingConfig ? <ChevronUp size={11} /> : <ChevronDown size={11} />}
+              </button>
+              {showMissingConfig && (
+                <div className="mt-2.5 p-2 rounded-lg bg-surface-elevated border border-border-custom font-mono text-[10px] text-left text-foreground/80 space-y-0.5">
+                  <div>NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME=</div>
+                  <div>CLOUDINARY_API_KEY=</div>
+                  <div>CLOUDINARY_API_SECRET=</div>
+                </div>
+              )}
             </div>
           ) : assets.length === 0 ? (
             <div className="h-56 flex flex-col items-center justify-center text-center border border-dashed border-border-custom rounded-xl p-6">

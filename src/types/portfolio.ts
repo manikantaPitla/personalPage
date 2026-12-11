@@ -128,6 +128,7 @@ export type UnifiedPortfolioData = {
   githubUsername: string;
   resumeUrl: string;
   avatarUrl: string;
+  logoText?: string;
   socials: SocialLink[];
   hero: HeroData;
   about: AboutData;

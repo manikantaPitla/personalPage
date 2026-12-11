@@ -28,7 +28,7 @@ const LANG_COLORS: Record<string, string> = {
   Kotlin: "#A97BFF",
 };
 
-export default function GitHubSection({ username = "manikantaPitla" }: { username?: string }) {
+export default function GitHubSection({ username = "" }: { username?: string }) {
   const [selectedYear, setSelectedYear] = useState(GITHUB_YEARS[0]);
   const [isReposOpen, setIsReposOpen] = useState(false);
   const [data, setData] = useState<GitHubData | null>(null);

@@ -22,6 +22,7 @@ export const profile = pgTable("profile", {
   avatarUrl: text("avatar_url").default("").notNull(),
   resumeUrl: text("resume_url").default("").notNull(),
   githubUsername: varchar("github_username", { length: 120 }).notNull(),
+  logoText: varchar("logo_text", { length: 20 }).default("").notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
@@ -36,9 +37,7 @@ export const hero = pgTable("hero", {
   primaryCtaLabel: varchar("primary_cta_label", { length: 80 }).default("View Projects").notNull(),
   primaryCtaUrl: varchar("primary_cta_url", { length: 255 }).default("#projects").notNull(),
   secondaryCtaLabel: varchar("secondary_cta_label", { length: 80 }).default("Resume").notNull(),
-  secondaryCtaUrl: varchar("secondary_cta_url", { length: 255 })
-    .default("/Manikanta-Pitla-Resume.pdf")
-    .notNull(),
+  secondaryCtaUrl: varchar("secondary_cta_url", { length: 255 }).default("").notNull(),
 });
 
 // ── Hero Cycling Roles ──
@@ -187,6 +186,24 @@ export const siteConfig = pgTable("site_config", {
   // ── Analytics
   ga4MeasurementId: varchar("ga4_measurement_id", { length: 30 }).default("").notNull(),
   analyticsEnabled: boolean("analytics_enabled").default(true).notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+// ── Resume Templates ──
+export const resumeTemplates = pgTable("resume_templates", {
+  id: serial("id").primaryKey(),
+  name: varchar("name", { length: 120 }).notNull(),
+  slug: varchar("slug", { length: 80 }).notNull().unique(),
+  description: text("description").default("").notNull(),
+  layout: varchar("layout", { length: 20 }).default("single-column").notNull(), // "single-column" | "two-column"
+  fontHeading: varchar("font_heading", { length: 60 }).default("Inter").notNull(),
+  fontBody: varchar("font_body", { length: 60 }).default("Inter").notNull(),
+  primaryColor: varchar("primary_color", { length: 20 }).default("#111827").notNull(),
+  accentColor: varchar("accent_color", { length: 20 }).default("#2563eb").notNull(),
+  isDefault: boolean("is_default").default(false).notNull(),
+  isPublished: boolean("is_published").default(true).notNull(),
+  sortOrder: integer("sort_order").default(0).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 

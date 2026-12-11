@@ -8,24 +8,16 @@ import FormField from "@/components/cms/FormField";
 import type { UnifiedPortfolioData } from "@/types/portfolio";
 import {
   FileText,
-  UploadCloud,
-  Check,
   ExternalLink,
   Loader2,
   X,
   User,
   Eye,
-  FolderOpen,
-  ChevronDown,
 } from "lucide-react";
 import { GithubIcon } from "@/components/ui/SocialIcons";
 import MediaPickerModal from "@/components/cms/MediaPickerModal";
-import {
-  DropdownMenu,
-  DropdownMenuTrigger,
-  DropdownMenuContent,
-  DropdownMenuItem,
-} from "@/components/ui/DropdownMenu";
+import AssetUploadMenu from "@/components/cms/AssetUploadMenu";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import {
   Dialog,
   DialogContent,
@@ -45,6 +37,7 @@ export default function Profile({ initialData }: { initialData: UnifiedPortfolio
     location: initialData.location,
     workStatus: initialData.workStatus,
     githubUsername: initialData.githubUsername,
+    logoText: initialData.logoText || "",
     resumeUrl: initialData.resumeUrl,
     avatarUrl: initialData.avatarUrl,
   });
@@ -257,6 +250,12 @@ export default function Profile({ initialData }: { initialData: UnifiedPortfolio
             icon={<GithubIcon size={14} />}
             onChange={(e) => handleChange("githubUsername", e.target.value)}
           />
+          <FormField
+            label="Logo Text / Monogram"
+            value={data.logoText || ""}
+            placeholder="e.g. MP (Defaults to name initials if empty)"
+            onChange={(e) => handleChange("logoText", e.target.value)}
+          />
         </div>
       </CMSCard>
 
@@ -314,53 +313,28 @@ export default function Profile({ initialData }: { initialData: UnifiedPortfolio
 
                 <div className="flex items-center gap-2 pt-3 border-t border-border-custom">
                   {/* Dropdown Menu for Resume Action: exactly 2 options */}
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
+                  <AssetUploadMenu
+                    label="Replace"
+                    isUploading={isUploadingResume}
+                    onUploadFromComputer={() => resumeInputRef.current?.click()}
+                    onChooseFromLibrary={() => setIsResumePickerOpen(true)}
+                  />
+
+                  <ConfirmDialog
+                    title="Remove Resume?"
+                    description="This will remove the resume link from your profile. Save changes to publish."
+                    confirmLabel="Remove"
+                    onConfirm={() => handleChange("resumeUrl", "")}
+                    trigger={
                       <button
                         type="button"
-                        disabled={isUploadingResume}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border border-border-custom bg-surface hover:bg-surface-elevated text-xs font-semibold text-foreground transition-colors cursor-pointer shadow-xs disabled:opacity-50"
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-border-custom hover:border-red-500/50 hover:text-red-500 text-text-muted text-xs transition-colors cursor-pointer ml-auto"
+                        title="Remove resume"
                       >
-                        {isUploadingResume ? (
-                          <>
-                            <Loader2 size={13} className="animate-spin text-accent" />
-                            <span>Uploading...</span>
-                          </>
-                        ) : (
-                          <>
-                            <UploadCloud size={13} className="text-accent" />
-                            <span>Upload</span>
-                            <ChevronDown size={12} className="text-text-muted ml-0.5" />
-                          </>
-                        )}
+                        <X size={13} /> Remove
                       </button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="start" className="w-48">
-                      <DropdownMenuItem
-                        onClick={() => resumeInputRef.current?.click()}
-                        className="cursor-pointer"
-                      >
-                        <UploadCloud size={14} className="text-accent mr-2" />
-                        <span>Upload from Computer</span>
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        onClick={() => setIsResumePickerOpen(true)}
-                        className="cursor-pointer"
-                      >
-                        <FolderOpen size={14} className="text-accent mr-2" />
-                        <span>Choose from Library</span>
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-
-                  <button
-                    type="button"
-                    onClick={() => handleChange("resumeUrl", "")}
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-border-custom hover:border-red-500/50 hover:text-red-500 text-text-muted text-xs transition-colors cursor-pointer ml-auto"
-                    title="Remove resume"
-                  >
-                    <X size={13} /> Remove
-                  </button>
+                    }
+                  />
                 </div>
               </div>
             ) : (
@@ -407,34 +381,12 @@ export default function Profile({ initialData }: { initialData: UnifiedPortfolio
 
                     {/* Clean Dropdown Button: exactly 2 options */}
                     <div className="mt-1">
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <button
-                            type="button"
-                            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-accent text-text-inverse hover:bg-accent-hover text-xs font-semibold transition-colors cursor-pointer shadow-xs"
-                          >
-                            <UploadCloud size={14} />
-                            <span>Upload</span>
-                            <ChevronDown size={13} />
-                          </button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="center" className="w-48">
-                          <DropdownMenuItem
-                            onClick={() => resumeInputRef.current?.click()}
-                            className="cursor-pointer"
-                          >
-                            <UploadCloud size={14} className="text-accent mr-2" />
-                            <span>Upload from Computer</span>
-                          </DropdownMenuItem>
-                          <DropdownMenuItem
-                            onClick={() => setIsResumePickerOpen(true)}
-                            className="cursor-pointer"
-                          >
-                            <FolderOpen size={14} className="text-accent mr-2" />
-                            <span>Choose from Library</span>
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
+                      <AssetUploadMenu
+                        variant="accent"
+                        align="center"
+                        onUploadFromComputer={() => resumeInputRef.current?.click()}
+                        onChooseFromLibrary={() => setIsResumePickerOpen(true)}
+                      />
                     </div>
                   </>
                 )}
@@ -493,53 +445,28 @@ export default function Profile({ initialData }: { initialData: UnifiedPortfolio
 
                 <div className="flex items-center gap-2 pt-3 border-t border-border-custom">
                   {/* Dropdown Menu for Avatar Action: exactly 2 options */}
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
+                  <AssetUploadMenu
+                    label="Replace"
+                    isUploading={isUploadingAvatar}
+                    onUploadFromComputer={() => avatarInputRef.current?.click()}
+                    onChooseFromLibrary={() => setIsAvatarPickerOpen(true)}
+                  />
+
+                  <ConfirmDialog
+                    title="Remove Avatar?"
+                    description="This will remove the avatar photo from your profile. Save changes to publish."
+                    confirmLabel="Remove"
+                    onConfirm={() => handleChange("avatarUrl", "")}
+                    trigger={
                       <button
                         type="button"
-                        disabled={isUploadingAvatar}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border border-border-custom bg-surface hover:bg-surface-elevated text-xs font-semibold text-foreground transition-colors cursor-pointer shadow-xs disabled:opacity-50"
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-border-custom hover:border-red-500/50 hover:text-red-500 text-text-muted text-xs transition-colors cursor-pointer ml-auto"
+                        title="Remove avatar"
                       >
-                        {isUploadingAvatar ? (
-                          <>
-                            <Loader2 size={13} className="animate-spin text-accent" />
-                            <span>Uploading...</span>
-                          </>
-                        ) : (
-                          <>
-                            <UploadCloud size={13} className="text-accent" />
-                            <span>Upload</span>
-                            <ChevronDown size={12} className="text-text-muted ml-0.5" />
-                          </>
-                        )}
+                        <X size={13} /> Remove
                       </button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="start" className="w-48">
-                      <DropdownMenuItem
-                        onClick={() => avatarInputRef.current?.click()}
-                        className="cursor-pointer"
-                      >
-                        <UploadCloud size={14} className="text-accent mr-2" />
-                        <span>Upload from Computer</span>
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        onClick={() => setIsAvatarPickerOpen(true)}
-                        className="cursor-pointer"
-                      >
-                        <FolderOpen size={14} className="text-accent mr-2" />
-                        <span>Choose from Library</span>
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-
-                  <button
-                    type="button"
-                    onClick={() => handleChange("avatarUrl", "")}
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-border-custom hover:border-red-500/50 hover:text-red-500 text-text-muted text-xs transition-colors cursor-pointer ml-auto"
-                    title="Remove avatar"
-                  >
-                    <X size={13} /> Remove
-                  </button>
+                    }
+                  />
                 </div>
               </div>
             ) : (
@@ -585,34 +512,12 @@ export default function Profile({ initialData }: { initialData: UnifiedPortfolio
 
                     {/* Clean Dropdown Button: exactly 2 options */}
                     <div className="mt-1">
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <button
-                            type="button"
-                            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-accent text-text-inverse hover:bg-accent-hover text-xs font-semibold transition-colors cursor-pointer shadow-xs"
-                          >
-                            <UploadCloud size={14} />
-                            <span>Upload</span>
-                            <ChevronDown size={13} />
-                          </button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="center" className="w-48">
-                          <DropdownMenuItem
-                            onClick={() => avatarInputRef.current?.click()}
-                            className="cursor-pointer"
-                          >
-                            <UploadCloud size={14} className="text-accent mr-2" />
-                            <span>Upload from Computer</span>
-                          </DropdownMenuItem>
-                          <DropdownMenuItem
-                            onClick={() => setIsAvatarPickerOpen(true)}
-                            className="cursor-pointer"
-                          >
-                            <FolderOpen size={14} className="text-accent mr-2" />
-                            <span>Choose from Library</span>
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
+                      <AssetUploadMenu
+                        variant="accent"
+                        align="center"
+                        onUploadFromComputer={() => avatarInputRef.current?.click()}
+                        onChooseFromLibrary={() => setIsAvatarPickerOpen(true)}
+                      />
                     </div>
                   </>
                 )}

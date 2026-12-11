@@ -9,27 +9,10 @@ import ImageUpload from "@/components/cms/ImageUpload";
 import TiptapEditor from "@/components/cms/TiptapEditor";
 import RichText from "@/components/ui/RichText";
 import type { ProjectItem } from "@/types/portfolio";
-import {
-  Plus,
-  Trash2,
-  MoveUp,
-  MoveDown,
-  ExternalLink,
-  MoreVertical,
-  Copy,
-  Edit2,
-  ChevronUp,
-} from "lucide-react";
+import { Plus, ExternalLink } from "lucide-react";
 import { GithubIcon } from "@/components/ui/SocialIcons";
-import ToggleSwitch from "@/components/cms/ToggleSwitch";
+import CollectionItemActions from "@/components/cms/CollectionItemActions";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
-import {
-  DropdownMenu,
-  DropdownMenuTrigger,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-} from "@/components/ui/DropdownMenu";
 import { toast } from "sonner";
 import { saveProjectsList } from "../actions";
 
@@ -121,76 +104,29 @@ export default function Projects({ initialProjects }: { initialProjects: Project
           return (
             <CMSCard
               key={idx}
-              title={`${proj.displayNumber} · ${proj.title}`}
+              title={
+                <span className="inline-flex items-center gap-2 flex-wrap">
+                  <span className="font-mono text-xs text-accent font-semibold">
+                    {proj.displayNumber}
+                  </span>
+                  <span>{proj.title}</span>
+                </span>
+              }
               description={`${proj.category} (${proj.year})`}
               action={
-                <div className="flex items-center gap-1.5">
-                  <div
-                    className="flex items-center gap-1.5 px-1"
-                    title={!isHidden ? "Visible on public site" : "Hidden from public site"}
-                  >
-                    <span className="text-xs text-text-muted hidden sm:inline">
-                      {!isHidden ? "Visible" : "Hidden"}
-                    </span>
-                    <ToggleSwitch
-                      size="sm"
-                      checked={!isHidden}
-                      onChange={(val) => handleFieldChange(idx, "isHidden", !val)}
-                    />
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => setEditingIndex(isExpanded ? null : idx)}
-                    className="px-3 py-1 text-xs font-semibold rounded border border-border-custom hover:border-accent hover:text-accent transition-colors cursor-pointer"
-                  >
-                    {isExpanded ? "Collapse" : "Edit"}
-                  </button>
-
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <button
-                        type="button"
-                        className="p-1.5 text-text-muted hover:text-foreground rounded transition-colors cursor-pointer"
-                        title="More options"
-                      >
-                        <MoreVertical size={16} />
-                      </button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end" className="w-44">
-                      <DropdownMenuItem onClick={() => setEditingIndex(isExpanded ? null : idx)}>
-                        {isExpanded ? <ChevronUp size={14} /> : <Edit2 size={14} />}
-                        <span>{isExpanded ? "Collapse" : "Edit Details"}</span>
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        onClick={() => moveProject(idx, idx - 1)}
-                        disabled={idx === 0}
-                      >
-                        <MoveUp size={14} />
-                        <span>Move Up</span>
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        onClick={() => moveProject(idx, idx + 1)}
-                        disabled={idx === projects.length - 1}
-                      >
-                        <MoveDown size={14} />
-                        <span>Move Down</span>
-                      </DropdownMenuItem>
-                      <DropdownMenuItem onClick={() => duplicateProject(idx)}>
-                        <Copy size={14} />
-                        <span>Duplicate</span>
-                      </DropdownMenuItem>
-                      <DropdownMenuSeparator />
-                      <DropdownMenuItem
-                        onClick={() => setDeleteIndex(idx)}
-                        className="text-red-500 focus:bg-red-500/10 focus:text-red-500"
-                      >
-                        <Trash2 size={14} />
-                        <span>Delete Project</span>
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                </div>
+                <CollectionItemActions
+                  isExpanded={isExpanded}
+                  onToggleExpand={() => setEditingIndex(isExpanded ? null : idx)}
+                  isHidden={isHidden}
+                  onToggleHidden={(val) => handleFieldChange(idx, "isHidden", !val)}
+                  canMoveUp={idx > 0}
+                  canMoveDown={idx < projects.length - 1}
+                  onMoveUp={() => moveProject(idx, idx - 1)}
+                  onMoveDown={() => moveProject(idx, idx + 1)}
+                  onDuplicate={() => duplicateProject(idx)}
+                  onDelete={() => setDeleteIndex(idx)}
+                  deleteLabel="Delete Project"
+                />
               }
             >
               {isExpanded ? (

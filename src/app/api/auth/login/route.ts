@@ -90,7 +90,7 @@ export async function POST(request: Request) {
         error: `Too many failed login attempts. Please try again in ${rateLimitStatus.retryAfterSeconds} seconds.`,
         rateLimited: true,
         alertData: {
-          attemptedEmail: rateLimitStatus.lastAttemptedEmail || "admin@manikantapitla.in",
+          attemptedEmail: rateLimitStatus.lastAttemptedEmail || "unknown-client",
           telemetry,
           attempts: rateLimitStatus.attempts || MAX_ATTEMPTS,
           retryAfterSeconds: rateLimitStatus.retryAfterSeconds || 60,
@@ -111,7 +111,6 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Email and password are required." }, { status: 400 });
     }
 
-    // Strict DB admin query - zero hardcoded fallback credentials
     const users = await db
       .select()
       .from(adminUsers)
@@ -126,10 +125,8 @@ export async function POST(request: Request) {
       }
 
       if (isValid) {
-        // Successful login: reset rate limit attempts
         clearRateLimit(clientIp);
 
-        // Update last login timestamp in DB
         await db
           .update(adminUsers)
           .set({ lastLoginAt: new Date() })
@@ -150,7 +147,6 @@ export async function POST(request: Request) {
       }
     }
 
-    // Invalid credentials: record failed attempt and trigger security alert if threshold is hit
     const result = recordFailedAttempt(clientIp, email);
     if (result.shouldAlert) {
       const telemetry = extractDeviceTelemetry(request);

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
+import Logo from "@/components/ui/Logo";
 import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -15,6 +15,7 @@ import {
   Wrench,
   FolderKanban,
   Images,
+  FileText,
   Settings,
   ExternalLink,
   LogOut,
@@ -36,6 +37,7 @@ const NAV_ITEMS = [
   { label: "Skills", href: "/cms/skills", icon: Wrench },
   { label: "Projects", href: "/cms/projects", icon: FolderKanban },
   { label: "Media Library", href: "/cms/media", icon: Images },
+  { label: "Templates", href: "/cms/templates", icon: FileText },
   { label: "Settings", href: "/cms/settings", icon: Settings },
 ];
 
@@ -94,22 +96,7 @@ export default function Sidebar() {
                   href="/cms"
                   className="flex items-center gap-2.5 no-underline overflow-hidden"
                 >
-                  <Image
-                    src="/logo-white.svg"
-                    alt="Logo"
-                    width={90}
-                    height={28}
-                    style={{ width: "auto" }}
-                    className="h-7 hidden dark:block flex-shrink-0"
-                  />
-                  <Image
-                    src="/logo-dark.svg"
-                    alt="Logo"
-                    width={90}
-                    height={28}
-                    style={{ width: "auto" }}
-                    className="h-7 block dark:hidden flex-shrink-0"
-                  />
+                  <Logo logoText="MP" size="sm" />
                 </Link>
                 <button
                   onClick={toggleCollapse}
@@ -277,22 +264,7 @@ export default function Sidebar() {
                   onClick={closeMobile}
                   className="flex items-center gap-2.5 no-underline"
                 >
-                  <Image
-                    src="/logo-white.svg"
-                    alt="Logo"
-                    width={90}
-                    height={28}
-                    style={{ width: "auto" }}
-                    className="h-7 hidden dark:block flex-shrink-0"
-                  />
-                  <Image
-                    src="/logo-dark.svg"
-                    alt="Logo"
-                    width={90}
-                    height={28}
-                    style={{ width: "auto" }}
-                    className="h-7 block dark:hidden flex-shrink-0"
-                  />
+                  <Logo logoText="MP" size="sm" />
                 </Link>
                 <button
                   onClick={closeMobile}

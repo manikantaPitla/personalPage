@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import Image from "next/image";
+import Logo from "@/components/ui/Logo";
 import { Eye, EyeOff, LogIn } from "lucide-react";
 import ThemeToggle from "@/components/ui/ThemeToggle";
 import { dispatchBrowserSecurityAlert } from "@/services/email.service";
@@ -65,24 +66,9 @@ export default function CMSLoginPage() {
 
       {/* Header */}
       <header className="w-full max-w-6xl mx-auto px-6 py-6 flex items-center justify-between z-10">
-        <a href="/" className="flex items-center gap-2 no-underline">
-          <Image
-            src="/logo-white.svg"
-            alt="Manikanta Pitla"
-            width={120}
-            height={40}
-            style={{ width: "auto" }}
-            className="h-10 hidden dark:block"
-          />
-          <Image
-            src="/logo-dark.svg"
-            alt="Manikanta Pitla"
-            width={120}
-            height={40}
-            style={{ width: "auto" }}
-            className="h-10 block dark:hidden"
-          />
-        </a>
+        <Link href="/" className="flex items-center gap-2 no-underline">
+          <Logo logoText="MP" size="md" />
+        </Link>
         <ThemeToggle />
       </header>
 

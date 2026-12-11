@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
-import { serverConfig } from "@/lib/config";
+import { envConfig } from "@/lib/envConfig";
 import dns from "node:dns";
 import { v2 as cloudinary } from "cloudinary";
 
@@ -9,9 +9,9 @@ dns.setDefaultResultOrder("ipv4first");
 
 // Initialize Cloudinary with server configuration
 cloudinary.config({
-  cloud_name: serverConfig.cloudinary.cloudName,
-  api_key: serverConfig.cloudinary.apiKey,
-  api_secret: serverConfig.cloudinary.apiSecret,
+  cloud_name: envConfig.cloudinary.cloudName,
+  api_key: envConfig.cloudinary.apiKey,
+  api_secret: envConfig.cloudinary.apiSecret,
   secure: true,
 });
 
@@ -27,7 +27,7 @@ export async function POST(req: Request) {
       );
     }
 
-    const { apiKey, apiSecret, cloudName, rootFolder } = serverConfig.cloudinary;
+    const { apiKey, apiSecret, cloudName, rootFolder } = envConfig.cloudinary;
 
     if (!apiKey || !apiSecret || !cloudName) {
       return NextResponse.json(

@@ -26,6 +26,10 @@ import {
   X,
   UploadCloud,
   FolderPlus,
+  CloudOff,
+  Key,
+  ChevronDown,
+  ChevronUp,
 } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -185,6 +189,9 @@ export default function MediaLibrary() {
   // Folder delete state
   const [folderToDelete, setFolderToDelete] = useState<string | null>(null);
   const [isDeletingFolder, setIsDeletingFolder] = useState(false);
+  const [isConfigured, setIsConfigured] = useState(true);
+  const [showMissingConfig, setShowMissingConfig] = useState(false);
+  const [copiedConfig, setCopiedConfig] = useState(false);
 
   const fetchAssets = useCallback(async () => {
     setIsLoading(true);
@@ -199,6 +206,13 @@ export default function MediaLibrary() {
         throw new Error("Failed to load assets.");
       }
       const data = await res.json();
+      if (data.configured === false) {
+        setIsConfigured(false);
+        setAssets([]);
+        setFolders([]);
+        return;
+      }
+      setIsConfigured(true);
       setAssets(data.assets || []);
       if (data.folders) {
         setFolders(data.folders);
@@ -405,22 +419,98 @@ export default function MediaLibrary() {
             <RefreshCw size={13} className={isLoading ? "animate-spin text-accent" : ""} />
             <span className="hidden sm:inline">Refresh</span>
           </button>
-          <button
-            type="button"
-            onClick={() => {
-              setUploadFolder(selectedFolder !== "all" ? selectedFolder : "about");
-              setIsUploadOpen(true);
-            }}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-accent text-text-inverse text-xs font-semibold hover:bg-accent-hover transition-colors shadow-xs cursor-pointer"
-          >
-            <Upload size={13} />
-            <span>Upload File</span>
-          </button>
+          {isConfigured && (
+            <button
+              type="button"
+              onClick={() => {
+                setUploadFolder(selectedFolder !== "all" ? selectedFolder : "about");
+                setIsUploadOpen(true);
+              }}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-accent text-text-inverse text-xs font-semibold hover:bg-accent-hover transition-colors shadow-xs cursor-pointer"
+            >
+              <Upload size={13} />
+              <span>Upload File</span>
+            </button>
+          )}
         </div>
       }
     >
-      {/* ── Stats Summary Strip ── */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-6">
+      {!isLoading && !isConfigured ? (
+        <div className="rounded-2xl border border-border-custom bg-surface p-6 sm:p-8 text-center max-w-md mx-auto my-12 shadow-xs">
+          <div className="w-12 h-12 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-500 flex items-center justify-center mx-auto mb-4">
+            <CloudOff size={22} />
+          </div>
+          <h2 className="text-base font-semibold text-foreground mb-1">Cloudinary Not Configured</h2>
+          <p className="text-xs text-text-muted mb-4 max-w-xs mx-auto leading-relaxed">
+            Media storage credentials are not configured in your <code className="px-1 py-0.5 rounded bg-surface-elevated font-mono text-[11px] text-foreground">.env</code> file.
+          </p>
+
+          <div className="mb-5">
+            <button
+              type="button"
+              onClick={() => setShowMissingConfig((prev) => !prev)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border-custom bg-surface hover:bg-surface-elevated text-xs font-medium text-text-muted hover:text-foreground transition-colors cursor-pointer"
+            >
+              <Key size={12} className="text-accent" />
+              <span>{showMissingConfig ? "Hide missing config" : "Show missing config"}</span>
+              {showMissingConfig ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
+            </button>
+
+            {showMissingConfig && (
+              <div className="mt-3 rounded-xl border border-border-custom bg-surface-elevated/70 p-3 text-left text-xs font-mono relative transition-all">
+                <button
+                  type="button"
+                  onClick={() => {
+                    navigator.clipboard.writeText(
+                      "NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME=\nCLOUDINARY_API_KEY=\nCLOUDINARY_API_SECRET="
+                    );
+                    setCopiedConfig(true);
+                    toast.success("Environment keys copied to clipboard");
+                    setTimeout(() => setCopiedConfig(false), 2000);
+                  }}
+                  className="absolute right-2.5 top-2.5 p-1 rounded-md border border-border-custom hover:border-accent text-text-muted hover:text-foreground bg-surface transition-colors cursor-pointer"
+                  title="Copy keys"
+                >
+                  {copiedConfig ? (
+                    <Check size={12} className="text-green-500" />
+                  ) : (
+                    <Copy size={12} />
+                  )}
+                </button>
+                <div className="text-foreground/90 space-y-1 pr-7 text-[11px]">
+                  <div>NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME=</div>
+                  <div>CLOUDINARY_API_KEY=</div>
+                  <div>CLOUDINARY_API_SECRET=</div>
+                </div>
+              </div>
+            )}
+          </div>
+
+          <div className="flex items-center justify-center gap-2.5">
+            <a
+              href="https://cloudinary.com/console"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-accent text-text-inverse text-xs font-semibold hover:bg-accent-hover transition-colors shadow-xs"
+            >
+              <span>Open Console</span>
+              <ExternalLink size={12} />
+            </a>
+            <button
+              type="button"
+              onClick={fetchAssets}
+              disabled={isLoading}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-border-custom bg-surface hover:bg-surface-elevated text-xs font-semibold text-foreground transition-colors cursor-pointer"
+            >
+              <RefreshCw size={12} className={isLoading ? "animate-spin" : ""} />
+              <span>Retry</span>
+            </button>
+          </div>
+        </div>
+      ) : (
+        <>
+          {/* ── Stats Summary Strip ── */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-6">
         <div className="p-3.5 rounded-xl border border-border-custom bg-surface">
           <div className="flex items-center justify-between text-text-muted mb-1">
             <span className="text-[10px] font-mono uppercase tracking-wider">Total Assets</span>
@@ -773,6 +863,8 @@ export default function MediaLibrary() {
             </table>
           </div>
         </div>
+      )}
+        </>
       )}
 
       {/* ── Asset Lightbox / Inspector Dialog ── */}

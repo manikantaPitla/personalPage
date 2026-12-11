@@ -7,8 +7,8 @@ import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 
 export interface CMSHeaderProps {
   eyebrow: string;
-  title: string;
-  description?: string;
+  title: ReactNode;
+  description?: ReactNode;
   actionLabel?: string;
   onAction?: () => void | Promise<void>;
   showSaveToast?: boolean;
@@ -31,6 +31,7 @@ export default function CMSHeader({
   const [saved, setSaved] = useState(false);
   const [isPending, setIsPending] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
+  const sectionLabel = typeof title === "string" ? title : "Section";
 
   const handleSave = async () => {
     if (!onAction) return;
@@ -40,7 +41,7 @@ export default function CMSHeader({
       if (showSaveToast) {
         setSaved(true);
         toast.success("Saved successfully", {
-          description: `${title} has been updated in database.`,
+          description: `${sectionLabel} has been updated in database.`,
         });
         setTimeout(() => setSaved(false), 2400);
       }
@@ -54,20 +55,20 @@ export default function CMSHeader({
 
   return (
     <div
-      className={`flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 pb-5 sm:pb-6 border-b border-border-custom mb-6 sm:mb-8 ${className}`}
+      className={`flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-border-custom ${className}`}
     >
       <div>
-        <div className="flex items-center gap-2 mb-1.5">
-          <span className="h-px w-5 bg-accent flex-shrink-0" />
-          <span className="font-mono text-accent text-[11px] font-semibold tracking-widest uppercase">
+        <div className="flex items-center gap-2 mb-1">
+          <span className="h-px w-4 bg-accent flex-shrink-0" />
+          <span className="font-mono text-accent text-[10px] font-semibold tracking-widest uppercase">
             {eyebrow}
           </span>
         </div>
-        <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-foreground tracking-tight">
+        <h1 className="text-xl sm:text-2xl font-bold text-foreground tracking-tight">
           {title}
         </h1>
         {description && (
-          <p className="text-xs sm:text-sm text-text-muted mt-1 leading-relaxed">{description}</p>
+          <p className="text-xs sm:text-sm text-text-muted mt-0.5 leading-relaxed">{description}</p>
         )}
       </div>
 
@@ -99,7 +100,7 @@ export default function CMSHeader({
             <ConfirmDialog
               isOpen={showConfirm}
               onOpenChange={setShowConfirm}
-              title={`Save changes to ${title}?`}
+              title={`Save changes to ${sectionLabel}?`}
               description="This will update the live database and publish your updates to the portfolio."
               confirmLabel="Save & Publish"
               cancelLabel="Cancel"

@@ -1,9 +1,9 @@
 import { SignJWT, jwtVerify } from "jose";
 import bcrypt from "bcryptjs";
-import { serverConfig } from "@/lib/config";
+import { envConfig } from "@/lib/envConfig";
 import { cookies } from "next/headers";
 
-const getSecretKey = () => new TextEncoder().encode(serverConfig.jwtSecret);
+const getSecretKey = () => new TextEncoder().encode(envConfig.auth.jwtSecret);
 
 export interface SessionPayload {
   sub: string;
