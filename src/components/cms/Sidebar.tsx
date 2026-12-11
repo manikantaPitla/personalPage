@@ -15,6 +15,7 @@ import {
   Wrench,
   FolderKanban,
   Images,
+  FileText,
   Settings,
   ExternalLink,
   LogOut,
@@ -36,6 +37,7 @@ const NAV_ITEMS = [
   { label: "Skills", href: "/cms/skills", icon: Wrench },
   { label: "Projects", href: "/cms/projects", icon: FolderKanban },
   { label: "Media Library", href: "/cms/media", icon: Images },
+  { label: "Templates", href: "/cms/templates", icon: FileText },
   { label: "Settings", href: "/cms/settings", icon: Settings },
 ];
 
@@ -94,7 +96,7 @@ export default function Sidebar() {
                   href="/cms"
                   className="flex items-center gap-2.5 no-underline overflow-hidden"
                 >
-                  <Logo logoText="CMS" size="sm" />
+                  <Logo logoText="MP" size="sm" />
                 </Link>
                 <button
                   onClick={toggleCollapse}
@@ -262,7 +264,7 @@ export default function Sidebar() {
                   onClick={closeMobile}
                   className="flex items-center gap-2.5 no-underline"
                 >
-                  <Logo logoText="CMS" size="sm" />
+                  <Logo logoText="MP" size="sm" />
                 </Link>
                 <button
                   onClick={closeMobile}

@@ -18,6 +18,7 @@ import {
   skillGroups,
   skills,
   siteConfig,
+  resumeTemplates,
 } from "./schema";
 import { envConfig } from "../lib/envConfig";
 import * as readline from "node:readline";
@@ -81,6 +82,7 @@ export async function resetDatabase() {
   await db.delete(profile);
   await db.delete(siteConfig);
   await db.delete(adminUsers);
+  await db.delete(resumeTemplates);
 
   console.log("✅ [Database Reset] All tables cleared successfully.");
 

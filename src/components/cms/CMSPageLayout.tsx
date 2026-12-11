@@ -35,10 +35,10 @@ export default function CMSPageLayout({
       variants={pageVariants}
       initial="hidden"
       animate="visible"
-      className={`max-w-5xl mx-auto space-y-8 pb-12 ${containerClassName}`}
+      className={`max-w-6xl mx-auto space-y-6 pb-12 ${containerClassName}`}
     >
       <CMSHeader {...headerProps} />
-      <div className="space-y-8">{children}</div>
+      <div className="space-y-6">{children}</div>
     </motion.div>
   );
 }

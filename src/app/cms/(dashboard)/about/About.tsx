@@ -14,22 +14,15 @@ import {
   DialogFooter,
 } from "@/components/ui/Dialog";
 import {
-  UploadCloud,
   Loader2,
   X,
   Eye,
   ExternalLink,
   Image as ImageIcon,
-  FolderOpen,
-  ChevronDown,
 } from "lucide-react";
 import MediaPickerModal from "@/components/cms/MediaPickerModal";
-import {
-  DropdownMenu,
-  DropdownMenuTrigger,
-  DropdownMenuContent,
-  DropdownMenuItem,
-} from "@/components/ui/DropdownMenu";
+import AssetUploadMenu from "@/components/cms/AssetUploadMenu";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { toast } from "sonner";
 import type { UnifiedPortfolioData } from "@/types/portfolio";
 import { saveAbout } from "../actions";
@@ -218,65 +211,39 @@ export default function About({ initialData }: { initialData: UnifiedPortfolioDa
                   </div>
 
                   {/* Asset details & actions */}
-                  <div className="p-3 bg-surface border border-border-custom/80 rounded-xl space-y-3">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-semibold text-foreground">About Photo</span>
-                      <span className="text-text-muted text-[11px]">
+                  <div className="p-3 bg-foreground/[0.02] border border-border-custom/80 rounded-lg flex flex-wrap sm:flex-nowrap items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="text-xs font-semibold text-foreground truncate">About Photo</p>
+                      <p className="text-[11px] text-text-muted truncate">
                         {data.photoUrl.startsWith("http")
                           ? "Hosted on Cloudinary CDN"
                           : "Static asset"}
-                      </span>
+                      </p>
                     </div>
 
-                    <div className="flex items-center gap-2 pt-2 border-t border-border-custom">
-                      {/* Dropdown Menu for Photo Action: exactly 2 options */}
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <AssetUploadMenu
+                        label="Replace"
+                        isUploading={isUploading}
+                        onUploadFromComputer={() => fileInputRef.current?.click()}
+                        onChooseFromLibrary={() => setIsPickerOpen(true)}
+                      />
+
+                      <ConfirmDialog
+                        title="Remove About Photo?"
+                        description="This will remove the photo from your About section. Save changes to publish."
+                        confirmLabel="Remove"
+                        onConfirm={() => handleChange("photoUrl", "")}
+                        trigger={
                           <button
                             type="button"
-                            disabled={isUploading}
-                            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border border-border-custom bg-surface hover:bg-surface-elevated text-xs font-semibold text-foreground transition-colors cursor-pointer shadow-xs disabled:opacity-50"
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-border-custom hover:border-red-500/50 hover:text-red-500 text-text-muted text-xs transition-colors cursor-pointer"
+                            title="Remove photo"
                           >
-                            {isUploading ? (
-                              <>
-                                <Loader2 size={13} className="animate-spin text-accent" />
-                                <span>Uploading...</span>
-                              </>
-                            ) : (
-                              <>
-                                <UploadCloud size={13} className="text-accent" />
-                                <span>Upload</span>
-                                <ChevronDown size={12} className="text-text-muted ml-0.5" />
-                              </>
-                            )}
+                            <X size={13} /> Remove
                           </button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="start" className="w-48">
-                          <DropdownMenuItem
-                            onClick={() => fileInputRef.current?.click()}
-                            className="cursor-pointer"
-                          >
-                            <UploadCloud size={14} className="text-accent mr-2" />
-                            <span>Upload from Computer</span>
-                          </DropdownMenuItem>
-                          <DropdownMenuItem
-                            onClick={() => setIsPickerOpen(true)}
-                            className="cursor-pointer"
-                          >
-                            <FolderOpen size={14} className="text-accent mr-2" />
-                            <span>Choose from Library</span>
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-
-                      <button
-                        type="button"
-                        onClick={() => handleChange("photoUrl", "")}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-border-custom hover:border-red-500/50 hover:text-red-500 text-text-muted text-xs transition-colors cursor-pointer ml-auto"
-                        title="Remove photo"
-                      >
-                        <X size={13} /> Remove
-                      </button>
+                        }
+                      />
                     </div>
                   </div>
                 </div>
@@ -324,34 +291,12 @@ export default function About({ initialData }: { initialData: UnifiedPortfolioDa
 
                       {/* Clean Dropdown Button: exactly 2 options */}
                       <div className="mt-2">
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <button
-                              type="button"
-                              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-accent text-text-inverse hover:bg-accent-hover text-xs font-semibold transition-colors cursor-pointer shadow-xs"
-                            >
-                              <UploadCloud size={14} />
-                              <span>Upload</span>
-                              <ChevronDown size={13} />
-                            </button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="center" className="w-48">
-                            <DropdownMenuItem
-                              onClick={() => fileInputRef.current?.click()}
-                              className="cursor-pointer"
-                            >
-                              <UploadCloud size={14} className="text-accent mr-2" />
-                              <span>Upload from Computer</span>
-                            </DropdownMenuItem>
-                            <DropdownMenuItem
-                              onClick={() => setIsPickerOpen(true)}
-                              className="cursor-pointer"
-                            >
-                              <FolderOpen size={14} className="text-accent mr-2" />
-                              <span>Choose from Library</span>
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
+                        <AssetUploadMenu
+                          variant="accent"
+                          align="center"
+                          onUploadFromComputer={() => fileInputRef.current?.click()}
+                          onChooseFromLibrary={() => setIsPickerOpen(true)}
+                        />
                       </div>
                     </>
                   )}

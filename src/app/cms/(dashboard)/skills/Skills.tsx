@@ -5,25 +5,9 @@ import CMSCard from "@/components/cms/CMSCard";
 import CMSPageLayout from "@/components/cms/CMSPageLayout";
 import FormField from "@/components/cms/FormField";
 import type { SkillGroup } from "@/types/portfolio";
-import {
-  Plus,
-  Trash2,
-  MoveUp,
-  MoveDown,
-  MoreVertical,
-  Copy,
-  Edit2,
-  ChevronUp,
-  X,
-} from "lucide-react";
+import { Plus, X } from "lucide-react";
+import CollectionItemActions from "@/components/cms/CollectionItemActions";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
-import {
-  DropdownMenu,
-  DropdownMenuTrigger,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-} from "@/components/ui/DropdownMenu";
 import { toast } from "sonner";
 import { saveSkillsList } from "../actions";
 
@@ -155,59 +139,17 @@ export default function Skills({ initialGroups }: { initialGroups: SkillGroup[] 
               title={group.title}
               description={`${group.skills.length} skills`}
               action={
-                <div className="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => setEditingIndex(isExpanded ? null : idx)}
-                    className="px-3 py-1 text-xs font-semibold rounded border border-border-custom hover:border-accent hover:text-accent transition-colors cursor-pointer"
-                  >
-                    {isExpanded ? "Collapse" : "Edit"}
-                  </button>
-
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <button
-                        type="button"
-                        className="p-1.5 text-text-muted hover:text-foreground rounded transition-colors cursor-pointer"
-                        title="More options"
-                      >
-                        <MoreVertical size={16} />
-                      </button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end" className="w-44">
-                      <DropdownMenuItem onClick={() => setEditingIndex(isExpanded ? null : idx)}>
-                        {isExpanded ? <ChevronUp size={14} /> : <Edit2 size={14} />}
-                        <span>{isExpanded ? "Collapse" : "Edit"}</span>
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        onClick={() => moveGroup(idx, idx - 1)}
-                        disabled={idx === 0}
-                      >
-                        <MoveUp size={14} />
-                        <span>Move Up</span>
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        onClick={() => moveGroup(idx, idx + 1)}
-                        disabled={idx === skillGroups.length - 1}
-                      >
-                        <MoveDown size={14} />
-                        <span>Move Down</span>
-                      </DropdownMenuItem>
-                      <DropdownMenuItem onClick={() => duplicateGroup(idx)}>
-                        <Copy size={14} />
-                        <span>Duplicate</span>
-                      </DropdownMenuItem>
-                      <DropdownMenuSeparator />
-                      <DropdownMenuItem
-                        onClick={() => setDeleteIndex(idx)}
-                        className="text-red-500 focus:bg-red-500/10 focus:text-red-500"
-                      >
-                        <Trash2 size={14} />
-                        <span>Delete</span>
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                </div>
+                <CollectionItemActions
+                  isExpanded={isExpanded}
+                  onToggleExpand={() => setEditingIndex(isExpanded ? null : idx)}
+                  canMoveUp={idx > 0}
+                  canMoveDown={idx < skillGroups.length - 1}
+                  onMoveUp={() => moveGroup(idx, idx - 1)}
+                  onMoveDown={() => moveGroup(idx, idx + 1)}
+                  onDuplicate={() => duplicateGroup(idx)}
+                  onDelete={() => setDeleteIndex(idx)}
+                  deleteLabel="Delete"
+                />
               }
             >
               {isExpanded ? (

@@ -67,7 +67,7 @@ export default function CMSLoginPage() {
       {/* Header */}
       <header className="w-full max-w-6xl mx-auto px-6 py-6 flex items-center justify-between z-10">
         <Link href="/" className="flex items-center gap-2 no-underline">
-          <Logo logoText="CMS" size="md" />
+          <Logo logoText="MP" size="md" />
         </Link>
         <ThemeToggle />
       </header>

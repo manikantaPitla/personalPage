@@ -2,15 +2,11 @@
 
 import { useState, useRef } from "react";
 import Image from "next/image";
-import { UploadCloud, Loader2, X, Check, FolderOpen, ChevronDown } from "lucide-react";
+import { UploadCloud, Loader2, X, Check } from "lucide-react";
 import { toast } from "sonner";
 import MediaPickerModal from "@/components/cms/MediaPickerModal";
-import {
-  DropdownMenu,
-  DropdownMenuTrigger,
-  DropdownMenuContent,
-  DropdownMenuItem,
-} from "@/components/ui/DropdownMenu";
+import AssetUploadMenu from "@/components/cms/AssetUploadMenu";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 
 interface ImageUploadProps {
   label: string;
@@ -188,53 +184,28 @@ export default function ImageUpload({
 
             <div className="flex items-center gap-2 pt-1">
               {/* Dropdown Menu for Upload: exactly 2 options */}
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
+              <AssetUploadMenu
+                label="Replace"
+                isUploading={isUploading}
+                onUploadFromComputer={() => fileInputRef.current?.click()}
+                onChooseFromLibrary={() => setIsPickerOpen(true)}
+              />
+
+              <ConfirmDialog
+                title={`Remove ${label}?`}
+                description="This will clear the image from this item. Save changes to publish."
+                confirmLabel="Remove"
+                onConfirm={() => onChange("")}
+                trigger={
                   <button
                     type="button"
-                    disabled={isUploading}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border border-border-custom bg-surface hover:bg-surface-elevated text-xs font-semibold text-foreground transition-colors cursor-pointer shadow-xs disabled:opacity-50"
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-border-custom hover:border-red-500/50 hover:text-red-500 text-text-muted text-xs transition-colors cursor-pointer ml-auto"
+                    title="Remove image"
                   >
-                    {isUploading ? (
-                      <>
-                        <Loader2 size={13} className="animate-spin text-accent" />
-                        <span>Uploading...</span>
-                      </>
-                    ) : (
-                      <>
-                        <UploadCloud size={13} className="text-accent" />
-                        <span>Upload</span>
-                        <ChevronDown size={12} className="text-text-muted ml-0.5" />
-                      </>
-                    )}
+                    <X size={13} /> Remove
                   </button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="start" className="w-48">
-                  <DropdownMenuItem
-                    onClick={() => fileInputRef.current?.click()}
-                    className="cursor-pointer"
-                  >
-                    <UploadCloud size={14} className="text-accent mr-2" />
-                    <span>Upload from Computer</span>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem
-                    onClick={() => setIsPickerOpen(true)}
-                    className="cursor-pointer"
-                  >
-                    <FolderOpen size={14} className="text-accent mr-2" />
-                    <span>Choose from Library</span>
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-
-              <button
-                type="button"
-                onClick={() => onChange("")}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-border-custom hover:border-red-500/50 hover:text-red-500 text-text-muted text-xs transition-colors cursor-pointer ml-auto"
-                title="Remove image"
-              >
-                <X size={13} /> Remove
-              </button>
+                }
+              />
             </div>
           </div>
         </div>
@@ -272,34 +243,12 @@ export default function ImageUpload({
               </p>
 
               {/* Clean Dropdown Button: exactly 2 options */}
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <button
-                    type="button"
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-accent text-text-inverse hover:bg-accent-hover text-xs font-semibold transition-colors cursor-pointer shadow-xs"
-                  >
-                    <UploadCloud size={14} />
-                    <span>Upload</span>
-                    <ChevronDown size={13} />
-                  </button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="center" className="w-48">
-                  <DropdownMenuItem
-                    onClick={() => fileInputRef.current?.click()}
-                    className="cursor-pointer"
-                  >
-                    <UploadCloud size={14} className="text-accent mr-2" />
-                    <span>Upload from Computer</span>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem
-                    onClick={() => setIsPickerOpen(true)}
-                    className="cursor-pointer"
-                  >
-                    <FolderOpen size={14} className="text-accent mr-2" />
-                    <span>Choose from Library</span>
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
+              <AssetUploadMenu
+                variant="accent"
+                align="center"
+                onUploadFromComputer={() => fileInputRef.current?.click()}
+                onChooseFromLibrary={() => setIsPickerOpen(true)}
+              />
             </>
           )}
         </div>

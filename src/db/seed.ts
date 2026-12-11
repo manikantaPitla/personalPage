@@ -18,8 +18,10 @@ import {
   skillGroups,
   skills,
   siteConfig,
+  resumeTemplates,
 } from "./schema";
 import { PORTFOLIO_DATA as starterData } from "../data/portfolio";
+import { STARTER_RESUME_TEMPLATES } from "../data/resumeTemplates";
 import { hashPassword } from "../lib/auth";
 import { envConfig } from "../lib/envConfig";
 import { eq } from "drizzle-orm";
@@ -422,6 +424,15 @@ async function seed() {
       .where(eq(siteConfig.id, existingConfig[0].id));
   }
   console.log("[11/11] Site Config      : ✅ Seeded theme, accent colors, and section visibility");
+
+  // 12. Resume Templates
+  const existingTemplates = await db.select().from(resumeTemplates).limit(1);
+  if (existingTemplates.length === 0) {
+    await db.insert(resumeTemplates).values([...STARTER_RESUME_TEMPLATES]);
+    console.log("[12/12] Resume Templates : ✅ Seeded 3 starter templates (Modern, Classic, Minimal)");
+  } else {
+    console.log("[12/12] Resume Templates : ⏭️  Skipped (templates already exist)");
+  }
 
   console.log("────────────────────────────────────────────────────────────");
   console.log("✨ [Database Seeder] Database seeding completed successfully!");

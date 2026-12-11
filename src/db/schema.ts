@@ -189,6 +189,24 @@ export const siteConfig = pgTable("site_config", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
+// ── Resume Templates ──
+export const resumeTemplates = pgTable("resume_templates", {
+  id: serial("id").primaryKey(),
+  name: varchar("name", { length: 120 }).notNull(),
+  slug: varchar("slug", { length: 80 }).notNull().unique(),
+  description: text("description").default("").notNull(),
+  layout: varchar("layout", { length: 20 }).default("single-column").notNull(), // "single-column" | "two-column"
+  fontHeading: varchar("font_heading", { length: 60 }).default("Inter").notNull(),
+  fontBody: varchar("font_body", { length: 60 }).default("Inter").notNull(),
+  primaryColor: varchar("primary_color", { length: 20 }).default("#111827").notNull(),
+  accentColor: varchar("accent_color", { length: 20 }).default("#2563eb").notNull(),
+  isDefault: boolean("is_default").default(false).notNull(),
+  isPublished: boolean("is_published").default(true).notNull(),
+  sortOrder: integer("sort_order").default(0).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
 // ── Relations ──
 export const experienceRelations = relations(experience, ({ many }) => ({
   links: many(experienceLinks),
