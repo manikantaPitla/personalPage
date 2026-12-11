@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidateTag, revalidatePath } from "next/cache";
+import { updateTag, revalidatePath } from "next/cache";
 import { db } from "@/db";
 import {
   profile,
@@ -183,7 +183,8 @@ async function requireAuth() {
 }
 
 function revalidatePortfolio(...paths: string[]) {
-  revalidateTag("portfolio", "default");
+  updateTag("portfolio");
+  revalidatePath("/", "layout");
   for (const p of paths) revalidatePath(p);
 }
 

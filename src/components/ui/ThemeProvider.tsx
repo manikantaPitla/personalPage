@@ -64,23 +64,22 @@ export function ThemeProvider({
     };
     mediaQuery.addEventListener("change", handleMediaChange);
 
-    // ── 2. Cache appearance CSS in localStorage for instant apply on next visit ──
-    if (appearanceCss && appearanceVersion) {
-      try {
-        const cached = JSON.parse(localStorage.getItem("appearance_cache") || "{}");
-        if (cached.version !== appearanceVersion) {
-          localStorage.setItem(
-            "appearance_cache",
-            JSON.stringify({ version: appearanceVersion, css: appearanceCss })
-          );
-        }
-      } catch {
-        // Ignore storage errors (private browsing, quota exceeded, etc.)
-      }
-    }
-
     return () => mediaQuery.removeEventListener("change", handleMediaChange);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (!appearanceCss || !appearanceVersion) return;
+    try {
+      const cached = JSON.parse(localStorage.getItem("appearance_cache") || "{}");
+      if (cached.version !== appearanceVersion) {
+        localStorage.setItem(
+          "appearance_cache",
+          JSON.stringify({ version: appearanceVersion, css: appearanceCss })
+        );
+      }
+    } catch {
+    }
+  }, [appearanceCss, appearanceVersion]);
 
   useEffect(() => {
     document.documentElement.className = theme;
