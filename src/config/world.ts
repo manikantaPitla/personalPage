@@ -1,15 +1,15 @@
 /**
  * Settings for the 3D character in /world.
  *
- * Until a model is added, the world shows a built-in placeholder figure, so
- * nothing else needs to change when the real character arrives:
+ * The current character is `public/models/mp_character.glb`. With no model set,
+ * the world shows a built-in placeholder figure. To swap in a new character:
  *
  *   1. Put the file in `public/models/` (for example `public/models/mani.glb`).
  *   2. Set `modelUrl` below to `"/models/mani.glb"`.
  *   3. Redeploy. If the file is missing or broken, the placeholder shows again.
  *
- * Model checklist: glTF binary (.glb), one humanoid mesh, feet near the floor,
- * facing +Z, ideally under 30k triangles and about 2 MB. Animations are
+ * Model checklist: glTF binary (.glb), one humanoid, standing upright or Z-up
+ * (both are handled), ideally under 30k triangles and about 2 MB. Animations are
  * optional and found by clip name (see `animations`).
  */
 
@@ -29,7 +29,7 @@ export interface CharacterConfig {
 }
 
 export const WORLD_CHARACTER: CharacterConfig = {
-  modelUrl: null,
+  modelUrl: "/models/mp_character.glb",
   height: 1.6,
   facingOffset: 0,
   animations: {

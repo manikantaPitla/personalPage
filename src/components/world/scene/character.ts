@@ -85,10 +85,17 @@ function fitModel(model: THREE.Object3D, config: CharacterConfig): THREE.Group {
 
   const wrapper = new THREE.Group();
   wrapper.add(model);
-  const box = new THREE.Box3().setFromObject(model);
-  const size = box.getSize(new THREE.Vector3());
+  let box = new THREE.Box3().setFromObject(model);
+  let size = box.getSize(new THREE.Vector3());
+  // Some tools export with Z pointing up and the face toward -Y. A person is taller
+  // than they are deep, so a model whose tallest axis is Z is stood upright here.
+  if (size.z > size.y) {
+    model.rotation.x = -Math.PI / 2;
+    box = new THREE.Box3().setFromObject(model);
+    size = box.getSize(new THREE.Vector3());
+  }
   if (size.y > 0) model.scale.multiplyScalar(config.height / size.y);
-  box.setFromObject(model);
+  box = new THREE.Box3().setFromObject(model);
   const center = box.getCenter(new THREE.Vector3());
   model.position.x -= center.x;
   model.position.z -= center.z;
