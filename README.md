@@ -89,7 +89,19 @@ The UI uses a soft, frosted-glass look. Functionality, data flow and the CMS are
 
 Colours, shadows and the shared classes (`glass`, `glass-solid`, `glass-lift`, `btn-primary`, `btn-ghost`, `pill`, `field`, `band`) live in `src/app/globals.css`.
 
-**3D world.** The `/world` route is an interactive island with a building for each section. It reads the same database content as the main site and respects the section-visibility toggles. Code is in `src/components/world/` (`scene.ts` is the three.js scene, `World.tsx` is the UI). It pins `three@0.128.0` so the lighting matches the approved design.
+**3D world.** The `/world` route is an interactive island with a building for each section. It reads the same database content as the main site and respects the section-visibility toggles. It pins `three@0.128.0` so the lighting matches the approved design.
+
+Code is in `src/components/world/`:
+
+| Path | What it holds |
+| --- | --- |
+| `scene/` | The three.js scene, one file per concern: `island`, `buildings/` (one file per building), `nature`, `sky`, `lights`, `character`, `camera-rig`, and `index.ts` that wires them together |
+| `panels/` | The content shown for each building |
+| `World.tsx` | The page: composes the scene, labels, top bar, side sheet and list view |
+| `useWorldScene.ts` | Starts and cleans up the scene |
+| `WorldListView.tsx` | The same content as a plain list. It shows when 3D cannot start, or when the visitor picks "List view" |
+
+**Adding your 3D character.** The world shows a built-in placeholder until a model is added. Put a `.glb` in `public/models/`, then set `modelUrl` in `src/config/world.ts` (for example `"/models/mani.glb"`). Height, facing direction and animation names are set in the same file. Clips named like `idle`, `walk` and `wave` are used if the model has them. If the file is missing or fails to load, the placeholder stays.
 
 After pulling these changes, run `npm install` once so `package-lock.json` picks up `three` and `@types/three`.
 
