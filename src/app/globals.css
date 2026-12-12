@@ -3,78 +3,78 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --background: #fafaf9;
-  --foreground: #09090b;
-  --surface: #ffffff;
-  --border: #e8e8e6;
-  --accent: #ea580c; /* High contrast rich orange for light mode accessibility */
-  --accent-hover: #c2410c;
-  --accent-soft: #fff7ed;
-  --text-muted: #71717a;
-  --text-inverse: #ffffff;
-  --accent-glow: rgba(234, 88, 12, 0.08);
+    --background: #fafaf9;
+    --foreground: #09090b;
+    --surface: #ffffff;
+    --border: #e8e8e6;
+    --accent: #ea580c; /* High contrast rich orange for light mode accessibility */
+    --accent-hover: #c2410c;
+    --accent-soft: #fff7ed;
+    --text-muted: #71717a;
+    --text-inverse: #ffffff;
+    --accent-glow: rgba(234, 88, 12, 0.08);
 }
 
 .dark {
-  --background: #09090b; /* Dark Zinc/Black for dark mode */
-  --foreground: #fafafa;
-  --surface: #18181b;
-  --border: #27272a;
-  --accent: #f97316; /* Vibrant orange for dark mode */
-  --accent-hover: #ea580c;
-  --accent-soft: rgba(249, 115, 22, 0.1);
-  --text-muted: #a1a1aa;
-  --text-inverse: #09090b;
-  --accent-glow: rgba(249, 115, 22, 0.15);
+    --background: #09090b; /* Dark Zinc/Black for dark mode */
+    --foreground: #fafafa;
+    --surface: #18181b;
+    --border: #27272a;
+    --accent: #f97316; /* Vibrant orange for dark mode */
+    --accent-hover: #ea580c;
+    --accent-soft: rgba(249, 115, 22, 0.1);
+    --text-muted: #a1a1aa;
+    --text-inverse: #09090b;
+    --accent-glow: rgba(249, 115, 22, 0.15);
 }
 
 @theme {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-surface: var(--surface);
-  --color-border-custom: var(--border);
-  --color-accent: var(--accent);
-  --color-accent-hover: var(--accent-hover);
-  --color-accent-soft: var(--accent-soft);
-  --color-text-muted: var(--text-muted);
-  --color-text-inverse: var(--text-inverse);
-  --color-accent-glow: var(--accent-glow);
-  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
-  --font-code: "DM Mono", ui-monospace, monospace;
-  --animate-morph: morph 8s ease-in-out infinite;
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+    --color-surface: var(--surface);
+    --color-border-custom: var(--border);
+    --color-accent: var(--accent);
+    --color-accent-hover: var(--accent-hover);
+    --color-accent-soft: var(--accent-soft);
+    --color-text-muted: var(--text-muted);
+    --color-text-inverse: var(--text-inverse);
+    --color-accent-glow: var(--accent-glow);
+    --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+    --font-sans: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+    --font-code: "DM Mono", ui-monospace, monospace;
+    --animate-morph: morph 8s ease-in-out infinite;
 
-  @keyframes morph {
-    0%,
-    100% {
-      border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;
+    @keyframes morph {
+        0%,
+        100% {
+            border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;
+        }
+        50% {
+            border-radius: 30% 60% 70% 40% / 50% 60% 30% 60%;
+        }
     }
-    50% {
-      border-radius: 30% 60% 70% 40% / 50% 60% 30% 60%;
-    }
-  }
 }
 
 /* ─── Base ─────────────────────────────────────────────────── */
 *,
 *::before,
 *::after {
-  box-sizing: border-box;
+    box-sizing: border-box;
 }
 
 html {
-  scroll-behavior: smooth;
-  -webkit-font-smoothing: antialiased;
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
 }
 
 body {
-  font-family: var(--font-space), "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
-  background-color: var(--background);
-  color: var(--foreground);
-  overflow-x: hidden;
-  transition:
-    background-color 0.2s ease,
-    color 0.2s ease;
+    font-family: var(--font-space), "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+    background-color: var(--background);
+    color: var(--foreground);
+    overflow-x: hidden;
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease;
 }
 
 h1,
@@ -82,7 +82,7 @@ h2,
 h3,
 h4,
 h5 {
-  font-family: var(--font-space), "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+    font-family: var(--font-space), "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
 }
 
 /* DM Mono — metadata, labels, eyebrows, year tags, badges, code */
@@ -90,59 +90,59 @@ h5 {
 code,
 pre,
 kbd {
-  font-family: var(--font-mono), "DM Mono", ui-monospace, monospace;
+    font-family: var(--font-mono), "DM Mono", ui-monospace, monospace;
 }
 
 ::selection {
-  background: var(--accent);
-  color: white;
+    background: var(--accent);
+    color: white;
 }
 
 ::-webkit-scrollbar {
-  width: 4px;
+    width: 4px;
 }
 ::-webkit-scrollbar-track {
-  background: var(--background);
+    background: var(--background);
 }
 ::-webkit-scrollbar-thumb {
-  background: var(--accent);
-  border-radius: 2px;
+    background: var(--accent);
+    border-radius: 2px;
 }
 
 .scrollbar-thin::-webkit-scrollbar {
-  height: 2px;
-  width: 2px;
+    height: 2px;
+    width: 2px;
 }
 .scrollbar-thin::-webkit-scrollbar-track {
-  background: transparent;
+    background: transparent;
 }
 .scrollbar-thin::-webkit-scrollbar-thumb {
-  background: var(--border);
-  border-radius: 4px;
+    background: var(--border);
+    border-radius: 4px;
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
 }
 
 /* ─── Telegram View Transition Clip-Path Animation ──────────── */
 ::view-transition-image-pair(root) {
-  isolation: auto;
+    isolation: auto;
 }
 
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation: none;
-  mix-blend-mode: normal;
-  height: 100%;
-  overflow: clip;
+    animation: none;
+    mix-blend-mode: normal;
+    height: 100%;
+    overflow: clip;
 }
 
 ::view-transition-old(root) {
-  z-index: 1;
+    z-index: 1;
 }
 
 ::view-transition-new(root) {
-  z-index: 9999;
+    z-index: 9999;
 }

@@ -5,5 +5,5 @@ import { twMerge } from "tailwind-merge";
  * Standard utility function to conditionally merge Tailwind CSS classes cleanly.
  */
 export function cn(...inputs: ClassValue[]) {
-  return twMerge(clsx(inputs));
+    return twMerge(clsx(inputs));
 }
