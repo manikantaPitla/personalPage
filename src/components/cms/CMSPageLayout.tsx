@@ -20,11 +20,6 @@ const pageVariants: Variants = {
     },
 };
 
-/**
- * Unified, reusable page wrapper for CMS dashboard sections.
- * Guarantees consistent typography, max container widths, action headers,
- * and smooth, fluid fade transitions across the dashboard.
- */
 export default function CMSPageLayout({ children, containerClassName = "", ...headerProps }: CMSPageLayoutProps) {
     return (
         <motion.div variants={pageVariants} initial="hidden" animate="visible" className={`max-w-6xl mx-auto space-y-6 pb-12 ${containerClassName}`}>

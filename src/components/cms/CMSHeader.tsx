@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { Check, Sparkles, Loader2 } from "lucide-react";
+import { Check, Loader2, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 
@@ -9,11 +9,12 @@ export interface CMSHeaderProps {
     eyebrow: string;
     title: ReactNode;
     description?: ReactNode;
-    actionLabel?: string;
-    onAction?: () => void | Promise<void>;
+    saveLabel?: string;
+    onSave?: () => void | Promise<unknown>;
     showSaveToast?: boolean;
-    actions?: ReactNode;
-    hideDefaultAction?: boolean;
+    extraActions?: ReactNode;
+    hideSaveButton?: boolean;
+    hasChanges?: boolean;
     className?: string;
 }
 
@@ -21,11 +22,12 @@ export default function CMSHeader({
     eyebrow,
     title,
     description,
-    actionLabel = "Save Changes",
-    onAction,
+    saveLabel = "Save Changes",
+    onSave,
     showSaveToast = true,
-    actions,
-    hideDefaultAction = false,
+    extraActions,
+    hideSaveButton = false,
+    hasChanges = true,
     className = "",
 }: CMSHeaderProps) {
     const [saved, setSaved] = useState(false);
@@ -34,10 +36,10 @@ export default function CMSHeader({
     const sectionLabel = typeof title === "string" ? title : "Section";
 
     const handleSave = async () => {
-        if (!onAction) return;
+        if (!onSave || !hasChanges) return;
         setIsPending(true);
         try {
-            await onAction();
+            await onSave();
             if (showSaveToast) {
                 setSaved(true);
                 toast.success("Saved successfully", {
@@ -65,14 +67,19 @@ export default function CMSHeader({
             </div>
 
             <div className="flex items-center gap-2.5 sm:gap-3 self-start sm:self-auto flex-wrap">
-                {actions}
-                {!hideDefaultAction && onAction && (
+                {extraActions}
+                {!hideSaveButton && onSave && (
                     <>
                         <button
                             type="button"
-                            onClick={() => setShowConfirm(true)}
-                            disabled={isPending}
-                            className="inline-flex items-center gap-1.5 sm:gap-2 bg-accent hover:bg-accent-hover text-text-inverse font-semibold text-xs sm:text-sm px-3.5 py-2 sm:px-5 sm:py-2.5 rounded-lg transition-all duration-200 shadow-sm shadow-accent/15 hover:shadow-md hover:shadow-accent/25 cursor-pointer active:scale-95 disabled:opacity-50"
+                            onClick={() => hasChanges && setShowConfirm(true)}
+                            disabled={isPending || !hasChanges || saved}
+                            title={!hasChanges && !saved ? "No unsaved changes" : undefined}
+                            className={`inline-flex items-center gap-1.5 sm:gap-2 font-semibold text-xs sm:text-sm px-3.5 py-2 sm:px-5 sm:py-2.5 rounded-lg transition-all duration-200 ${
+                                saved
+                                    ? "bg-emerald-600 text-white shadow-sm cursor-default"
+                                    : "bg-accent hover:bg-accent-hover text-text-inverse shadow-sm shadow-accent/15 hover:shadow-md hover:shadow-accent/25 cursor-pointer active:scale-95 disabled:opacity-45 disabled:cursor-not-allowed disabled:hover:bg-accent disabled:hover:shadow-sm disabled:active:scale-100"
+                            }`}
                         >
                             {isPending ? (
                                 <>
@@ -84,7 +91,7 @@ export default function CMSHeader({
                                 </>
                             ) : (
                                 <>
-                                    <Sparkles size={15} /> {actionLabel}
+                                    <Sparkles size={15} /> {saveLabel}
                                 </>
                             )}
                         </button>

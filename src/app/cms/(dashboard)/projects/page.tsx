@@ -1,7 +1,7 @@
-import { getPortfolioData } from "@/lib/portfolio";
-import Projects from "./Projects";
+import ProjectsEditor from "@/features/portfolio/components/cms/ProjectsEditor";
+import { getPortfolioData } from "@/features/portfolio/queries/portfolio.queries";
 
 export default async function ProjectsPage() {
     const data = await getPortfolioData();
-    return <Projects initialProjects={data.projects} />;
+    return <ProjectsEditor initialProjects={data.projects} />;
 }

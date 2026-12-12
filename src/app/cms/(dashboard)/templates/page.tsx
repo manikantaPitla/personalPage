@@ -1,10 +1,10 @@
-import { getResumeTemplates } from "../actions";
-import TemplateManager from "./TemplateManager";
 import type { Metadata } from "next";
+import { getResumeTemplates } from "@/features/resume-builder/actions/template.actions";
+import TemplateManagerView from "@/features/resume-builder/components/TemplateManagerView";
 
 export const metadata: Metadata = { title: "Resume Templates — CMS" };
 
 export default async function TemplatesPage() {
     const templates = await getResumeTemplates();
-    return <TemplateManager initial={templates} />;
+    return <TemplateManagerView initial={templates} />;
 }

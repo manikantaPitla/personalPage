@@ -6,7 +6,7 @@ import { ThemeProvider } from "@/components/ui/ThemeProvider";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Analytics } from "@vercel/analytics/next";
 import SplashWrapper from "@/components/layout/SplashWrapper";
-import { getPortfolioData } from "@/lib/portfolio";
+import { getPortfolioData } from "@/features/portfolio/queries/portfolio.queries";
 import { envConfig } from "@/lib/envConfig";
 
 const spaceGrotesk = Space_Grotesk({

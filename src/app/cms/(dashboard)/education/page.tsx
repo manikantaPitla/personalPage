@@ -1,7 +1,7 @@
-import { getPortfolioData } from "@/lib/portfolio";
-import Education from "./Education";
+import EducationEditor from "@/features/portfolio/components/cms/EducationEditor";
+import { getPortfolioData } from "@/features/portfolio/queries/portfolio.queries";
 
 export default async function EducationPage() {
     const data = await getPortfolioData();
-    return <Education initialItems={data.education} />;
+    return <EducationEditor initialItems={data.education} />;
 }

@@ -2,86 +2,22 @@ import { NextResponse } from "next/server";
 import { db } from "@/db";
 import { adminUsers } from "@/db/schema";
 import { eq } from "drizzle-orm";
-import { comparePassword, signJWT } from "@/lib/auth";
-import { extractClientIp, extractDeviceTelemetry } from "@/lib/telemetry";
+import {
+    buildCookieOptions,
+    comparePassword,
+    MFA_CHALLENGE_COOKIE_NAME,
+    SESSION_COOKIE_NAME,
+    signMfaChallengeJWT,
+    signSessionJWT,
+} from "@/features/auth/lib/jwt";
+import { AUTH_MAX_ATTEMPTS, checkAuthRateLimit, clearAuthRateLimit, recordAuthFailure } from "@/features/auth/lib/rate-limit";
+import { extractClientIp, extractDeviceTelemetry } from "@/features/auth/lib/telemetry";
 import { emailService } from "@/services/email.service";
-
-// In-memory sliding window rate-limiter: max 5 failed attempts per 15 minutes per IP
-interface RateLimitRecord {
-    attempts: number;
-    resetAt: number;
-    alertSent?: boolean;
-    lastAttemptedEmail?: string;
-}
-const loginRateLimitMap = new Map<string, RateLimitRecord>();
-
-const MAX_ATTEMPTS = 5;
-const WINDOW_MS = 15 * 60 * 1000; // 15 minutes
-
-function checkRateLimit(ip: string): {
-    allowed: boolean;
-    retryAfterSeconds?: number;
-    attempts?: number;
-    lastAttemptedEmail?: string;
-} {
-    const now = Date.now();
-    const record = loginRateLimitMap.get(ip);
-
-    if (!record || now > record.resetAt) {
-        return { allowed: true };
-    }
-
-    if (record.attempts >= MAX_ATTEMPTS) {
-        const retryAfterSeconds = Math.ceil((record.resetAt - now) / 1000);
-        return {
-            allowed: false,
-            retryAfterSeconds,
-            attempts: record.attempts,
-            lastAttemptedEmail: record.lastAttemptedEmail,
-        };
-    }
-
-    return { allowed: true };
-}
-
-function recordFailedAttempt(
-    ip: string,
-    email?: string
-): {
-    shouldAlert: boolean;
-    attempts: number;
-    retryAfterSeconds: number;
-} {
-    const now = Date.now();
-    let record = loginRateLimitMap.get(ip);
-
-    if (!record || now > record.resetAt) {
-        record = { attempts: 1, resetAt: now + WINDOW_MS, alertSent: false, lastAttemptedEmail: email };
-        loginRateLimitMap.set(ip, record);
-    } else {
-        record.attempts += 1;
-        if (email) record.lastAttemptedEmail = email;
-    }
-
-    const retryAfterSeconds = Math.ceil((record.resetAt - now) / 1000);
-    let shouldAlert = false;
-
-    // Dispatch security alert once per lockout window when threshold is reached
-    if (record.attempts >= MAX_ATTEMPTS && !record.alertSent) {
-        record.alertSent = true;
-        shouldAlert = true;
-    }
-
-    return { shouldAlert, attempts: record.attempts, retryAfterSeconds };
-}
-
-function clearRateLimit(ip: string) {
-    loginRateLimitMap.delete(ip);
-}
 
 export async function POST(request: Request) {
     const clientIp = extractClientIp(request);
-    const rateLimitStatus = checkRateLimit(clientIp);
+    const rateLimitKey = `login:${clientIp}`;
+    const rateLimitStatus = await checkAuthRateLimit(rateLimitKey);
 
     if (!rateLimitStatus.allowed) {
         const telemetry = extractDeviceTelemetry(request);
@@ -92,7 +28,7 @@ export async function POST(request: Request) {
                 alertData: {
                     attemptedEmail: rateLimitStatus.lastAttemptedEmail || "unknown-client",
                     telemetry,
-                    attempts: rateLimitStatus.attempts || MAX_ATTEMPTS,
+                    attempts: rateLimitStatus.attempts || AUTH_MAX_ATTEMPTS,
                     retryAfterSeconds: rateLimitStatus.retryAfterSeconds || 60,
                 },
             },
@@ -121,26 +57,28 @@ export async function POST(request: Request) {
             }
 
             if (isValid) {
-                clearRateLimit(clientIp);
+                await clearAuthRateLimit(rateLimitKey);
+
+                if (user.mfaEnabled && user.mfaSecretEncrypted) {
+                    const challengeToken = await signMfaChallengeJWT({ id: user.id, email: user.email });
+                    const response = NextResponse.json({ ok: true, mfaRequired: true });
+                    response.cookies.set(MFA_CHALLENGE_COOKIE_NAME, challengeToken, buildCookieOptions(60 * 5));
+                    response.cookies.set(SESSION_COOKIE_NAME, "", buildCookieOptions(0));
+                    return response;
+                }
 
                 await db.update(adminUsers).set({ lastLoginAt: new Date() }).where(eq(adminUsers.id, user.id));
 
-                const token = await signJWT({ id: user.id, email: user.email });
-
-                const response = NextResponse.json({ ok: true });
-                response.cookies.set("session_token", token, {
-                    httpOnly: true,
-                    secure: process.env.NODE_ENV === "production",
-                    sameSite: "lax",
-                    path: "/",
-                    maxAge: 60 * 60 * 24, // 24 hours
-                });
+                const token = await signSessionJWT({ id: user.id, email: user.email });
+                const response = NextResponse.json({ ok: true, mfaRequired: false });
+                response.cookies.set(SESSION_COOKIE_NAME, token, buildCookieOptions(60 * 60 * 24));
+                response.cookies.set(MFA_CHALLENGE_COOKIE_NAME, "", buildCookieOptions(0));
 
                 return response;
             }
         }
 
-        const result = recordFailedAttempt(clientIp, email);
+        const result = await recordAuthFailure(rateLimitKey, email);
         if (result.shouldAlert) {
             const telemetry = extractDeviceTelemetry(request);
             emailService

@@ -39,7 +39,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
 
     useEffect(() => {
-        checkSession();
+        let active = true;
+        fetch("/api/auth/me", { cache: "no-store" })
+            .then((res) => {
+                if (active) setIsAuthenticated(res.ok);
+            })
+            .catch(() => {
+                if (active) setIsAuthenticated(false);
+            })
+            .finally(() => {
+                if (active) setIsLoading(false);
+            });
+        return () => {
+            active = false;
+        };
     }, [pathname]);
 
     const logout = async () => {

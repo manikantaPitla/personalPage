@@ -4,7 +4,7 @@
  * security alerts, and administrative notifications.
  */
 
-import type { DeviceTelemetry } from "@/lib/telemetry";
+import type { DeviceTelemetry } from "@/features/auth/types";
 import { envConfig } from "@/lib/envConfig";
 
 export interface ContactMessagePayload {

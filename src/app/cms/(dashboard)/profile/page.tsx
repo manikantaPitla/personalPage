@@ -1,7 +1,7 @@
-import { getPortfolioData } from "@/lib/portfolio";
-import Profile from "./Profile";
+import ProfileEditor from "@/features/portfolio/components/cms/ProfileEditor";
+import { getPortfolioData } from "@/features/portfolio/queries/portfolio.queries";
 
 export default async function ProfilePage() {
     const data = await getPortfolioData();
-    return <Profile initialData={data} />;
+    return <ProfileEditor initialData={data} />;
 }

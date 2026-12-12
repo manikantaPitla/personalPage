@@ -44,14 +44,7 @@ export default function SplashScreen({ onComplete }: { onComplete: () => void })
                     transition={{ duration: 0.6, ease: "easeInOut" }}
                     className="fixed inset-0 z-[9999] flex flex-col bg-background font-mono p-8 sm:p-16 transition-colors duration-200"
                 >
-                    {/* Subtle background accent glow matching theme */}
-                    <div
-                        aria-hidden
-                        className="absolute top-0 right-0 w-[500px] h-[500px] pointer-events-none opacity-60"
-                        style={{
-                            background: "radial-gradient(ellipse at top right, var(--accent-glow) 0%, transparent 70%)",
-                        }}
-                    />
+                    <div aria-hidden className="absolute top-0 right-0 w-[500px] h-[500px] pointer-events-none opacity-60 bg-ambient-glow" />
                     <div className="max-w-4xl w-full mx-auto flex flex-col gap-3 text-sm sm:text-base text-accent md:mt-20 relative z-10">
                         {lines.map((line, idx) => (
                             <motion.div

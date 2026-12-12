@@ -1,15 +1,15 @@
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import SmoothScroll from "@/components/layout/SmoothScroll";
-import Hero from "@/components/sections/Hero";
-import About from "@/components/sections/About";
-import Education from "@/components/sections/Education";
-import Experience from "@/components/sections/Experience";
-import Skills from "@/components/sections/Skills";
-import Projects from "@/components/sections/Projects";
-import GitHub from "@/components/sections/GitHub";
-import Contact from "@/components/sections/Contact";
-import { getPortfolioData } from "@/lib/portfolio";
+import Hero from "@/features/portfolio/components/public/Hero";
+import About from "@/features/portfolio/components/public/About";
+import Education from "@/features/portfolio/components/public/Education";
+import Experience from "@/features/portfolio/components/public/Experience";
+import Skills from "@/features/portfolio/components/public/Skills";
+import Projects from "@/features/portfolio/components/public/Projects";
+import GitHub from "@/features/portfolio/components/public/GitHub";
+import Contact from "@/features/portfolio/components/public/Contact";
+import { getPortfolioData } from "@/features/portfolio/queries/portfolio.queries";
 
 export const dynamic = "force-dynamic";
 

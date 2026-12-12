@@ -22,7 +22,7 @@ import {
 } from "./schema";
 import { PORTFOLIO_DATA as starterData } from "../data/portfolio";
 import { STARTER_RESUME_TEMPLATES } from "../data/resumeTemplates";
-import { hashPassword } from "../lib/auth";
+import { hashPassword } from "../features/auth/lib/jwt";
 import { envConfig } from "../lib/envConfig";
 import { eq } from "drizzle-orm";
 import * as fs from "node:fs";
