@@ -11,49 +11,29 @@ import GitHub from "@/components/sections/GitHub";
 import Contact from "@/components/sections/Contact";
 import { getPortfolioData } from "@/lib/portfolio";
 
+export const dynamic = "force-dynamic";
+
 export default async function HomePage() {
-  const data = await getPortfolioData();
-  const {
-    name,
-    preferredName,
-    config,
-    about,
-    experience,
-    education,
-    skills,
-    projects,
-    contact,
-    socials,
-    githubUsername,
-  } = data;
+    const data = await getPortfolioData();
+    const { name, preferredName, config, about, experience, education, skills, projects, contact, socials, githubUsername } = data;
 
-  const sections = config.sections;
-  const githubSocial =
-    socials.find((s) => s.label === "GitHub")?.url || `https://github.com/${githubUsername}`;
+    const sections = config.sections;
+    const githubSocial = socials.find((s) => s.label === "GitHub")?.url || `https://github.com/${githubUsername}`;
 
-  return (
-    <SmoothScroll>
-      <Navbar
-        name={name}
-        logoText={data.logoText}
-        navCtaLabel={config.navCtaLabel}
-        sections={sections}
-      />
-      <main>
-        <Hero data={data} />
-        {sections.about !== false && (
-          <About data={about} name={name} preferredName={preferredName} />
-        )}
-        {sections.experience !== false && <Experience data={experience} />}
-        {sections.education !== false && <Education data={education} />}
-        {sections.skills !== false && <Skills data={skills} />}
-        {sections.projects !== false && <Projects data={projects} githubUrl={githubSocial} />}
-        {sections.github !== false && <GitHub username={githubUsername} />}
-        {sections.contact !== false && (
-          <Contact data={contact} socials={socials} githubUsername={githubUsername} />
-        )}
-      </main>
-      <Footer name={name} logoText={data.logoText} footerNote={contact.footerNote} />
-    </SmoothScroll>
-  );
+    return (
+        <SmoothScroll>
+            <Navbar name={name} logoText={data.logoText} navCtaLabel={config.navCtaLabel} sections={sections} />
+            <main>
+                <Hero data={data} />
+                {sections.about !== false && <About data={about} name={name} preferredName={preferredName} />}
+                {sections.experience !== false && <Experience data={experience} />}
+                {sections.education !== false && <Education data={education} />}
+                {sections.skills !== false && <Skills data={skills} />}
+                {sections.projects !== false && <Projects data={projects} githubUrl={githubSocial} />}
+                {sections.github !== false && <GitHub username={githubUsername} />}
+                {sections.contact !== false && <Contact data={contact} socials={socials} githubUsername={githubUsername} />}
+            </main>
+            <Footer name={name} logoText={data.logoText} footerNote={contact.footerNote} />
+        </SmoothScroll>
+    );
 }
