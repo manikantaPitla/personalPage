@@ -31,17 +31,24 @@ export function SidebarProvider({ children }: { children: ReactNode }) {
     const [collapsed, setCollapsed] = useState(false);
     const [mobileOpen, setMobileOpen] = useState(false);
     const pathname = usePathname();
+    const [prevPathname, setPrevPathname] = useState(pathname);
 
-    // Load saved desktop collapse preference
+    if (pathname !== prevPathname) {
+        setPrevPathname(pathname);
+        if (mobileOpen) setMobileOpen(false);
+    }
+
     useEffect(() => {
-        const stored = localStorage.getItem(SIDEBAR_KEY);
-        if (stored === "true") setCollapsed(true);
+        let active = true;
+        queueMicrotask(() => {
+            if (!active) return;
+            const stored = localStorage.getItem(SIDEBAR_KEY);
+            if (stored === "true") setCollapsed(true);
+        });
+        return () => {
+            active = false;
+        };
     }, []);
-
-    // Close mobile drawer when route changes
-    useEffect(() => {
-        setMobileOpen(false);
-    }, [pathname]);
 
     // Lock body scroll when mobile drawer is open
     useEffect(() => {

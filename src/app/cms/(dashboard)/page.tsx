@@ -1,17 +1,16 @@
 import { Briefcase, ExternalLink, FolderKanban, GraduationCap, Wrench } from "lucide-react";
 import CMSPageLayout from "@/components/cms/CMSPageLayout";
-import DashboardCard from "@/components/cms/DashboardCard";
-import { DashboardCharts } from "@/components/cms/DashboardCharts";
-import ContentHealth from "@/components/cms/ContentHealth";
-import ProfileSummary from "@/components/cms/ProfileSummary";
-import QuickAccess from "@/components/cms/QuickAccess";
-import { getContentChecks } from "@/components/cms/content-checks";
-import { getPortfolioData } from "@/lib/portfolio";
+import ContentHealth from "@/features/portfolio/components/dashboard/ContentHealth";
+import DashboardCard from "@/features/portfolio/components/dashboard/DashboardCard";
+import { DashboardCharts } from "@/features/portfolio/components/dashboard/DashboardCharts";
+import ProfileSummary from "@/features/portfolio/components/dashboard/ProfileSummary";
+import QuickAccess from "@/features/portfolio/components/dashboard/QuickAccess";
+import { getPortfolioData } from "@/features/portfolio/queries/portfolio.queries";
+import { getPortfolioContentChecks } from "@/features/portfolio/services/content-health";
 
 export default async function DashboardPage() {
     const data = await getPortfolioData();
     const { projects, experience, education, skills } = data;
-
     const totalSkills = skills.reduce((acc, group) => acc + group.skills.length, 0);
 
     return (
@@ -23,8 +22,8 @@ export default async function DashboardPage() {
                 </>
             }
             description="Manage your portfolio content, review live metrics, and configure site settings."
-            hideDefaultAction
-            actions={
+            hideSaveButton
+            extraActions={
                 <a
                     href="/"
                     target="_blank"
@@ -49,7 +48,7 @@ export default async function DashboardPage() {
                     <ProfileSummary data={data} />
                 </div>
                 <div className="lg:col-span-5 space-y-6">
-                    <ContentHealth checks={getContentChecks(data)} />
+                    <ContentHealth checks={getPortfolioContentChecks(data)} />
                     <QuickAccess />
                 </div>
             </div>

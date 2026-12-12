@@ -13,6 +13,13 @@
     --text-muted: #71717a;
     --text-inverse: #ffffff;
     --accent-glow: rgba(234, 88, 12, 0.08);
+    --chart-1: var(--accent);
+    --chart-2: #3b82f6;
+    --chart-3: #10b981;
+    --chart-4: #8b5cf6;
+    --chart-5: #f59e0b;
+    --chart-6: #ec4899;
+    --chart-7: #06b6d4;
 }
 
 .dark {
@@ -145,4 +152,39 @@ kbd {
 
 ::view-transition-new(root) {
     z-index: 9999;
+}
+
+.bg-ambient-glow {
+    background: radial-gradient(ellipse at top right, var(--accent-glow) 0%, transparent 65%);
+}
+
+.bg-accent-radial {
+    background: radial-gradient(ellipse at center, var(--accent) 0%, transparent 65%);
+}
+
+.bg-dotted-canvas {
+    background-color: var(--background);
+    background-image: radial-gradient(color-mix(in srgb, var(--foreground) 12%, transparent) 1px, transparent 1px);
+    background-size: 18px 18px;
+}
+
+.bg-grid-pattern {
+    background-image: linear-gradient(var(--foreground) 1px, transparent 1px), linear-gradient(90deg, var(--foreground) 1px, transparent 1px);
+    background-size: 72px 72px;
+}
+
+.theme-preview-dark {
+    --preview-bg: #09090b;
+    --preview-card: #141416;
+    --preview-card-alt: #18181b;
+    --preview-border: #27272a;
+    --preview-fg: #fafafa;
+}
+
+.theme-preview-light {
+    --preview-bg: #fafaf9;
+    --preview-card: #ffffff;
+    --preview-card-alt: #f4f4f5;
+    --preview-border: #e4e4e7;
+    --preview-fg: #09090b;
 }

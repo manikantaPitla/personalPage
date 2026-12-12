@@ -1,4 +1,4 @@
-import MediaLibrary from "./MediaLibrary";
+import MediaLibraryView from "@/features/media/components/MediaLibraryView";
 
 export const metadata = {
     title: "Media Library | CMS",
@@ -6,5 +6,5 @@ export const metadata = {
 };
 
 export default function MediaPage() {
-    return <MediaLibrary />;
+    return <MediaLibraryView />;
 }

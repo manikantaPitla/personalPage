@@ -1,4 +1,4 @@
-import type { NavItem } from "@/types/portfolio";
+import type { NavItem } from "@/features/portfolio/types";
 
 export const NAV_ITEMS: NavItem[] = [
     { label: "About", href: "#about" },

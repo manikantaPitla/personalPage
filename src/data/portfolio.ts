@@ -1,10 +1,10 @@
-import type { UnifiedPortfolioData } from "@/types/portfolio";
+import type { UnifiedPortfolioData } from "@/features/portfolio/types";
 
 export const PORTFOLIO_DATA: UnifiedPortfolioData = {
     name: "Manikanta Pitla",
     preferredName: "Mani",
     role: "Full-Stack Software Engineer",
-    email: "mani.dev@example.com",
+    email: "contact@manikantapitla.in",
     location: "Hyderabad, India",
     workStatus: "Software Engineer",
     githubUsername: "manikantaPitla",
@@ -53,7 +53,7 @@ export const PORTFOLIO_DATA: UnifiedPortfolioData = {
             organization: "Tech Solutions Inc.",
             description:
                 "<ul><li>Architecting and maintaining production web applications using Next.js and TypeScript.</li><li>Building scalable backend microservices with PostgreSQL and Node.js.</li></ul>",
-            links: [{ label: "Company", url: "https://example.com" }],
+            links: [{ label: "Company", url: "https://manikantapitla.in" }],
             isHidden: false,
         },
         {
@@ -62,7 +62,7 @@ export const PORTFOLIO_DATA: UnifiedPortfolioData = {
             organization: "Digital Innovations Lab",
             description:
                 "<ul><li>Developed responsive frontend client interfaces using React and modern CSS styling.</li><li>Implemented secure REST APIs and database schemas with relational PostgreSQL.</li></ul>",
-            links: [{ label: "Website", url: "https://example.com" }],
+            links: [{ label: "Website", url: "https://manikantapitla.in" }],
             isHidden: false,
         },
     ],
@@ -91,7 +91,7 @@ export const PORTFOLIO_DATA: UnifiedPortfolioData = {
             category: "Full Stack · Next.js · Cloud Architecture",
             year: "2025",
             description: "A full-stack collaborative application with rich text editing, secure authentication, and real-time database synchronization.",
-            liveUrl: "https://example.com",
+            liveUrl: "https://manikantapitla.in",
             githubUrl: "https://github.com",
             imageUrl: "",
             isHidden: false,
@@ -102,7 +102,7 @@ export const PORTFOLIO_DATA: UnifiedPortfolioData = {
             category: "Web Platform · Node.js · WebSockets",
             year: "2024",
             description: "Real-time social communication and collaborative feeds with instant messaging and relational data models.",
-            liveUrl: "https://example.com",
+            liveUrl: "https://manikantapitla.in",
             githubUrl: "https://github.com",
             imageUrl: "",
             isHidden: false,
@@ -113,7 +113,7 @@ export const PORTFOLIO_DATA: UnifiedPortfolioData = {
             category: "Analytics & Developer Tools",
             year: "2024",
             description: "Interactive dashboard for visualizing developer repository metrics, commit timelines, and performance benchmarks.",
-            liveUrl: "https://example.com",
+            liveUrl: "https://manikantapitla.in",
             githubUrl: "https://github.com",
             imageUrl: "",
             isHidden: false,

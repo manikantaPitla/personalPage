@@ -33,6 +33,9 @@ export const envConfig = {
             get adminPassword() {
                 return process.env.ADMIN_PASSWORD || "";
             },
+            get mfaEncryptionKey() {
+                return process.env.MFA_ENCRYPTION_KEY || "";
+            },
         };
     },
     get email() {

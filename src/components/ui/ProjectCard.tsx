@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 import { GithubIcon } from "@/components/ui/SocialIcons";
-import type { ProjectItem } from "@/types/portfolio";
+import type { ProjectItem } from "@/features/portfolio/types";
 import RichText from "@/components/ui/RichText";
 import { useState } from "react";
 import { trackEvent } from "@/lib/analytics";

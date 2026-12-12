@@ -6,8 +6,31 @@ export const adminUsers = pgTable("admin_users", {
     id: serial("id").primaryKey(),
     email: varchar("email", { length: 255 }).notNull().unique(),
     passwordHash: varchar("password_hash", { length: 255 }).notNull(),
+    mfaEnabled: boolean("mfa_enabled").default(false).notNull(),
+    mfaSecretEncrypted: text("mfa_secret_encrypted"),
+    mfaEnabledAt: timestamp("mfa_enabled_at"),
+    mfaLastUsedStep: integer("mfa_last_used_step"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     lastLoginAt: timestamp("last_login_at"),
+});
+
+export const adminRecoveryCodes = pgTable("admin_recovery_codes", {
+    id: serial("id").primaryKey(),
+    adminUserId: integer("admin_user_id")
+        .references(() => adminUsers.id, { onDelete: "cascade" })
+        .notNull(),
+    codeHash: varchar("code_hash", { length: 255 }).notNull(),
+    usedAt: timestamp("used_at"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const authRateLimits = pgTable("auth_rate_limits", {
+    key: varchar("key", { length: 191 }).primaryKey(),
+    attempts: integer("attempts").default(0).notNull(),
+    resetAt: timestamp("reset_at").notNull(),
+    alertSent: boolean("alert_sent").default(false).notNull(),
+    lastAttemptedEmail: varchar("last_attempted_email", { length: 255 }).default("").notNull(),
+    updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
 // ── Profile (Single Row Identity) ──
@@ -215,6 +238,17 @@ export const experienceLinksRelations = relations(experienceLinks, ({ one }) => 
 
 export const skillGroupsRelations = relations(skillGroups, ({ many }) => ({
     skills: many(skills),
+}));
+
+export const adminUsersRelations = relations(adminUsers, ({ many }) => ({
+    recoveryCodes: many(adminRecoveryCodes),
+}));
+
+export const adminRecoveryCodesRelations = relations(adminRecoveryCodes, ({ one }) => ({
+    user: one(adminUsers, {
+        fields: [adminRecoveryCodes.adminUserId],
+        references: [adminUsers.id],
+    }),
 }));
 
 export const skillsRelations = relations(skills, ({ one }) => ({

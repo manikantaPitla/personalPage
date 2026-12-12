@@ -33,20 +33,21 @@ export function ThemeProvider({ children, defaultTheme = "dark", appearanceCss, 
     const [theme, setTheme] = useState<Theme>(resolvedDefault);
 
     useEffect(() => {
-        // ── 1. Resolve theme preference ──
-        const stored = localStorage.getItem("theme");
-        if (stored === "dark" || stored === "light") {
-            setTheme(stored);
-        } else if (stored === "system" || defaultTheme === "system") {
-            setTheme(getSystemTheme());
-            if (!stored) localStorage.setItem("theme", "system");
-        } else {
-            // No user preference stored → use DB default and persist it
-            setTheme(resolvedDefault);
-            localStorage.setItem("theme", resolvedDefault);
-        }
+        let active = true;
+        queueMicrotask(() => {
+            if (!active) return;
+            const stored = localStorage.getItem("theme");
+            if (stored === "dark" || stored === "light") {
+                setTheme(stored);
+            } else if (stored === "system" || defaultTheme === "system") {
+                setTheme(getSystemTheme());
+                if (!stored) localStorage.setItem("theme", "system");
+            } else {
+                setTheme(resolvedDefault);
+                localStorage.setItem("theme", resolvedDefault);
+            }
+        });
 
-        // ── Listen for OS prefers-color-scheme changes ──
         const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
         const handleMediaChange = (e: MediaQueryListEvent) => {
             const current = localStorage.getItem("theme");
@@ -56,7 +57,10 @@ export function ThemeProvider({ children, defaultTheme = "dark", appearanceCss, 
         };
         mediaQuery.addEventListener("change", handleMediaChange);
 
-        return () => mediaQuery.removeEventListener("change", handleMediaChange);
+        return () => {
+            active = false;
+            mediaQuery.removeEventListener("change", handleMediaChange);
+        };
     }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
     useEffect(() => {

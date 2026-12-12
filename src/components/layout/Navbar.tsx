@@ -5,7 +5,7 @@ import Logo from "@/components/ui/Logo";
 import { Menu, X } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { NAV_ITEMS } from "@/data/navigation";
-import type { SiteSectionsVisibility } from "@/types/portfolio";
+import type { SiteSectionsVisibility } from "@/features/portfolio/types";
 import ThemeToggle from "@/components/ui/ThemeToggle";
 import { trackEvent } from "@/lib/analytics";
 

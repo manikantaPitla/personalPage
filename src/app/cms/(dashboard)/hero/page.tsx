@@ -1,7 +1,7 @@
-import { getPortfolioData } from "@/lib/portfolio";
-import Hero from "./Hero";
+import HeroEditor from "@/features/portfolio/components/cms/HeroEditor";
+import { getPortfolioData } from "@/features/portfolio/queries/portfolio.queries";
 
 export default async function HeroPage() {
     const data = await getPortfolioData();
-    return <Hero initialData={data} />;
+    return <HeroEditor initialData={data} />;
 }

@@ -2,20 +2,13 @@ import Link from "next/link";
 import Logo from "@/components/ui/Logo";
 import { ArrowLeft } from "lucide-react";
 import ThemeToggle from "@/components/ui/ThemeToggle";
-import { getPortfolioData } from "@/lib/portfolio";
+import { getPortfolioData } from "@/features/portfolio/queries/portfolio.queries";
 
 export default async function NotFound() {
     const data = await getPortfolioData();
     return (
         <div className="min-h-screen flex flex-col bg-background text-foreground transition-colors duration-200 relative overflow-hidden">
-            {/* Background glow */}
-            <div
-                aria-hidden
-                className="absolute top-0 right-0 w-[500px] h-[500px] pointer-events-none"
-                style={{
-                    background: "radial-gradient(ellipse at top right, var(--accent-glow) 0%, transparent 65%)",
-                }}
-            />
+            <div aria-hidden className="absolute top-0 right-0 w-[500px] h-[500px] pointer-events-none bg-ambient-glow" />
 
             {/* Header with logo and theme toggle */}
             <header className="w-full max-w-6xl mx-auto px-6 py-6 flex items-center justify-between z-10">

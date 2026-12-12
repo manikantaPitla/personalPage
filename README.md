@@ -1,44 +1,54 @@
 # Portfolio & CMS — Manikanta Pitla
 
-A personal portfolio website with a headless CMS built with Next.js, React, Neon PostgreSQL, Drizzle ORM, and Tailwind CSS.
+A personal portfolio website, headless CMS studio, and browser-based Resume Studio built with Next.js 16, React 19, Neon PostgreSQL, Drizzle ORM, and Tailwind CSS v4.
 
 - **Live Site**: [manikantapitla.in](https://manikantapitla.in)
-- **CMS Admin**: `/cms`
+- **CMS Studio**: `/cms`
+- **Resume Builder**: `/resume-builder`
+- **Architecture Documentation**: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
 
 ---
 
 ## Features
 
-### Public Portfolio
+### Public Portfolio (`/`)
 
-- **Dynamic Content**: Profile, bio, projects, experience, education, skills, and social links loaded from the database.
-- **Theme & Appearance**: Dark and light modes with custom accent colors.
-- **Projects & Experience**: Filterable project gallery with live demo and GitHub links, along with career history.
-- **GitHub Stats**: Live contribution activity and repository showcase.
-- **Contact Form**: Direct messaging powered by Web3Forms.
+- **Database-Driven Content**: Profile, hero roles/stats, biography, experience, education, skills, projects, contact copy, and socials loaded dynamically from PostgreSQL.
+- **Dynamic Appearance & Theme**: Configurable dark/light/system default theme, dark and light accent color presets, custom typography, and live theme transitions synced across the app.
+- **GitHub Activity & Repositories**: Live contributions calendar and repository cards via `githubActivityService`.
+- **Contact Form & Analytics**: Contact form powered by Web3Forms with honeypot protection and optional GA4 measurement tracking.
 
-### CMS Dashboard (`/cms`)
+### Resume Studio (`/resume-builder`)
 
-- **Authentication**: Admin login with secure JWT session cookies.
-- **Content Management**: Update profile, bio, projects, work experience, education, and skills.
-- **Section Controls**: Show or hide any section on the live site with a single toggle.
-- **Design Settings**: Customize site colors and font styles from the dashboard.
-- **Media Uploads**: Image upload and asset management via Cloudinary.
+- **Privacy-First Session Storage**: Resume entries live strictly in browser `sessionStorage` (`useResumeSession`) and are never persisted to the database.
+- **CMS-Managed Templates**: Fetches published templates (`Modern`, `Classic`, `Minimal`) with customizable accent overrides, zoom controls, sample resume data, and A4 PDF print/export.
+
+### CMS Studio (`/cms`)
+
+- **Authentication & Two-Factor Security (MFA)**:
+    - Email & password sign-in backed by `bcryptjs` + HS256 JWT HTTP-only session cookies (`jose`).
+    - Optional TOTP Two-Factor Authentication (`otpauth` + AES-256-GCM encrypted secrets + QR enrollment via `qrcode`) and 8 single-use backup recovery codes.
+    - Persistent PostgreSQL login/MFA rate limiting with security email alerts on lockouts.
+- **Dashboard Analytics**: Content health progress checklist (`getPortfolioContentChecks`), Skills distribution chart (`recharts`), profile snapshot, and quick access shortcuts.
+- **Rich Portfolio Editors**: TipTap rich-text editors, drag-and-drop Cloudinary image/PDF uploads, sortable collections, visibility toggles, and dirty-state **Save Changes** gating (`useDirtyState`) so unchanged sections cannot trigger redundant saves.
+- **Media Library (`/cms/media`)**: Browse, search, filter, inspect, upload, delete assets, and create/delete Cloudinary folders.
+- **Resume Templates (`/cms/templates`)**: Create, edit, publish, and set default templates used by `/resume-builder`.
+- **Tabbed Site Settings (`/cms/settings`)**: Appearance & live component preview, section visibility & socials, SEO & GA4 analytics, and MFA security controls in a unified tabbed card.
 
 ---
 
 ## Tech Stack
 
-| Area                  | Technology                              |
-| :-------------------- | :-------------------------------------- |
-| **Framework**         | Next.js 16 (App Router), React 19       |
-| **Language**          | TypeScript                              |
-| **Database & ORM**    | Neon PostgreSQL, Drizzle ORM            |
-| **Styling**           | Tailwind CSS v4                         |
-| **Animations**        | Framer Motion, Lenis Smooth Scroll      |
-| **CMS UI & Editor**   | TipTap, Radix UI, Sonner                |
-| **Authentication**    | JWT (`jose`), bcryptjs                  |
-| **External Services** | Web3Forms (Contact), Cloudinary (Media) |
+| Area                         | Technology                                                                          |
+| :--------------------------- | :---------------------------------------------------------------------------------- |
+| **Framework**                | Next.js 16 (App Router, `proxy.ts`), React 19                                       |
+| **Language**                 | TypeScript 5                                                                        |
+| **Database & ORM**           | Neon PostgreSQL, Drizzle ORM                                                        |
+| **Styling**                  | Tailwind CSS v4, CSS Custom Properties                                              |
+| **UI & Charts**              | Radix UI, Framer Motion, Lenis Smooth Scroll, Recharts, Sonner                      |
+| **Rich Text & Sanitization** | TipTap, `isomorphic-dompurify`, Zod                                                 |
+| **Security & Auth**          | `jose` (JWT), `bcryptjs`, `otpauth` (TOTP), `qrcode`                                |
+| **External Services**        | Cloudinary (Media), Web3Forms (Contact & Alerts), Vercel Analytics & Speed Insights |
 
 ---
 
@@ -67,26 +77,27 @@ cp .env.example .env
 
 Configure the environment variables in `.env`:
 
-| Variable                            | Description                                           | Required |
-| :---------------------------------- | :---------------------------------------------------- | :------- |
-| `DATABASE_URL`                      | Neon PostgreSQL connection string                     | Yes      |
-| `JWT_SECRET`                        | Secret key for CMS session tokens (min 32 characters) | Yes      |
-| `ADMIN_EMAIL`                       | CMS admin login email                                 | Yes      |
-| `ADMIN_PASSWORD`                    | CMS admin login password                              | Yes      |
-| `NEXT_PUBLIC_WEB3FORMS_KEY`         | Web3Forms access key for the contact form             | Yes      |
-| `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME` | Cloudinary cloud name (media uploads)                 | Optional |
-| `CLOUDINARY_API_KEY`                | Cloudinary API key                                    | Optional |
-| `CLOUDINARY_API_SECRET`             | Cloudinary API secret                                 | Optional |
-| `NEXT_PUBLIC_SITE_URL`              | Canonical site URL (e.g. `https://manikantapitla.in`) | Optional |
+| Variable                            | Description                                                     | Required    |
+| :---------------------------------- | :-------------------------------------------------------------- | :---------- |
+| `DATABASE_URL`                      | Neon PostgreSQL connection string                               | Yes         |
+| `JWT_SECRET`                        | Secret key for CMS session tokens (min 32 characters)           | Yes         |
+| `ADMIN_EMAIL`                       | CMS admin login email                                           | Yes         |
+| `ADMIN_PASSWORD`                    | CMS admin login password                                        | Yes         |
+| `MFA_ENCRYPTION_KEY`                | 64-character hex key for AES-256-GCM encryption of TOTP secrets | Recommended |
+| `NEXT_PUBLIC_WEB3FORMS_KEY`         | Web3Forms access key for contact form & security alerts         | Yes         |
+| `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME` | Cloudinary cloud name (media uploads)                           | Optional    |
+| `CLOUDINARY_API_KEY`                | Cloudinary API key                                              | Optional    |
+| `CLOUDINARY_API_SECRET`             | Cloudinary API secret                                           | Optional    |
+| `NEXT_PUBLIC_SITE_URL`              | Canonical site URL (e.g. `https://manikantapitla.in`)           | Optional    |
 
 ### 3. Customize Portfolio Data
 
 Before seeding the database, update `src/data/portfolio.ts` with your details and links:
 
-- **Identity & Links**: Name, role, bio, resume URL, GitHub username (for live contribution stats), and social profiles (GitHub, LinkedIn, Twitter/X, etc.).
-- **Showcase**: Projects (with live demo and repository links), work experience, education, and skills.
+- **Identity & Links**: Name, role, bio, resume URL, GitHub username, and social profiles.
+- **Showcase**: Projects, work experience, education, and skills.
 
-> **Tip**: If you prefer to keep your personal details and links out of Git history, create `src/data/portfolio.local.ts` (automatically ignored by Git). The database seeder will automatically detect and prioritize it. You can also update all content and links anytime through the CMS dashboard.
+> **Tip**: To keep personal details out of Git history, create `src/data/portfolio.local.ts` (ignored by Git). The database seeder detects and lets you choose it during seeding.
 
 ### 4. Database Setup
 
@@ -96,13 +107,12 @@ Push the database schema:
 npm run db:push
 ```
 
-Seed the initial portfolio data and admin user:
+Seed the initial portfolio data, resume templates, and admin user:
 
 ```bash
 npm run db:seed
+npm run db:seed-templates
 ```
-
-> **Note**: If `src/data/portfolio.local.ts` exists, the seeder prompts you to choose between your local personal dataset and the open-source starter template.
 
 ### 5. Run Development Server
 
@@ -110,24 +120,25 @@ npm run db:seed
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) to view the portfolio, or [http://localhost:3000/cms](http://localhost:3000/cms) to access the CMS.
+Open [http://localhost:3000](http://localhost:3000) for the public site, [http://localhost:3000/resume-builder](http://localhost:3000/resume-builder) for Resume Studio, or [http://localhost:3000/cms](http://localhost:3000/cms) for CMS Studio.
 
 ---
 
 ## Available Scripts
 
-| Command                | Description                                          |
-| :--------------------- | :--------------------------------------------------- |
-| `npm run dev`          | Starts the Next.js development server                |
-| `npm run build`        | Builds the app for production                        |
-| `npm run start`        | Runs the production build                            |
-| `npm run lint`         | Runs ESLint checks                                   |
-| `npm run format`       | Formats code with Prettier                           |
-| `npm run format:check` | Checks code formatting                               |
-| `npm run db:push`      | Applies schema changes to the database               |
-| `npm run db:seed`      | Seeds database with portfolio content and admin user |
-| `npm run reset-db`     | Wipes all tables and resets database with seed data  |
-| `npm run db:studio`    | Opens the Drizzle database GUI visualizer            |
+| Command                     | Description                                          |
+| :-------------------------- | :--------------------------------------------------- |
+| `npm run dev`               | Starts the Next.js development server                |
+| `npm run build`             | Builds the app for production                        |
+| `npm run start`             | Runs the production build                            |
+| `npm run lint`              | Runs ESLint checks                                   |
+| `npm run format`            | Formats code with Prettier                           |
+| `npm run format:check`      | Checks code formatting                               |
+| `npm run db:push`           | Applies Drizzle schema changes to PostgreSQL         |
+| `npm run db:seed`           | Seeds database with portfolio content and admin user |
+| `npm run db:seed-templates` | Seeds default Resume Studio templates                |
+| `npm run reset-db`          | Wipes all tables and resets database with seed data  |
+| `npm run db:studio`         | Opens the Drizzle database GUI visualizer            |
 
 ---
 
@@ -137,5 +148,6 @@ Deploy directly on [Vercel](https://vercel.com):
 
 1. Push your repository to GitHub.
 2. Import the project into Vercel.
-3. Add the environment variables from your `.env` file in the Vercel project settings.
-4. Deploy.
+3. Add all environment variables from `.env.example` in Vercel project settings.
+4. Push schema and run seeds (`npm run db:push && npm run db:seed && npm run db:seed-templates`) against the production database.
+5. Deploy.
